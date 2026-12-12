@@ -84,6 +84,7 @@ cargo build --release --bin tokensave-bench --no-default-features --features lit
 | CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
 | MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
 | Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
+| ABAP indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/) | External TokenSave CLI |
 | Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
 | Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
 | Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
