@@ -1,0 +1,136 @@
+{
+  "zapcommander": {
+    "url": "https://github.com/tricktresor/zapcommander.git",
+    "commit": "9beae6c602d4b7f5defce689b25216aceca7df53",
+    "queries": [
+      {
+        "id": "case-insensitive-function-module-definition",
+        "tool": "tokensave_search",
+        "args": {"query": "zapcmd_call_cmdline", "limit": 5},
+        "grep": "^[[:space:]]*FUNCTION[[:space:]]+ZAPCMD_CALL_CMDLINE\\.",
+        "grep_expected": ["src/zapcmd_fg_cmdline\\.fugr\\.zapcmd_call_cmdline\\.abap:1:"],
+        "mcp_expected": ["src/zapcmd_fg_cmdline\\.fugr\\.zapcmd_call_cmdline\\.abap", "\\bZAPCMD_CALL_CMDLINE\\b"]
+      },
+      {
+        "id": "function-module-callers",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "zapcmd_call_cmdline", "limit": 20},
+        "grep": "CALL FUNCTION 'ZAPCMD_CALL_CMDLINE'",
+        "grep_expected": ["src/zapcmd_cl_cmdline\\.clas\\.abap:190:"],
+        "mcp_expected": ["src/zapcmd_cl_cmdline\\.clas\\.abap", "\\b190\\b"]
+      },
+      {
+        "id": "form-and-perform",
+        "tool": "tokensave_callers",
+        "args": {"symbol": "STATUS_0100"},
+        "grep": "^[[:space:]]*PERFORM[[:space:]]+status_0100\\.",
+        "grep_expected": ["src/zapcmd_sapcommander\\.prog\\.abap:87:"],
+        "mcp_expected": ["src/zapcmd_sapcommander\\.prog\\.abap", "\\b87\\b"]
+      }
+    ],
+    "edges": [
+      {"id": "execute-calls-command-line-function", "source": ["src/zapcmd_cl_cmdline.clas.abap", "execute"], "target": ["src/zapcmd_fg_cmdline.fugr.zapcmd_call_cmdline.abap", "zapcmd_call_cmdline"], "kind": "calls", "expected": true},
+      {"id": "execute-does-not-call-editor-function", "source": ["src/zapcmd_cl_cmdline.clas.abap", "execute"], "target": ["src/zapcmd_fg_editor.fugr.zapcmd_call_editor.abap", "zapcmd_call_editor"], "kind": "calls", "expected": false},
+      {"id": "frontend-factory-implements-factory-interface", "source": ["src/zapcmd_cl_frontend_factory.clas.abap", "zapcmd_cl_frontend_factory"], "target": ["src/zapcmd_if_factory.intf.abap", "zapcmd_if_factory"], "kind": "implements", "expected": true}
+    ]
+  },
+  "abapgit": {
+    "url": "https://github.com/abapGit/abapGit.git",
+    "commit": "a7afdf3c11c97c0eef829902598b56ab57401f0d",
+    "queries": [
+      {
+        "id": "split-class-test-discovery",
+        "tool": "tokensave_search",
+        "args": {"query": "LTCL_APACK_MANIFEST_READER", "limit": 10},
+        "grep": "^[[:space:]]*CLASS[[:space:]]+ltcl_apack_manifest_reader[[:space:]]+DEFINITION",
+        "grep_expected": ["src/apack/zcl_abapgit_apack_reader\\.clas\\.testclasses\\.abap:1:"],
+        "mcp_expected": ["src/apack/zcl_abapgit_apack_reader\\.clas\\.testclasses\\.abap", "\\bLTCL_APACK_MANIFEST_READER\\b"]
+      },
+      {
+        "id": "superclass-implementations",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "zcl_abapgit_objects_super", "limit": 100, "max_depth": 1},
+        "grep": "CLASS[[:space:]]+zcl_abapgit_object_acid[[:space:]]+DEFINITION.*INHERITING[[:space:]]+FROM[[:space:]]+zcl_abapgit_objects_super",
+        "grep_expected": ["src/objects/zcl_abapgit_object_acid\\.clas\\.abap:1:"],
+        "mcp_expected": ["\\bzcl_abapgit_object_acid\\b"]
+      }
+    ],
+    "edges": [
+      {"id": "acid-extends-objects-super", "source": ["src/objects/zcl_abapgit_object_acid.clas.abap", "zcl_abapgit_object_acid"], "target": ["src/objects/zcl_abapgit_objects_super.clas.abap", "zcl_abapgit_objects_super"], "kind": "extends", "expected": true},
+      {"id": "acid-does-not-extend-amsd", "source": ["src/objects/zcl_abapgit_object_acid.clas.abap", "zcl_abapgit_object_acid"], "target": ["src/objects/zcl_abapgit_object_amsd.clas.abap", "zcl_abapgit_object_amsd"], "kind": "extends", "expected": false},
+      {"id": "acid-implements-object-interface", "source": ["src/objects/zcl_abapgit_object_acid.clas.abap", "zcl_abapgit_object_acid"], "target": ["src/objects/zif_abapgit_object.intf.abap", "zif_abapgit_object"], "kind": "implements", "expected": true}
+    ]
+  },
+  "open-abap-pdf": {
+    "url": "https://github.com/open-abap/open-abap-pdf.git",
+    "commit": "bc637d83344ee1e5ca20037a9c84c49f216d60f2",
+    "queries": [
+      {
+        "id": "static-and-instance-callees",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "ZCL_PDF_DEMO::RUN", "max_depth": 1, "limit": 40},
+        "grep": "lo_pdf\\s*->\\s*add_page\\(|zcl_open_abap_pdf\\s*=>\\s*create\\(",
+        "grep_expected": ["test/zcl_pdf_demo\\.clas\\.abap:15:", "test/zcl_pdf_demo\\.clas\\.abap:18:"],
+        "mcp_expected": ["src/zcl_open_abap_pdf\\.clas\\.abap", "\\badd_page\\b", "\\bcreate\\b"]
+      }
+    ],
+    "edges": [
+      {"id": "demo-run-calls-static-create", "source": ["test/zcl_pdf_demo.clas.abap", "run"], "target": ["src/zcl_open_abap_pdf.clas.abap", "create"], "kind": "calls", "expected": true},
+      {"id": "demo-run-calls-instance-add-page", "source": ["test/zcl_pdf_demo.clas.abap", "run"], "target": ["src/zcl_open_abap_pdf.clas.abap", "add_page"], "kind": "calls", "expected": true},
+      {"id": "demo-run-does-not-call-conversion-to-inches", "source": ["test/zcl_pdf_demo.clas.abap", "run"], "target": ["src/zcl_open_abap_pdf.clas.abap", "inch_to_pt"], "kind": "calls", "expected": false}
+    ]
+  },
+  "abap2xlsx": {
+    "url": "https://github.com/abap2xlsx/abap2xlsx.git",
+    "commit": "ec592a416f3876d96f9d815f6478cce267297d16",
+    "queries": [
+      {
+        "id": "split-local-class-search",
+        "tool": "tokensave_search",
+        "args": {"query": "LCX_NOT_FOUND", "limit": 10},
+        "grep": "CLASS[[:space:]]+lcx_not_found[[:space:]]+DEFINITION",
+        "grep_expected": ["src/zcl_excel_reader_huge_file\\.clas\\.locals_def\\.abap:6:"],
+        "mcp_expected": ["src/zcl_excel_reader_huge_file\\.clas\\.locals_def\\.abap", "\\bLCX_NOT_FOUND\\b"]
+      },
+      {
+        "id": "get-file-path-form",
+        "tool": "tokensave_search",
+        "args": {"query": "GET_FILE_PATH", "limit": 5},
+        "grep": "^[[:space:]]*FORM[[:space:]]+get_file_path[[:space:]]+CHANGING",
+        "grep_expected": ["src/not_cloud/zexcel_template_get_types\\.prog\\.abap:64:"],
+        "mcp_expected": ["src/not_cloud/zexcel_template_get_types\\.prog\\.abap", "\\bGET_FILE_PATH\\b"]
+      }
+    ],
+    "edges": [
+      {"id": "excel-implements-book-properties", "source": ["src/zcl_excel.clas.abap", "zcl_excel"], "target": ["src/zif_excel_book_properties.intf.abap", "zif_excel_book_properties"], "kind": "implements", "expected": true},
+      {"id": "excel-does-not-implement-reader-interface", "source": ["src/zcl_excel.clas.abap", "zcl_excel"], "target": ["src/zif_excel_reader.intf.abap", "zif_excel_reader"], "kind": "implements", "expected": false}
+    ]
+  },
+  "demos": {
+    "url": "https://github.com/abap2xlsx/demos.git",
+    "commit": "d5bd665b0ce387321867201aae03a79062e011b3",
+    "queries": [
+      {
+        "id": "program-include-sites",
+        "tool": "tokensave_search",
+        "args": {"query": "INCLUDE zdemo_excel_outputopt_incl.", "literal": true, "path_include": ["demo001/"], "limit": 5},
+        "grep": "^[[:space:]]*INCLUDE[[:space:]]+zdemo_excel_outputopt_incl\\.",
+        "grep_paths": ["src/demo001/*.abap"],
+        "grep_expected": ["src/demo001/zdemo_excel1\\.prog\\.abap:6:"],
+        "mcp_expected": ["src/demo001/zdemo_excel1\\.prog\\.abap", "\\bzdemo_excel_outputopt_incl\\b", "\\b6\\b"]
+      },
+      {
+        "id": "interface-method-extraction",
+        "tool": "tokensave_search",
+        "args": {"query": "zif_excel_demo_output~run", "path_include": ["demo001/"], "limit": 5},
+        "grep": "^[[:space:]]*METHOD[[:space:]]+zif_excel_demo_output~run\\.",
+        "grep_paths": ["src/demo001/*.abap"],
+        "grep_expected": ["src/demo001/zcl_excel_demo1\\.clas\\.abap:8:"],
+        "mcp_expected": ["src/demo001/zcl_excel_demo1\\.clas\\.abap", "\\bzif_excel_demo_output~run\\b"]
+      }
+    ],
+    "edges": [
+      {"id": "demo-implements-demo-output", "source": ["src/demo001/zcl_excel_demo1.clas.abap", "zcl_excel_demo1"], "target": ["src/zif_excel_demo_output.intf.abap", "zif_excel_demo_output"], "kind": "implements", "expected": true}
+    ]
+  }
+}
