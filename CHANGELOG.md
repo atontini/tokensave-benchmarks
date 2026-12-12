@@ -53,3 +53,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   combinations, weekly scheduled regression runs and manual `workflow_dispatch`
   runs.
   ([#1](https://github.com/tokensave-dev/tokensave-benchmarks/pull/1))
+
+### Security
+
+- Replace yanked Serde packages in both lockfiles. The database compatibility
+  probes now build only libSQL's local engine and use patched JSON, Rustix and
+  Zstandard dependencies.

@@ -10,8 +10,8 @@ description = "Executable SQL compatibility probes for evaluating alternative da
 [workspace]
 
 [dependencies]
-# Control arm: the same vendored libsql copy production uses (#367).
-libsql = { path = "../../vendor/libsql" }
+# Control arm: the same vendored libsql local-file engine production uses (#367).
+libsql = { path = "../../vendor/libsql", default-features = false, features = ["core"] }
 # `fts` is turso's native Tantivy full-text search. Default features are off so
 # that turso's `mimalloc` global allocator does not also replace the allocator
 # of the libsql arm in the same binary; `--features turso-mimalloc` restores it
