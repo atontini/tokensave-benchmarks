@@ -6,9 +6,11 @@ import json
 import os
 import platform
 import re
+import shutil
 import sqlite3
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 from contextlib import closing
@@ -97,7 +99,25 @@ def verify_edges(db_path, cases, tracked_abap):
                   AND t.file_path = ? AND lower(t.name) = lower(?) AND e.kind = ?
                 LIMIT 1
                 """, [*case["source"], *case["target"], case["kind"]]).fetchone())
-            checks[case["id"]] = {"expected": case["expected"], "observed": observed}
+            endpoint_counts = []
+            for path, name in (case["source"], case["target"]):
+                endpoint_counts.append(db.execute(
+                    "SELECT count(*) FROM nodes WHERE file_path = ? AND lower(name) = lower(?)",
+                    (path, name),
+                ).fetchone()[0])
+            other_targets = [path for (path,) in db.execute("""
+                SELECT DISTINCT t.file_path FROM edges e
+                JOIN nodes s ON s.id = e.source
+                JOIN nodes t ON t.id = e.target
+                WHERE s.file_path = ? AND lower(s.name) = lower(?)
+                  AND t.file_path != ? AND lower(t.name) = lower(?) AND e.kind = ?
+                ORDER BY t.file_path
+                """, [*case["source"], *case["target"], case["kind"]])]
+            checks[case["id"]] = {
+                "expected": case["expected"], "observed": observed,
+                "source_nodes": endpoint_counts[0], "target_nodes": endpoint_counts[1],
+                "same_name_targets_in_other_files": other_targets,
+            }
     return checks
 
 
@@ -113,12 +133,44 @@ def query_result(text, expected):
     return all(re.search(pattern, text, re.IGNORECASE | re.MULTILINE) for pattern in expected)
 
 
+def mcp_evidence_missing(blocks, case):
+    if "mcp_records" not in case:
+        lines = [line for block in blocks for line in block.splitlines()]
+        return [
+            pattern for pattern in case["mcp_expected"]
+            if not any(re.search(pattern, line, re.IGNORECASE) for line in lines)
+        ]
+
+    field = case["tool"].removeprefix("tokensave_")
+    subject = case.get("mcp_subject", {})
+    for block in blocks:
+        try:
+            response = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(response, dict) and isinstance(response.get("matches"), list):
+            records = [
+                row for match in response["matches"]
+                if all(match.get(key) == value for key, value in subject.items())
+                for row in match.get(field, [])
+            ]
+            return [
+                expected for expected in case["mcp_records"]
+                if not any(all(row.get(key) == value for key, value in expected.items()) for row in records)
+            ]
+    raise ValueError(f"{case['id']}: missing structured {field} response")
+
+
 def retrieval_case(client, project, case, env, warmup, repetitions):
     paths = case.get("grep_paths", ["*.abap"])
     grep = ["git", "grep", "-n", "-i", "-E", "-e", case["grep"], "--", *paths]
     grep_samples = []
     grep_sizes = []
-    for trial in range(-warmup, repetitions):
+    failures = []
+    mcp_sizes = []
+    samples = []
+
+    def run_grep(trial):
         started = time.perf_counter()
         evidence = checked(grep, env, project)
         elapsed_ms = (time.perf_counter() - started) * 1000
@@ -127,27 +179,34 @@ def retrieval_case(client, project, case, env, warmup, repetitions):
         if trial >= 0:
             grep_samples.append(elapsed_ms)
             grep_sizes.append(len(evidence.encode("utf-8")))
-    grep_bytes = statistics.median(grep_sizes)
-    failures = []
-    mcp_sizes = []
-    samples = []
-    for trial in range(-warmup, repetitions):
+
+    def run_mcp(trial):
         started = time.perf_counter()
         try:
             response = client.call_tool(case["tool"], case["args"])
         except (RuntimeError, TimeoutError, OSError) as exc:
-            failures.append({"trial": trial, "error": str(exc)})
-            continue
+            failures.append({"trial": trial, "kind": "tool_error", "error": str(exc)})
+            return
         elapsed_ms = (time.perf_counter() - started) * 1000
         if client.is_error(response):
-            failures.append({"trial": trial, "error": response.get("error") or response.get("result")})
-            continue
-        text = "\n".join(block["text"] for block in response["result"]["content"] if "text" in block)
-        if not query_result(text, case["mcp_expected"]):
-            failures.append({"trial": trial, "error": "missing expected answer evidence"})
+            failures.append({
+                "trial": trial, "kind": "tool_error",
+                "error": response.get("error") or response.get("result"),
+            })
+            return
+        blocks = [block["text"] for block in response["result"]["content"] if "text" in block]
+        missing = mcp_evidence_missing(blocks, case)
+        if missing:
+            failures.append({"trial": trial, "kind": "missing_evidence", "missing": missing})
         elif trial >= 0:
             samples.append(elapsed_ms)
-            mcp_sizes.append(len(text.encode("utf-8")))
+            mcp_sizes.append(len("\n".join(blocks).encode("utf-8")))
+
+    for trial in range(-warmup, repetitions):
+        first, second = (run_mcp, run_grep) if trial % 2 else (run_grep, run_mcp)
+        first(trial)
+        second(trial)
+    grep_bytes = statistics.median(grep_sizes)
     mcp_bytes = statistics.median(mcp_sizes) if samples else None
     correct = len(samples) == repetitions
     return {
@@ -161,18 +220,50 @@ def retrieval_case(client, project, case, env, warmup, repetitions):
     }
 
 
-def run_repository(binary, spec, scratch, source, warmup, repetitions):
+def run_repository(binary, spec, scratch, source, warmup, repetitions, index_repetitions):
     env = isolated_tokensave_env(scratch / "home")
     project = scratch / "source"
     checkout(spec, project, source, env)
     tracked = checked(["git", "ls-files", "-z", "--", "*.abap"], env, project)
     abap_files = set(tracked.split("\x00")) - {""}
+    repeat_projects = [scratch / f"source-{trial}" for trial in range(1, index_repetitions)]
+    for repeat_project in repeat_projects:
+        shutil.copytree(project, repeat_project)
     db_path, index = index_project(binary, project, env, abap_files)
+    index_trials = [index]
+    for repeat_project in repeat_projects:
+        _, measurement = index_project(binary, repeat_project, env, abap_files)
+        index_trials.append(measurement)
     edge_checks = verify_edges(db_path, spec["edges"], abap_files)
     with TokensaveMcp(project, binary=binary, env=env, initialization_timeout=120) as client:
         queries = [retrieval_case(client, project, case, env, warmup, repetitions) for case in spec["queries"]]
-    return {"commit": spec["commit"], "index": index, "edge_checks": edge_checks,
+    return {"commit": spec["commit"], "index": index, "index_trials": index_trials, "edge_checks": edge_checks,
             "edge_sample": precision_recall(edge_checks), "queries": queries}
+
+
+def compare_baseline(report, baseline):
+    regressions = []
+    for name, result in report["repos"].items():
+        if "error" in result:
+            regressions.append(f"{name}: repository error: {result['error']}")
+            continue
+        known = baseline["known_misses"].get(name, {})
+        for index in result["index_trials"]:
+            if index["abap_missing_files"]:
+                regressions.append(f"{name}: missing indexed files: {', '.join(index['abap_missing_files'])}")
+        for case, check in result["edge_checks"].items():
+            if check["observed"] != check["expected"] and case not in known.get("edges", []):
+                regressions.append(f"{name}/{case}: graph edge mismatch")
+            for endpoint in ("source", "target"):
+                if not check[f"{endpoint}_nodes"] and case not in known.get(f"{endpoint}_endpoints", []):
+                    regressions.append(f"{name}/{case}: missing {endpoint} node")
+        for query in result["queries"]:
+            identifier = f"{name}/{query['id']}"
+            if any(failure["kind"] == "tool_error" for failure in query["failures"]):
+                regressions.append(f"{identifier}: MCP tool error")
+            elif not query["mcp_correct"] and query["id"] not in known.get("queries", []):
+                regressions.append(f"{identifier}: missing expected MCP evidence")
+    return regressions
 
 
 def main():
@@ -183,6 +274,8 @@ def main():
     parser.add_argument("--only", nargs="+", help="run a subset of the corpus keys")
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--repetitions", type=int, default=5)
+    parser.add_argument("--index-repetitions", type=int, default=1)
+    parser.add_argument("--baseline", type=Path, help="fail on correctness regressions from this baseline")
     parser.add_argument("--features", required=True, help="feature tier and language overrides of the binary")
     parser.add_argument("--db-backend", required=True)
     parser.add_argument("--extraction-mode", required=True)
@@ -190,9 +283,16 @@ def main():
     parser.add_argument("--rustc-version", required=True, help="compiler version used to build the binary")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.warmup < 0 or args.repetitions < 1:
-        parser.error("--warmup must be nonnegative and --repetitions must be positive")
-    corpus = json.loads(args.corpus.read_text(encoding="utf-8"))
+    if args.warmup < 0 or args.repetitions < 1 or args.index_repetitions < 1:
+        parser.error("--warmup must be nonnegative and repetition counts must be positive")
+    corpus_bytes = args.corpus.read_bytes()
+    corpus = json.loads(corpus_bytes)
+    corpus_digest = hashlib.sha256(corpus_bytes).hexdigest()
+    baseline = None
+    if args.baseline:
+        baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+        if baseline["corpus_sha256"] != corpus_digest:
+            parser.error("--baseline was recorded for a different corpus")
     if args.only and set(args.only).difference(corpus):
         parser.error("--only contains an unknown corpus key")
     binary = str(args.binary.resolve(strict=True))
@@ -203,7 +303,7 @@ def main():
         with open(binary, "rb") as artifact:
             binary_sha256 = hashlib.file_digest(artifact, "sha256").hexdigest()
         report = {
-            "schema": 1,
+            "schema": 2,
             "binary": checked([binary, "--version"], env).strip(),
             "binary_sha256": binary_sha256,
             "lock_sha256": hashlib.sha256(args.lockfile.read_bytes()).hexdigest(),
@@ -211,8 +311,8 @@ def main():
             "extraction_mode": args.extraction_mode, "rustc": args.rustc_version,
             "hardware": {"os": platform.platform(), "cpu": platform.processor(),
                          "logical_cpus": os.cpu_count()},
-            "corpus_sha256": hashlib.sha256(args.corpus.read_bytes()).hexdigest(),
-            "cpu_usage": "balanced", "index_repetitions": 1, "query_warmup": args.warmup,
+            "corpus_sha256": corpus_digest,
+            "cpu_usage": "balanced", "index_repetitions": args.index_repetitions, "query_warmup": args.warmup,
             "query_repetitions": args.repetitions, "repos": {},
         }
         for name, spec in corpus.items():
@@ -222,11 +322,18 @@ def main():
             print(f"Benchmarking {name} at {spec['commit']}", flush=True)
             try:
                 source = str((args.sources / name).resolve(strict=True)) if args.sources else spec["url"]
-                report["repos"][name] = run_repository(binary, spec, scratch, source, args.warmup, args.repetitions)
+                report["repos"][name] = run_repository(
+                    binary, spec, scratch, source, args.warmup, args.repetitions, args.index_repetitions,
+                )
             except (subprocess.SubprocessError, OSError, RuntimeError, sqlite3.Error, ValueError) as exc:
                 report["repos"][name] = {"commit": spec["commit"], "error": str(exc)}
+    regressions = compare_baseline(report, baseline) if baseline else []
+    if baseline:
+        report["regressions"] = regressions
+        for regression in regressions:
+            print(f"ABAP regression: {regression}", file=sys.stderr)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return 1 if any("error" in record for record in report["repos"].values()) else 0
+    return 1 if regressions or any("error" in record for record in report["repos"].values()) else 0
 
 
 if __name__ == "__main__":

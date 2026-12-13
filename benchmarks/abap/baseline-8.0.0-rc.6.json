@@ -1,0 +1,25 @@
+{
+  "binary": "tokensave 8.0.0-rc.6",
+  "binary_sha256": "33d47cfb82732a2e6beb01ae1b16c2489f2cab30cf194bc234780c816e7de875",
+  "corpus_sha256": "5465b688c67cf1af9531889cda8cb4df4f52f049256ade3a96e6ef7210b7c114",
+  "known_misses": {
+    "zapcommander": {
+      "edges": ["frontend-factory-implements-factory-interface"]
+    },
+    "abapgit": {
+      "edges": ["acid-implements-object-interface"],
+      "target_endpoints": ["acid-implements-object-interface"]
+    },
+    "open-abap-pdf": {
+      "edges": ["demo-run-calls-static-create", "demo-run-calls-instance-add-page"],
+      "target_endpoints": ["demo-run-calls-instance-add-page", "demo-run-does-not-call-conversion-to-inches"],
+      "queries": ["static-and-instance-callees"]
+    },
+    "abap2xlsx": {
+      "edges": ["excel-implements-book-properties"]
+    },
+    "demos": {
+      "edges": ["demo-implements-demo-output"]
+    }
+  }
+}

@@ -11,6 +11,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **ABAP correctness regression check.** Validate per-record MCP evidence,
+  report missing graph endpoints and same-named targets, and check new misses
+  against the pinned RC.6 baseline in CI. The runner supports repeated index
+  builds and alternates MCP and grep trial order.
+- **ZAPCommander FORM/PERFORM fixture.** Query the indexed lowercase
+  `status_0100` symbol so the caller check reaches its ABAP call site.
 - **Pinned ABAP corpus benchmark.** Measures file discovery, cold indexing,
   sampled call and type edges, and answer-checked stdio MCP retrieval against
   scoped Git grep across five public repositories.
