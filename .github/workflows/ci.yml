@@ -13,6 +13,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  abap-regression:
+    name: ABAP corpus correctness (packaged RC.6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch and verify the reference binary and lockfile
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=tokensave-beta-v8.0.0-rc.6-x86_64-linux.tar.gz
+          curl --fail --location --retry 3 --output "$archive" \
+            "https://github.com/tokensave-dev/tokensave-cli/releases/download/v8.0.0-rc.6/$archive"
+          curl --fail --location --retry 3 --output Cargo.lock \
+            https://raw.githubusercontent.com/tokensave-dev/tokensave-cli/d7cf0330d943f05e1b0e9560b5f3efe26fc8a286/Cargo.lock
+          sha256sum --strict --check <<EOF
+          cc6d04465ae4a8672ec1a43cc63a1ada29d4b5f3f70cbaa7cfb80d3698fd24ca  $archive
+          789a5c7b448728872f5b69bfe19648d4f1105a2754a59454b8b07f6c3005511d  Cargo.lock
+          EOF
+          tar -xzf "$archive" tokensave
+
+      - name: Compare correctness to the recorded baseline
+        run: |
+          python3 -B benchmarks/abap_corpus.py \
+            --binary "$RUNNER_TEMP/tokensave" \
+            --features full --db-backend patched --extraction-mode subprocess \
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \
+            --baseline benchmarks/abap/baseline-8.0.0-rc.6.json \
+            --output artifacts/abap/rc6.json
+
+      - name: Upload the ABAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abap-rc6
+          path: artifacts/abap/
+          retention-days: 14
+
   verify-and-test:
     name: Build, Test & Smoke (${{ matrix.backend }} / ${{ matrix.tier }})
     runs-on: ubuntu-latest
