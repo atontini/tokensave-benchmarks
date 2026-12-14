@@ -3,9 +3,9 @@
   "description": "Agent configurations compared by run. Every arm uses the same agent, model and CLI arguments; arms differ only in the fields shown.",
   "agent": "claude-code",
   "common_args": [
+    "--bare",
     "--setting-sources", "",
     "--permission-mode", "acceptEdits",
-    "--permission-prompts", "none",
     "--allowedTools", "Read", "Grep", "Glob", "Edit", "Write", "Bash(python *)", "Bash(python3 *)", "Bash(git status*)", "Bash(git diff*)", "PowerShell(python *)", "mcp__tokensave",
     "--disable-slash-commands",
     "--no-session-persistence"

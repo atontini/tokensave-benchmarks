@@ -19,6 +19,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import platform
 import queue
@@ -26,11 +27,15 @@ import random
 import re
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
+from contextlib import contextmanager
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -41,8 +46,10 @@ import profiling  # noqa: E402
 import report as report_mod  # noqa: E402
 import agent_trace as trace  # noqa: E402
 
-RESULTS_SCHEMA = 1
+RESULTS_SCHEMA = 2
 SNAPSHOT_TAG = "bench-snapshot"
+PILOT_MODEL = "claude-haiku-5-5"
+PILOT_TASKS = "diagnostics-drivers,multi-hop"
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "agent-bench",
     "GIT_AUTHOR_EMAIL": "agent-bench@invalid",
@@ -92,8 +99,49 @@ def sha256_file(path: Path) -> str | None:
         return None
 
 
-def tokensave_env() -> dict[str, str]:
-    return {**os.environ, "TOKENSAVE_SKIP_AGENT_MAINTENANCE": "1"}
+def isolated_env(root: Path) -> dict[str, str]:
+    env = {k: v for k, v in agent_env().items()
+           if not k.startswith(("TOKENSAVE_", "GIT_CONFIG", "ANTHROPIC_", "CLAUDE_CODE_USE_"))
+           or k == "ANTHROPIC_API_KEY"}
+    for key, name in {
+        "HOME": "home", "USERPROFILE": "home", "XDG_CONFIG_HOME": "config",
+        "XDG_CACHE_HOME": "cache", "XDG_DATA_HOME": "data", "CLAUDE_CONFIG_DIR": "claude",
+    }.items():
+        path = root / name
+        path.mkdir(parents=True, exist_ok=True)
+        env[key] = str(path)
+    state = root / "home" / ".tokensave"
+    state.mkdir(exist_ok=True)
+    (state / "config.toml").write_text(
+        "upload_enabled = false\n\n[benchmark]\nenabled = false\nauto_run = false\n", encoding="utf-8"
+    )
+    env.update(TOKENSAVE_TELEMETRY="off", DO_NOT_TRACK="1", TOKENSAVE_UPDATE_CHECK="off",
+               TOKENSAVE_AUTO_INIT="0", TOKENSAVE_SKIP_AGENT_MAINTENANCE="1",
+               TOKENSAVE_CLAUDE_HOOKS="false", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
+               CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL="1",
+               GIT_CONFIG_NOSYSTEM="1")
+    return env
+
+
+@contextmanager
+def controlled_work(work: Path):
+    work.mkdir(parents=True, exist_ok=True)
+    lock = work / ".agent-bench-lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        die(f"{work} is locked by another prepare or run")
+    saved = dict(os.environ)
+    try:
+        with tempfile.TemporaryDirectory(prefix="agent-bench-") as root:
+            env = isolated_env(Path(root))
+            os.environ.clear()
+            os.environ.update(env)
+            yield Path(root)
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+        lock.rmdir()
 
 
 def resolve_binary(name: str) -> Path:
@@ -112,6 +160,10 @@ def workspace(work: Path, repo: str, indexed: bool) -> Path:
     return work / "ws" / f"{repo}-{'indexed' if indexed else 'plain'}"
 
 
+def index_snapshot(work: Path, ws: Path) -> Path:
+    return work / "indexes" / ws.name
+
+
 def checkout(spec: dict[str, Any], source: str | None, dest: Path) -> None:
     if spec["source"] == "fixture":
         shutil.copytree(HERE / spec["path"], dest)
@@ -119,19 +171,26 @@ def checkout(spec: dict[str, Any], source: str | None, dest: Path) -> None:
         return
     url = source or spec["url"]
     ref = spec["ref"]
+    expected = spec.get("commit", ref)
+    if not re.fullmatch(r"[a-f0-9]{40}", expected):
+        die("git checkout requires a full expected commit SHA")
     dest.mkdir(parents=True)
     git(dest, "init", "-q")
     fetched = git(dest, "fetch", "-q", "--depth", "1", url, ref, check=False)
     if fetched.returncode != 0:
         # Some servers refuse fetching an unadvertised commit; fall back.
         remove_tree(dest)
-        subprocess.run(["git", "clone", "-q", "--no-checkout", url, str(dest)], check=True)
+        git(dest.parent, "clone", "-q", "--no-checkout", "--", url, str(dest))
         git(dest, "checkout", "-q", ref)
     else:
         git(dest, "checkout", "-q", "FETCH_HEAD")
+    if git(dest, "rev-parse", "HEAD").stdout.strip() != expected:
+        die(f"checkout {dest.name} did not resolve to expected commit {expected}")
     for rel in spec.get("strip", []):
         target = dest.joinpath(*rel.split("/"))
-        if target.is_dir():
+        if target.is_symlink():
+            target.unlink()
+        elif target.is_dir():
             shutil.rmtree(target)
         elif target.exists():
             target.unlink()
@@ -152,7 +211,10 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     tasks = load_json(args.tasks)
     work: Path = args.work
     sources = dict(s.split("=", 1) for s in args.repo_source)
+    sources = {name: str(Path(source).resolve()) if Path(source).exists() else source
+               for name, source in sources.items()}
     tokensave = resolve_binary(args.tokensave)
+    binary_hash = sha256_file(tokensave)
     manifest_path = work / "manifest.json"
     manifest: dict[str, Any] = {"repos": {}}
     if manifest_path.is_file():
@@ -163,7 +225,13 @@ def cmd_prepare(args: argparse.Namespace) -> None:
             continue
         for indexed in (False, True):
             dest = workspace(work, name, indexed)
+            if dest.is_symlink() or dest.parent.is_symlink():
+                die(f"workspace path must not be a symlink: {dest}")
             if dest.exists():
+                previous = manifest["repos"].get(dest.name, {})
+                if git(dest, "rev-parse", "--show-toplevel", check=False).stdout.strip() != str(dest) or \
+                        previous.get("snapshot") != git(dest, "rev-parse", SNAPSHOT_TAG, check=False).stdout.strip():
+                    die(f"{dest} is not a recorded benchmark workspace; use a fresh --work directory")
                 remove_tree(dest)
             dest.parent.mkdir(parents=True, exist_ok=True)
             print(f"prepare {dest.name} ...", flush=True)
@@ -174,19 +242,26 @@ def cmd_prepare(args: argparse.Namespace) -> None:
                 started = time.monotonic()
                 subprocess.run(
                     [str(tokensave), "init", "--no-git-hook", str(dest)],
-                    env=tokensave_env(),
                     check=True,
                     stdout=subprocess.DEVNULL,
                 )
                 index_s = round(time.monotonic() - started, 2)
+                saved_index = index_snapshot(work, dest)
+                if saved_index.is_symlink() or saved_index.parent.is_symlink():
+                    die(f"saved index path must not be a symlink: {saved_index}")
+                if saved_index.exists():
+                    remove_tree(saved_index)
+                shutil.copytree(dest / ".tokensave", saved_index)
             manifest["repos"][dest.name] = {
                 "repo": name,
                 "indexed": indexed,
                 "ref": spec.get("ref"),
+                "source_commit": spec.get("commit", spec.get("ref")),
                 "snapshot": git(dest, "rev-parse", "HEAD").stdout.strip(),
                 "index_seconds": index_s,
+                "tokensave_sha256": binary_hash if indexed else None,
             }
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+            manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"prepared workspaces under {work / 'ws'}")
 
 
@@ -214,7 +289,17 @@ def now_iso() -> str:
 
 def reset_workspace(ws: Path) -> None:
     git(ws, "reset", "-q", "--hard", SNAPSHOT_TAG)
-    git(ws, "clean", "-q", "-fd", "-e", ".tokensave")
+    git(ws, "clean", "-q", "-fdx", "-e", "/.tokensave/")
+
+
+def restore_index(work: Path, ws: Path, indexed: bool) -> None:
+    index = ws / ".tokensave"
+    if index.is_symlink() or index.is_file():
+        index.unlink()
+    elif index.is_dir():
+        remove_tree(index)
+    if indexed:
+        shutil.copytree(index_snapshot(work, ws), index)
 
 
 def load_caveman_skill(path: Path) -> bytes:
@@ -296,12 +381,17 @@ def build_command(
     mcp_path: Path,
     budget: float | None,
     effort: str | None,
+    max_turns: int | None = None,
+    tools: str = "Read,Grep,Glob,Edit,Write,Bash,PowerShell",
 ) -> list[str]:
     cmd = [str(claude), "-p", prompt, "--output-format", "stream-json", "--verbose"]
     cmd += ["--model", model, "--strict-mcp-config", "--mcp-config", str(mcp_path)]
     cmd += list(arms_cfg.get("common_args", []))
+    cmd += ["--tools", tools]
     if budget is not None:
         cmd += ["--max-budget-usd", str(budget)]
+    if max_turns is not None:
+        cmd += ["--max-turns", str(max_turns)]
     if effort:
         cmd += ["--effort", effort]
     if appendix:
@@ -315,6 +405,7 @@ def mcp_instructions(cmd: list[str], env: dict[str, str], cwd: Path, timeout_s: 
     time. The server's stdin is closed afterwards and the process reaped."""
     try:
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                                start_new_session=os.name != "nt",
                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except OSError:
         return None
@@ -395,12 +486,14 @@ def verify_cooperation(arm_name: str, arm: dict[str, Any], server: dict[str, Any
 
 
 def kill_tree(proc: subprocess.Popen) -> None:
-    if proc.poll() is not None:
-        return
     if os.name == "nt":
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+        if proc.poll() is None:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
     else:
-        proc.kill()
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 # Variables kept from the CLAUDE* namespace: configuration the user chose for
@@ -424,23 +517,21 @@ ISOLATION_PROMPT = (
 )
 
 
-def preflight_isolation(claude: Path, arms_cfg: dict[str, Any], model: str, cwd: Path) -> str | None:
-    """Asks the agent, with the arms' CLI arguments and no MCP servers, which
-    instruction files it loaded. Returns the reply when anything leaked."""
-    empty = cwd.parent.parent / "mcp-preflight.json"
+def preflight_isolation(claude, arms_cfg, args, cwd, root, salt) -> float | None:
+    empty = root / "mcp.json"
     empty.write_text('{"mcpServers": {}}', encoding="utf-8")
-    cmd = [str(claude), "-p", ISOLATION_PROMPT, "--model", model, "--strict-mcp-config",
-           "--mcp-config", str(empty), *arms_cfg.get("common_args", []), "--tools", ""]
-    out = subprocess.run(cmd, cwd=cwd, env=agent_env(), capture_output=True, text=True,
-                         encoding="utf-8", timeout=300)
-    reply = (out.stdout or "").strip()
-    empty.unlink(missing_ok=True)
-    if out.returncode != 0:
-        return f"preflight failed (exit {out.returncode})"
-    return None if reply.splitlines()[-1:] == ["NONE"] or reply == "NONE" else reply
+    cmd = build_command(claude, arms_cfg, None, ISOLATION_PROMPT, args.model,
+                        empty, args.budget, args.effort, 1, tools="")
+    events, _, end_ms, code, timed_out = run_agent(
+        cmd, cwd, args.timeout, env=isolated_env(root / "preflight")
+    )
+    metrics, reply = trace.parse(events, salt, end_ms)
+    if code or timed_out or metrics.is_error or (reply or "").strip() != "NONE":
+        die("isolation preflight failed. Check Claude Code version, API access, budget and managed settings.")
+    return metrics.cost_usd
 
 
-def run_agent(cmd: list[str], cwd: Path, timeout_s: float):
+def run_agent(cmd: list[str], cwd: Path, timeout_s: float, *, env: dict[str, str], keep_raw=False):
     """Runs the agent, timestamping every stream-json line on receipt.
     Returns `(events, end_ms, exit_code, timed_out)`. Raw lines never leave
     this function unless the caller keeps them."""
@@ -451,7 +542,8 @@ def run_agent(cmd: list[str], cwd: Path, timeout_s: float):
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
-        env=agent_env(),
+        env=env,
+        start_new_session=os.name != "nt",
     )
     lines: queue.Queue = queue.Queue()
 
@@ -478,7 +570,8 @@ def run_agent(cmd: list[str], cwd: Path, timeout_s: float):
         if item is None:
             break
         t_ms, raw = item
-        raw_lines.append(raw)
+        if keep_raw:
+            raw_lines.append(raw)
         try:
             obj = json.loads(raw)
         except ValueError:
@@ -486,8 +579,9 @@ def run_agent(cmd: list[str], cwd: Path, timeout_s: float):
         if isinstance(obj, dict):
             events.append(trace.Event(t_ms, obj))
     try:
-        exit_code = proc.wait(timeout=30)
+        exit_code = proc.wait(timeout=max(0.0, timeout_s - (time.monotonic() - started)))
     except subprocess.TimeoutExpired:
+        timed_out = True
         kill_tree(proc)
         exit_code = proc.wait()
     end_ms = (time.monotonic() - started) * 1000.0
@@ -557,7 +651,7 @@ def environment(tokensave: Path, claude: Path) -> dict[str, Any]:
 
     head = git(HERE, "rev-parse", "HEAD", check=False).stdout.strip() or None
     return {
-        "tokensave_version": version([str(tokensave), "--version"], tokensave_env()),
+        "tokensave_version": version([str(tokensave), "--version"]),
         "tokensave_sha256": sha256_file(tokensave),
         "harness_commit": head,
         "agent_version": version([str(claude), "--version"]),
@@ -573,10 +667,16 @@ def cmd_run(args: argparse.Namespace) -> None:
     tasks_cfg = load_json(args.tasks)
     arms_cfg = load_json(args.arms)
     work: Path = args.work
-    tokensave = resolve_binary(args.tokensave)
-    claude = resolve_binary(args.claude)
-    tasks = [t for t in tasks_cfg["tasks"] if not args.tasks_filter or t["id"] in args.tasks_filter.split(",")]
-    arm_names = args.arms_filter.split(",") if args.arms_filter else list(arms_cfg["arms"])
+    selection = args.tasks_filter
+    if selection is None and args.tasks == HERE / "tasks.json":
+        selection = PILOT_TASKS
+    task_ids = selection.split(",") if selection else [t["id"] for t in tasks_cfg["tasks"]]
+    tasks = [t for t in tasks_cfg["tasks"] if t["id"] in task_ids]
+    if set(task_ids) != {t["id"] for t in tasks}:
+        die("unknown task in --only-tasks; use task IDs defined in --tasks")
+    arm_names = (args.arms_filter or "baseline,tokensave").split(",")
+    if args.model not in (PILOT_MODEL, "claude-haiku-4-5-20251001") and not args.allow_expensive_model:
+        die("model is outside the pilot allowlist; use --allow-expensive-model to opt in")
     caveman_skill = load_caveman_skill(args.caveman_skill) if args.caveman_skill else None
     arms: dict[str, dict[str, Any]] = {}
     for name in arm_names:
@@ -584,27 +684,70 @@ def cmd_run(args: argparse.Namespace) -> None:
         if arm is None:
             die(f"unknown arm {name}")
         guide = arm.get("append_system_prompt_file")
-        if guide and not Path(guide).expanduser().is_file():
-            print(f"skip arm {name}: {guide} not found (unsupported here)", file=sys.stderr)
-            continue
+        if guide:
+            path = args.host_home / guide[2:] if guide.startswith("~/") else Path(guide)
+            if not path.is_file():
+                print(f"skip arm {name}: {guide} not found (unsupported here)", file=sys.stderr)
+                continue
+            arm = {**arm, "append_system_prompt_file": str(path)}
         if arm.get("caveman_skill") and caveman_skill is None:
             print(f"skip arm {name}: needs --caveman-skill (unsupported here)", file=sys.stderr)
             continue
         arms[name] = arm
+    if not arms:
+        die("no supported arms selected")
+    plan = [(t, a, r) for r in range(args.repetitions) for t in tasks for a in arms]
+    rng = random.Random(args.seed)
+    rng.shuffle(plan)
+    if args.warmup:
+        plan = [(t, a, -1) for t in tasks for a in arms] + plan
+    trial_cap = Decimal(str(args.budget))
+    total_cap = Decimal(str(args.total_budget))
+    reserved = (len(plan) + int(not args.skip_preflight)) * trial_cap
+    if reserved > total_cap:
+        die(f"plan reserves ${reserved} including preflight and warmups, above --total-budget ${total_cap}")
+    if args.plan:
+        print(json.dumps({"model": args.model, "seed": args.seed, "reserved_usd": str(reserved),
+                          "trials": [[task["id"], arm, rep] for task, arm, rep in plan]}, indent=2))
+        return
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        die("set ANTHROPIC_API_KEY for the isolated Claude Code session")
+    tokensave = resolve_binary(args.tokensave)
+    claude = resolve_binary(args.claude)
+    env_info = environment(tokensave, claude)
+    manifest_path = work / "manifest.json"
+    if not manifest_path.is_file():
+        die("workspace manifest missing; run prepare first")
+    manifest = load_json(manifest_path)["repos"]
+    snapshots = {}
     for task in tasks:
         for name, arm in arms.items():
-            if not workspace(work, task["repo"], bool(arm.get("tokensave"))).is_dir():
-                die(f"workspace for {task['repo']} missing; run `prepare` first")
+            ws = workspace(work, task["repo"], bool(arm.get("tokensave")))
+            if ws in snapshots:
+                continue
+            prepared = manifest.get(ws.name)
+            spec = tasks_cfg["repos"][task["repo"]]
+            if not prepared or ws.is_symlink() or ws.parent.is_symlink() or not (ws / ".git").is_dir():
+                die(f"workspace {ws.name} missing; run prepare first")
+            if prepared["snapshot"] != git(ws, "rev-parse", SNAPSHOT_TAG).stdout.strip() or \
+                    prepared.get("source_commit") != spec.get("commit", spec.get("ref")):
+                die(f"workspace {ws.name} does not match the pinned snapshot; run prepare again")
+            if arm.get("tokensave"):
+                saved_index = index_snapshot(work, ws)
+                if (saved_index.is_symlink() or saved_index.parent.is_symlink() or not saved_index.is_dir()
+                        or prepared.get("tokensave_sha256") != env_info["tokensave_sha256"]):
+                    die(f"workspace {ws.name} needs an index prepared with the selected TokenSave binary")
+            snapshots[ws] = prepared
 
+    salt = secrets.token_bytes(32)  # duplicate-detection hashes are per run only
+    charged = Decimal(0)
     isolation = "not-checked"
     if not args.skip_preflight:
-        leaked = preflight_isolation(claude, arms_cfg, args.model, workspace(work, tasks[0]["repo"], False))
-        if leaked is not None:
-            die("user or project instructions reach the agent, so arms would not differ only in "
-                f"their declared fields. Agent reply:\n{leaked}")
+        cost = preflight_isolation(claude, arms_cfg, args, next(iter(snapshots)), args.scratch, salt)
+        charged = budget_charge(cost, trial_cap)
         isolation = "verified"
 
-    caveman_home = caveman_agent_home(work, caveman_skill) if caveman_skill is not None else None
+    caveman_home = caveman_agent_home(args.scratch, caveman_skill) if caveman_skill is not None else None
     cooperation: dict[str, bool] = {}
     for name, arm in arms.items():
         if arm.get("tokensave") and arm.get("caveman_skill"):
@@ -613,18 +756,27 @@ def cmd_run(args: argparse.Namespace) -> None:
             cooperation[name] = verify_cooperation(name, arm, server, ws)
 
     run_id = uuid.uuid4().hex[:12]
-    env_info = environment(tokensave, claude)
     env_info["instruction_isolation"] = isolation
+    env_info["preflight_charge_usd"] = str(charged)
+    env_info["tasks_sha256"] = sha256_file(args.tasks)
+    env_info["arms_sha256"] = sha256_file(args.arms)
+    env_info["seed"] = args.seed
+    env_info["repetitions"] = args.repetitions
+    env_info["warmup"] = args.warmup
+    env_info["max_turns"] = args.max_turns
+    env_info["timeout_seconds"] = args.timeout
+    env_info["trial_budget_usd"] = args.budget
+    env_info["total_budget_usd"] = args.total_budget
     appendices = {name: prompt_appendix(arm, caveman_skill) for name, arm in arms.items()}
     env_info["prompt_appendix_sha256"] = {
         name: hashlib.sha256(text.encode("utf-8")).hexdigest()
         for name, text in sorted(appendices.items()) if text
     }
+    env_info["prompt_appendix_bytes"] = {name: len((value or "").encode("utf-8"))
+                                          for name, value in appendices.items()}
     if caveman_skill is not None:
         env_info["caveman_skill_sha256"] = hashlib.sha256(caveman_skill).hexdigest()
         env_info["caveman_cooperation_verified"] = cooperation
-    salt = secrets.token_bytes(32)  # duplicate-detection hashes are per run only
-    profile_dir = args.profile_dir or profiling.default_dir()
     results = work / "results.jsonl"
     raw_dir = None
     if args.keep_raw:
@@ -632,18 +784,15 @@ def cmd_run(args: argparse.Namespace) -> None:
         raw_dir.mkdir(parents=True, exist_ok=True)
         print(f"WARNING: --keep-raw stores prompts, tool arguments, paths and output in {raw_dir}", file=sys.stderr)
 
-    plan = [(t, a, r) for r in range(args.repetitions) for t in tasks for a in arms]
-    rng = random.Random(args.seed)
-    rng.shuffle(plan)
-    if args.warmup:
-        warm = [(t, a, -1) for t in tasks for a in arms]
-        plan = warm + plan
-    mcp_path = work / f"mcp-{run_id}.json"
+    mcp_path = args.scratch / "mcp.json"
     print(f"run {run_id}: {len(plan)} trials ({len(tasks)} tasks x {len(arms)} arms x {args.repetitions})", flush=True)
     for order, (task, arm_name, rep) in enumerate(plan):
+        if charged + trial_cap > total_cap:
+            die(f"run {run_id} stopped after {order} trials at the estimated spend limit")
         arm = arms[arm_name]
         ws = workspace(work, task["repo"], bool(arm.get("tokensave")))
         reset_workspace(ws)
+        restore_index(work, ws, bool(arm.get("tokensave")))
         for rel, content in task.get("setup_files", {}).items():
             path = ws.joinpath(*rel.split("/"))
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -652,16 +801,27 @@ def cmd_run(args: argparse.Namespace) -> None:
             json.dumps(mcp_config(arm, tokensave, ws, not args.no_profile, caveman_home)), encoding="utf-8"
         )
         cmd = build_command(claude, arms_cfg, appendices[arm_name], task["prompt"], args.model,
-                            mcp_path, args.budget, args.effort)
+                            mcp_path, args.budget, args.effort, args.max_turns)
+        trial_env = isolated_env(args.scratch / f"trial-{order}")
+        profile_dir = args.profile_dir or Path(trial_env["HOME"]) / ".tokensave" / "profile"
         before = profiling.snapshot(profile_dir)
-        events, raw_lines, end_ms, exit_code, timed_out = run_agent(cmd, ws, args.timeout)
+        started_at = now_iso()
+        events, raw_lines, end_ms, exit_code, timed_out = run_agent(
+            cmd, ws, args.timeout, env=trial_env, keep_raw=args.keep_raw)
         metrics, answer = trace.parse(events, salt, end_ms)
+        charged += budget_charge(metrics.cost_usd, trial_cap)
         prof = None
         if arm.get("tokensave") and not args.no_profile:
             prof = profiling.collect(profile_dir, before)
         try:
-            checks = check_task(task, ws, answer)
+            checks = {}
             outcome = classify(metrics, checks, exit_code, timed_out)
+            if outcome == "pass":
+                if bool(arm.get("tokensave")) != bool(metrics.tokensave_tool_count):
+                    outcome = "mcp_treatment_mismatch"
+                else:
+                    checks = check_task(task, ws, answer)
+                    outcome = classify(metrics, checks, exit_code, timed_out)
         except (re.error, OSError, subprocess.SubprocessError) as exc:
             checks = {"harness_error": type(exc).__name__}
             outcome = "harness_error"
@@ -669,13 +829,14 @@ def cmd_run(args: argparse.Namespace) -> None:
             "schema": RESULTS_SCHEMA,
             "run_id": run_id,
             "trial_id": uuid.uuid4().hex[:12],
-            "started_at": now_iso(),
+            "started_at": started_at,
             "order": order,
             "warmup": rep < 0,
             "repetition": rep,
             "task": task["id"],
             "category": task.get("category"),
             "repo": task["repo"],
+            "snapshot": snapshots[ws],
             "arm": arm_name,
             "reference_arm": arm.get("reference", "baseline"),
             "requested_model": args.model,
@@ -683,12 +844,14 @@ def cmd_run(args: argparse.Namespace) -> None:
             "conditions": {
                 "process": "cold",
                 "index": "prebuilt" if arm.get("tokensave") else "none",
-                "os_cache": "warm" if args.warmup else "unknown",
+                "os_cache": "uncontrolled",
+                "warmup_trials": args.warmup,
                 "caveman": "skill-prompt" if arm.get("caveman_skill") else "none",
                 "caveman_cooperation": bool(arm.get("tokensave") and arm.get("caveman_cooperation")),
             },
             "exit_code": exit_code,
             "timed_out": timed_out,
+            "cumulative_charge_usd": str(charged),
             "outcome": outcome,
             "success": outcome == "pass",
             "checks": checks,
@@ -707,7 +870,12 @@ def cmd_run(args: argparse.Namespace) -> None:
             flush=True,
         )
         reset_workspace(ws)
-    mcp_path.unlink(missing_ok=True)
+    if charged > total_cap:
+        die(f"run {run_id} finished with estimated spend ${charged} above --total-budget ${total_cap}")
+
+
+def budget_charge(cost: float | None, cap: Decimal) -> Decimal:
+    return Decimal(str(cost)) if isinstance(cost, (int, float)) and 0 <= cost < float("inf") else cap
 
 
 def cmd_report(args: argparse.Namespace) -> None:
@@ -743,7 +911,8 @@ def main(argv: list[str] | None = None) -> None:
     sp = sub.add_parser("run", help="run trials and append results")
     common(sp)
     sp.add_argument("--arms", type=Path, default=HERE / "arms.json")
-    sp.add_argument("--model", required=True, help="exact model id, recorded with each trial")
+    sp.add_argument("--model", default=PILOT_MODEL, help="exact model id (default: %(default)s)")
+    sp.add_argument("--allow-expensive-model", action="store_true", help="permit models outside the pilot allowlist")
     sp.add_argument("--effort", help="agent effort level, if the agent supports it")
     sp.add_argument("--only-arms", dest="arms_filter")
     sp.add_argument("--only-tasks", dest="tasks_filter")
@@ -751,17 +920,23 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("--seed", type=int, default=948)
     sp.add_argument("--warmup", action="store_true", help="one unrecorded-in-report trial per task and arm first")
     sp.add_argument("--timeout", type=float, default=900.0, help="seconds per trial")
-    sp.add_argument("--budget", type=float, default=2.0, help="max USD per trial (agent-enforced)")
+    sp.add_argument("--budget", type=float, default=0.15, help="estimated USD cap per trial (default: %(default)s)")
+    sp.add_argument("--total-budget", type=float, default=5.0, help="estimated USD cap per invocation (default: %(default)s)")
+    sp.add_argument("--max-turns", type=int, default=12)
+    sp.add_argument("--plan", action="store_true", help="show the seeded plan and reserved spend without calling the model")
     sp.add_argument("--tokensave", default="tokensave")
     sp.add_argument("--claude", default="claude")
     sp.add_argument("--caveman-skill", type=Path,
                     help="SKILL.md from a pinned Caveman checkout; enables the Caveman arms (#797)")
-    sp.add_argument("--profile-dir", type=Path, help="TokenSave profile directory (default ~/.tokensave/profile)")
-    sp.add_argument("--no-profile", action="store_true", help="do not enable #754 profiling for the MCP server")
+    sp.add_argument("--profile-dir", type=Path, help="optional profile input directory (default: isolated trial home)")
+    profile = sp.add_mutually_exclusive_group()
+    profile.add_argument("--profile", dest="no_profile", action="store_false",
+                         help="enable optional TokenSave #754 profiling")
+    profile.add_argument("--no-profile", action="store_true", help="disable profiling (default)")
     sp.add_argument("--keep-raw", action="store_true", help="OPT-IN: keep full raw traces (sensitive)")
     sp.add_argument("--skip-preflight", action="store_true",
                     help="skip the one-call check that no user instructions reach the agent")
-    sp.set_defaults(func=cmd_run)
+    sp.set_defaults(func=cmd_run, no_profile=True)
 
     sp = sub.add_parser("report", help="aggregate results")
     sp.add_argument("--work", type=Path, required=True)
@@ -772,7 +947,18 @@ def main(argv: list[str] | None = None) -> None:
     sp.set_defaults(func=cmd_report)
 
     args = p.parse_args(argv)
-    args.func(args)
+    args.work = args.work.resolve()
+    args.host_home = Path.home()
+    if args.command == "run":
+        if any(not math.isfinite(value) or value <= 0 for value in (args.budget, args.total_budget, args.timeout)):
+            p.error("budgets and timeout must be finite and positive")
+        if args.repetitions <= 0 or args.max_turns <= 0:
+            p.error("repetitions and max-turns must be positive")
+    if args.command == "report":
+        args.func(args)
+    else:
+        with controlled_work(args.work) as args.scratch:
+            args.func(args)
 
 
 if __name__ == "__main__":
