@@ -11,6 +11,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Budgeted agent A/B pilot.** Run paired native and TokenSave trials on
+  pinned repository tasks with Claude Haiku, isolated trial state, per-run
+  and per-trial spend controls, sanitized trajectories, and matched reports.
 - **ABAP correctness regression check.** Validate per-record MCP evidence,
   report missing graph endpoints and same-named targets, and check new misses
   against the pinned RC.6 baseline in CI. The runner supports repeated index
