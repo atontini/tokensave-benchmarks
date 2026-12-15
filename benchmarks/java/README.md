@@ -57,5 +57,7 @@ directories match default excludes.
 
 [`results/2026-12-14/`](results/2026-12-14/) holds the reports of the first
 run: one for a CLI build with the published `tokensave-core` 0.1.9 and one with
-core main `4210d8e`. The summary and findings are in
+core main `4210d8e`. [`results/2026-12-15/`](results/2026-12-15/) holds a
+rerun of the same CLI with `tokensave-core` main `18263d3` and
+`tokensave-mcp` main `789b449` patched in. The summary and findings are in
 [issue #8](https://github.com/tokensave-dev/tokensave-benchmarks/issues/8#issuecomment-7679610275).
