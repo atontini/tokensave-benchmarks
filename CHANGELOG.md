@@ -21,6 +21,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Held-out agent patch task.** Grade a report-loader fix on a pinned
+  benchmark checkout using harness-owned tests and a source-file allowlist.
 - **Pinned Java corpus benchmark.** Run the corpus runner with
   `--language java` on pinned Kafka and Spring Framework commits. The cases
   check overload selection with same-named negative controls, inherited and

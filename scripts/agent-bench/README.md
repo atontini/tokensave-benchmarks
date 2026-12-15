@@ -10,8 +10,8 @@ described in the [historical methodology and results](../../historical/agent-ben
 The [issue #3](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3)
 pilot reuses this runner, task format, trace parser, and profiler. The
 [standardized coding-task proposal](https://github.com/tokensave-dev/tokensave-cli/issues/1101)
-informs the grading design. Standardized patch tasks and CodeSpeed release
-reporting follow pilot calibration. The archived runs predate this pilot and
+informs the grading design. CodeSpeed release reporting follows pilot
+calibration. The archived runs predate this pilot and
 used a different TokenSave architecture and benchmark environment.
 
 ## Prerequisites
@@ -66,6 +66,14 @@ python3 -m unittest discover -s scripts/agent-bench -v
 ```
 
 ## What is compared
+
+The opt-in held-out patch pilot uses the same arms and budget controls. Prepare
+and run it with `--tasks scripts/agent-bench/patch-tasks.json` in a separate
+`--work` directory. It pins the benchmarks repository before the grader was
+added. The harness independently checks the patch after each trial. The grader
+receives only copies of the allowed source files in a temporary directory, with
+no provider key in its environment. A missing patch or an out-of-scope change
+fails grading. The grader and its inputs stay outside the trial checkout.
 
 [`arms.json`](arms.json) defines agent configurations. All arms share the
 model, CLI arguments and permission allowlist; they differ only in the
