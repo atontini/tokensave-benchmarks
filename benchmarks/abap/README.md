@@ -47,5 +47,7 @@ pins the corpus hash, so changes to the fixtures require reviewing the baseline.
 You can compare another CLI build to this baseline using the same flag.
 
 CI checks the harness with the checksum-verified RC.6 Linux archive and uploads
-the result JSON. The job compares correctness, with timing and memory recorded
+the result JSON as the `corpus-abap-rc6` artifact. The `corpus-regression` job
+in `.github/workflows/ci.yml` has one matrix entry per language; add an entry to
+check another corpus against its baseline. The job compares correctness, with timing and memory recorded
 for inspection.
