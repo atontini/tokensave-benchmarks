@@ -37,7 +37,7 @@ jobs:
 
       - name: Compare correctness to the recorded baseline
         run: |
-          python3 -B benchmarks/abap_corpus.py \
+          python3 -B benchmarks/corpus_benchmark.py \
             --binary "$RUNNER_TEMP/tokensave" \
             --features full --db-backend patched --extraction-mode subprocess \
             --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version 1.100.1 \

@@ -1,0 +1,1098 @@
+{
+  "schema": 3,
+  "language": "java",
+  "binary": "tokensave 8.0.0-rc.6",
+  "binary_sha256": "fa7e70f7743ff0f4cff14df73984488e47160db226d274af28a21efb50c7b72a",
+  "lock_sha256": "7ed8ae0776f90d080f1c1c7f9414302272be019ddc7ee5b4f479db19a032cc89",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "cpu": "",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "3bae0067d4a610312c6410d17c9ead3f2a61700a1740bf71082fa7a9726ca78f",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "kafka": {
+      "commit": "9d0410b774e04eec82bcb159b97581b17ffaf2c4",
+      "index": {
+        "seconds": 141.9436378820028,
+        "peak_process_rss_kib": 3669760,
+        "database_bytes": 1584177152,
+        "java_tracked_files": 6347,
+        "java_indexed_files": 6346,
+        "java_missing_files": [
+          "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+        ],
+        "java_files_without_nodes": [],
+        "java_nodes": 276649,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+          "warning:\u001b[0m excluded 81 tracked files by default build-output excludes (bin: 81) \u2014 if they are source, remove \"bin/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"bin/**/*\" to exclude[] to keep them excluded and silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 141.9436378820028,
+          "peak_process_rss_kib": 3669760,
+          "database_bytes": 1584177152,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 276649,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 81 tracked files by default build-output excludes (bin: 81) \u2014 if they are source, remove \"bin/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"bin/**/*\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        },
+        {
+          "seconds": 141.50728077299573,
+          "peak_process_rss_kib": 3663988,
+          "database_bytes": 1584177152,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 276649,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 81 tracked files by default build-output excludes (bin: 81) \u2014 if they are source, remove \"bin/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"bin/**/*\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        },
+        {
+          "seconds": 140.64397506000387,
+          "peak_process_rss_kib": 3661532,
+          "database_bytes": 1584177152,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 276649,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 81 tracked files by default build-output excludes (bin: 81) \u2014 if they are source, remove \"bin/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"bin/**/*\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        }
+      ],
+      "edge_checks": {
+        "enum-calls-no-argument-overload": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "enum-does-not-call-flag-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "subclass-receiver-calls-inherited-getter": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "subclass-receiver-does-not-call-struct-getter": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "anonymous-class-calls-inherited-all-done": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "anonymous-class-does-not-call-cleaner-all-done": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "enum-constant-body-calls-nested-factory": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "producer-config-extends-abstract-config": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 3,
+          "target_nodes": 4,
+          "same_name_targets_in_other_files": []
+        }
+      },
+      "edge_sample": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.2
+      },
+      "symbol_checks": {
+        "enum-overload-without-arguments": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "enum-overload-with-flag": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "enum-constant-body-override": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "anonymous-iterator-method": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "generated-message-class-absent": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        },
+        "generated-message-type-absent": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "enum-method-after-constants",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            4.096733995538671,
+            4.325267997046467,
+            4.238774003169965,
+            4.409013003169093,
+            4.131804998905864
+          ],
+          "grep_median_ms": 4.238774003169965,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 130,
+          "mcp_bytes": null,
+          "grep_tokens_est": 32.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enum-constant-body-method",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            4.2513099979260005,
+            4.37572700320743,
+            4.201544004899915,
+            4.379099002107978,
+            4.249039993737824
+          ],
+          "grep_median_ms": 4.2513099979260005,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 558,
+          "mcp_bytes": null,
+          "grep_tokens_est": 139.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+                "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inherited-config-getter-callee",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            4.810712001926731,
+            4.692586000601295,
+            4.570998004055582,
+            4.552753001917154,
+            4.7147859950200655
+          ],
+          "grep_median_ms": 4.692586000601295,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 336,
+          "mcp_bytes": null,
+          "grep_tokens_est": 84.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java",
+                  "name": "getInt",
+                  "kind": "method"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "anonymous-class-inherited-callee",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.9975070030777715,
+            4.199475995847024,
+            4.183069999271538,
+            4.249762001563795,
+            4.047352995257825
+          ],
+          "grep_median_ms": 4.183069999271538,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 127,
+          "mcp_bytes": null,
+          "grep_tokens_est": 31.75,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java",
+                  "name": "allDone"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "config-subclass-hierarchy",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.224588999932166,
+            4.334953002398834,
+            4.475836998608429,
+            4.505447999690659,
+            4.254822997609153
+          ],
+          "grep_median_ms": 4.334953002398834,
+          "mcp_samples_ms": [
+            11.471293000795413,
+            11.66183400346199,
+            11.19504400412552,
+            11.631957000645343,
+            11.692665997543372
+          ],
+          "mcp_median_ms": 11.631957000645343,
+          "grep_bytes": 132,
+          "mcp_bytes": 4442,
+          "grep_tokens_est": 33.0,
+          "mcp_tokens_est": 1110.5,
+          "mcp_vs_grep_savings_pct": -3265.151515151515,
+          "failures": []
+        }
+      ]
+    },
+    "spring-framework": {
+      "commit": "301377487bac66c8549065561c6571ad9446748b",
+      "index": {
+        "seconds": 113.01141883999662,
+        "peak_process_rss_kib": 2063036,
+        "database_bytes": 1153335296,
+        "java_tracked_files": 9302,
+        "java_indexed_files": 9242,
+        "java_missing_files": [
+          "buildSrc/src/main/java/org/springframework/build/CheckstyleConventions.java",
+          "buildSrc/src/main/java/org/springframework/build/ConventionsPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/JavaConventions.java",
+          "buildSrc/src/main/java/org/springframework/build/KotlinConventions.java",
+          "buildSrc/src/main/java/org/springframework/build/RepositoriesPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/SpringFrameworkExtension.java",
+          "buildSrc/src/main/java/org/springframework/build/TestConventions.java",
+          "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureCheck.java",
+          "buildSrc/src/main/java/org/springframework/build/architecture/ArchitecturePlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureRules.java",
+          "buildSrc/src/main/java/org/springframework/build/dev/LocalDevelopmentPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentArgumentProvider.java",
+          "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentExtension.java",
+          "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseExtension.java",
+          "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarValidateTask.java",
+          "buildSrc/src/main/java/org/springframework/build/optional/OptionalDependenciesPlugin.java",
+          "buildSrc/src/main/java/org/springframework/build/shadow/ShadowSource.java",
+          "buildSrc/src/test/java/org/springframework/build/multirelease/MultiReleaseJarPluginTests.java",
+          "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/AbstractBeanFactoryBasedTargetSourceCreator.java",
+          "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/LazyInitTargetSourceCreator.java",
+          "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/QuickTargetSourceCreator.java",
+          "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/package-info.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/AbstractBeanFactoryBasedTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/AbstractLazyCreationTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/AbstractPoolingTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/AbstractPrototypeBasedTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/CommonsPool2TargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/EmptyTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/HotSwappableTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/LazyInitTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/PoolingConfig.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/PrototypeTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/SimpleBeanTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/SingletonTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSourceStats.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/dynamic/AbstractRefreshableTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/dynamic/BeanFactoryRefreshableTargetSource.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/dynamic/Refreshable.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/dynamic/package-info.java",
+          "spring-aop/src/main/java/org/springframework/aop/target/package-info.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceProxyTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/HotSwappableTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/LazyCreationTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/LazyInitTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/PrototypeBasedTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/PrototypeTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/ThreadLocalTargetSourceTests.java",
+          "spring-aop/src/test/java/org/springframework/aop/target/dynamic/RefreshableTargetSourceTests.java",
+          "spring-context/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceTests.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/AbstractJpaVendorAdapter.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/Database.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaDialect.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaVendorAdapter.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaVendorAdapter.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/SpringHibernateJpaPersistenceProvider.java",
+          "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/package-info.java"
+        ],
+        "java_files_without_nodes": [],
+        "java_nodes": 306563,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+          "warning:\u001b[0m excluded 20 tracked files by default build-output excludes (buildSrc/src/main/java/org/springframework/build: 19, buildSrc/src/test/java/org/springframework/build: 1) \u2014 if they are source, remove \"**/build/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"buildSrc/src/main/java/org/springframework/build/**\" to exclude[] to keep them excluded and silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 113.01141883999662,
+          "peak_process_rss_kib": 2063036,
+          "database_bytes": 1153335296,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9242,
+          "java_missing_files": [
+            "buildSrc/src/main/java/org/springframework/build/CheckstyleConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/ConventionsPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/JavaConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/KotlinConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/RepositoriesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/SpringFrameworkExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/TestConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureCheck.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitecturePlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureRules.java",
+            "buildSrc/src/main/java/org/springframework/build/dev/LocalDevelopmentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentArgumentProvider.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarValidateTask.java",
+            "buildSrc/src/main/java/org/springframework/build/optional/OptionalDependenciesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/shadow/ShadowSource.java",
+            "buildSrc/src/test/java/org/springframework/build/multirelease/MultiReleaseJarPluginTests.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/AbstractBeanFactoryBasedTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/LazyInitTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/QuickTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractBeanFactoryBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractLazyCreationTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPoolingTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPrototypeBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/CommonsPool2TargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/EmptyTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/HotSwappableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/LazyInitTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PoolingConfig.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PrototypeTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SimpleBeanTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SingletonTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSourceStats.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/AbstractRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/BeanFactoryRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/Refreshable.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/package-info.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceProxyTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/HotSwappableTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyCreationTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyInitTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeBasedTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/ThreadLocalTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/dynamic/RefreshableTargetSourceTests.java",
+            "spring-context/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceTests.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/AbstractJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/Database.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/SpringHibernateJpaPersistenceProvider.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/package-info.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 306563,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 20 tracked files by default build-output excludes (buildSrc/src/main/java/org/springframework/build: 19, buildSrc/src/test/java/org/springframework/build: 1) \u2014 if they are source, remove \"**/build/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"buildSrc/src/main/java/org/springframework/build/**\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        },
+        {
+          "seconds": 111.81214521600486,
+          "peak_process_rss_kib": 2061372,
+          "database_bytes": 1153335296,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9242,
+          "java_missing_files": [
+            "buildSrc/src/main/java/org/springframework/build/CheckstyleConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/ConventionsPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/JavaConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/KotlinConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/RepositoriesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/SpringFrameworkExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/TestConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureCheck.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitecturePlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureRules.java",
+            "buildSrc/src/main/java/org/springframework/build/dev/LocalDevelopmentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentArgumentProvider.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarValidateTask.java",
+            "buildSrc/src/main/java/org/springframework/build/optional/OptionalDependenciesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/shadow/ShadowSource.java",
+            "buildSrc/src/test/java/org/springframework/build/multirelease/MultiReleaseJarPluginTests.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/AbstractBeanFactoryBasedTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/LazyInitTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/QuickTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractBeanFactoryBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractLazyCreationTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPoolingTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPrototypeBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/CommonsPool2TargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/EmptyTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/HotSwappableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/LazyInitTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PoolingConfig.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PrototypeTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SimpleBeanTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SingletonTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSourceStats.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/AbstractRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/BeanFactoryRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/Refreshable.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/package-info.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceProxyTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/HotSwappableTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyCreationTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyInitTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeBasedTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/ThreadLocalTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/dynamic/RefreshableTargetSourceTests.java",
+            "spring-context/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceTests.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/AbstractJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/Database.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/SpringHibernateJpaPersistenceProvider.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/package-info.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 306563,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 20 tracked files by default build-output excludes (buildSrc/src/main/java/org/springframework/build: 19, buildSrc/src/test/java/org/springframework/build: 1) \u2014 if they are source, remove \"**/build/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"buildSrc/src/main/java/org/springframework/build/**\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        },
+        {
+          "seconds": 112.30630247700174,
+          "peak_process_rss_kib": 2088784,
+          "database_bytes": 1153335296,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9242,
+          "java_missing_files": [
+            "buildSrc/src/main/java/org/springframework/build/CheckstyleConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/ConventionsPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/JavaConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/KotlinConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/RepositoriesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/SpringFrameworkExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/TestConventions.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureCheck.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitecturePlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureRules.java",
+            "buildSrc/src/main/java/org/springframework/build/dev/LocalDevelopmentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentArgumentProvider.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseExtension.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarValidateTask.java",
+            "buildSrc/src/main/java/org/springframework/build/optional/OptionalDependenciesPlugin.java",
+            "buildSrc/src/main/java/org/springframework/build/shadow/ShadowSource.java",
+            "buildSrc/src/test/java/org/springframework/build/multirelease/MultiReleaseJarPluginTests.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/AbstractBeanFactoryBasedTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/LazyInitTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/QuickTargetSourceCreator.java",
+            "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractBeanFactoryBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractLazyCreationTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPoolingTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/AbstractPrototypeBasedTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/CommonsPool2TargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/EmptyTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/HotSwappableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/LazyInitTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PoolingConfig.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/PrototypeTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SimpleBeanTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/SingletonTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSourceStats.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/AbstractRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/BeanFactoryRefreshableTargetSource.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/Refreshable.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/dynamic/package-info.java",
+            "spring-aop/src/main/java/org/springframework/aop/target/package-info.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceProxyTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/HotSwappableTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyCreationTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/LazyInitTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeBasedTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/PrototypeTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/ThreadLocalTargetSourceTests.java",
+            "spring-aop/src/test/java/org/springframework/aop/target/dynamic/RefreshableTargetSourceTests.java",
+            "spring-context/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceTests.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/AbstractJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/Database.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaVendorAdapter.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/SpringHibernateJpaPersistenceProvider.java",
+            "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/package-info.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 306563,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)",
+            "warning:\u001b[0m excluded 20 tracked files by default build-output excludes (buildSrc/src/main/java/org/springframework/build: 19, buildSrc/src/test/java/org/springframework/build: 1) \u2014 if they are source, remove \"**/build/**\" from exclude[] in .tokensave/config.json and run `tokensave sync` to index them (or add \"buildSrc/src/main/java/org/springframework/build/**\" to exclude[] to keep them excluded and silence this warning)"
+          ]
+        }
+      ],
+      "edge_checks": {
+        "char-sequence-caller-selects-char-sequence-overload": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "char-sequence-caller-skips-string-overload": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "string-caller-selects-string-overload": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "string-caller-skips-char-sequence-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "cross-file-string-overload": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "cross-file-skips-char-sequence-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "generic-context-extends-abstract-context": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 5,
+          "target_nodes": 3,
+          "same_name_targets_in_other_files": []
+        },
+        "generic-context-implements-registry": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 5,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "generic-context-does-not-directly-extend-resource-loader": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 5,
+          "target_nodes": 3,
+          "same_name_targets_in_other_files": []
+        }
+      },
+      "edge_sample": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.75,
+        "recall": 0.6
+      },
+      "symbol_checks": {
+        "nested-enum-declaration": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum",
+              "qualified_name": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java::MergedAnnotations::SearchStrategy",
+              "file": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java",
+              "line": 633
+            }
+          ]
+        },
+        "char-sequence-overload": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "spring-core/src/main/java/org/springframework/util/StringUtils.java::StringUtils::hasLength",
+              "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+              "line": 122
+            }
+          ]
+        },
+        "string-overload": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "spring-core/src/main/java/org/springframework/util/StringUtils.java::StringUtils::hasLength",
+              "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+              "line": 136
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "nested-enum-search",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.095864999224432,
+            6.410237998352386,
+            6.674343996564858,
+            6.435235001845285,
+            6.128131994046271
+          ],
+          "grep_median_ms": 6.410237998352386,
+          "mcp_samples_ms": [
+            15.302148000046145,
+            12.658200997975655,
+            11.642265002592467,
+            11.611957001150586,
+            10.957379003230017
+          ],
+          "mcp_median_ms": 11.642265002592467,
+          "grep_bytes": 112,
+          "mcp_bytes": 950,
+          "grep_tokens_est": 28.0,
+          "mcp_tokens_est": 237.5,
+          "mcp_vs_grep_savings_pct": -748.2142857142858,
+          "failures": []
+        },
+        {
+          "id": "string-argument-selects-string-overload",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            5.700111993064638,
+            5.213274998823181,
+            5.368187004933134,
+            5.260551995888818,
+            5.65152800118085
+          ],
+          "grep_median_ms": 5.368187004933134,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 169,
+          "mcp_bytes": null,
+          "grep_tokens_est": 42.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+                  "name": "trimAllWhitespace",
+                  "line": 279
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "context-subclass-hierarchy",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.172445002244785,
+            5.673113002558239,
+            5.289515996992122,
+            5.578782001975924,
+            5.615203997876961
+          ],
+          "grep_median_ms": 5.578782001975924,
+          "mcp_samples_ms": [
+            9.103944998059887,
+            9.101174000534229,
+            9.123777999775484,
+            9.979845999623649,
+            9.283232000598218
+          ],
+          "mcp_median_ms": 9.123777999775484,
+          "grep_bytes": 209,
+          "mcp_bytes": 656,
+          "grep_tokens_est": 52.25,
+          "mcp_tokens_est": 164.0,
+          "mcp_vs_grep_savings_pct": -213.8755980861244,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Pinned Java corpus benchmark.** Run the corpus runner with
+  `--language java` on pinned Kafka and Spring Framework commits. The cases
+  check overload selection with same-named negative controls, inherited and
+  anonymous-class calls, enum and nested members, and the absence of generated
+  message classes. Edges and symbols can pin a declaration line, symbol checks
+  report presence or absence, and MCP cases can list forbidden records. The ABAP
+  runner is now `benchmarks/corpus_benchmark.py`; its default ABAP profile,
+  report keys and baseline are unchanged.
 - **Budgeted agent A/B pilot.** Run paired native and TokenSave trials on
   pinned repository tasks with Claude Haiku, isolated trial state, per-run
   and per-trial spend controls, sanitized trajectories, and matched reports.

@@ -1,0 +1,86 @@
+{
+  "binary": "tokensave 8.0.0-rc.6",
+  "binary_sha256": "fd6ff673e6f0e946c29ae4d468786ca0fa03425a55044dc7db2d0b7bae805922",
+  "build": "tokensave-cli 6498278b4bc92ac8bd31c6235a7f4220ad53a211 with tokensave-core 4210d8e7af591681f597eea34256a21e533fd865 patched in from a local path",
+  "corpus_sha256": "3bae0067d4a610312c6410d17c9ead3f2a61700a1740bf71082fa7a9726ca78f",
+  "known_misses": {
+    "kafka": {
+      "missing_files": [
+        "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+      ],
+      "edges": [
+        "enum-calls-no-argument-overload",
+        "enum-does-not-call-flag-overload",
+        "enum-constant-body-calls-nested-factory"
+      ]
+    },
+    "spring-framework": {
+      "missing_files": [
+        "buildSrc/src/main/java/org/springframework/build/CheckstyleConventions.java",
+        "buildSrc/src/main/java/org/springframework/build/ConventionsPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/JavaConventions.java",
+        "buildSrc/src/main/java/org/springframework/build/KotlinConventions.java",
+        "buildSrc/src/main/java/org/springframework/build/RepositoriesPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/SpringFrameworkExtension.java",
+        "buildSrc/src/main/java/org/springframework/build/TestConventions.java",
+        "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureCheck.java",
+        "buildSrc/src/main/java/org/springframework/build/architecture/ArchitecturePlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/architecture/ArchitectureRules.java",
+        "buildSrc/src/main/java/org/springframework/build/dev/LocalDevelopmentPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentArgumentProvider.java",
+        "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentExtension.java",
+        "buildSrc/src/main/java/org/springframework/build/hint/RuntimeHintsAgentPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseExtension.java",
+        "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/multirelease/MultiReleaseJarValidateTask.java",
+        "buildSrc/src/main/java/org/springframework/build/optional/OptionalDependenciesPlugin.java",
+        "buildSrc/src/main/java/org/springframework/build/shadow/ShadowSource.java",
+        "buildSrc/src/test/java/org/springframework/build/multirelease/MultiReleaseJarPluginTests.java",
+        "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/AbstractBeanFactoryBasedTargetSourceCreator.java",
+        "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/LazyInitTargetSourceCreator.java",
+        "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/QuickTargetSourceCreator.java",
+        "spring-aop/src/main/java/org/springframework/aop/framework/autoproxy/target/package-info.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/AbstractBeanFactoryBasedTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/AbstractLazyCreationTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/AbstractPoolingTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/AbstractPrototypeBasedTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/CommonsPool2TargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/EmptyTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/HotSwappableTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/LazyInitTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/PoolingConfig.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/PrototypeTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/SimpleBeanTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/SingletonTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/ThreadLocalTargetSourceStats.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/dynamic/AbstractRefreshableTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/dynamic/BeanFactoryRefreshableTargetSource.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/dynamic/Refreshable.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/dynamic/package-info.java",
+        "spring-aop/src/main/java/org/springframework/aop/target/package-info.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceProxyTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/HotSwappableTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/LazyCreationTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/LazyInitTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/PrototypeBasedTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/PrototypeTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/ThreadLocalTargetSourceTests.java",
+        "spring-aop/src/test/java/org/springframework/aop/target/dynamic/RefreshableTargetSourceTests.java",
+        "spring-context/src/test/java/org/springframework/aop/target/CommonsPool2TargetSourceTests.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/AbstractJpaVendorAdapter.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/Database.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaDialect.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/EclipseLinkJpaVendorAdapter.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaDialect.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/HibernateJpaVendorAdapter.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/SpringHibernateJpaPersistenceProvider.java",
+        "spring-orm/src/main/java/org/springframework/orm/jpa/vendor/package-info.java"
+      ],
+      "edges": [
+        "char-sequence-caller-selects-char-sequence-overload",
+        "char-sequence-caller-skips-string-overload"
+      ]
+    }
+  }
+}
