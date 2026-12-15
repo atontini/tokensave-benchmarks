@@ -12,7 +12,7 @@ ABAP enabled. Supply the lockfile and compiler version used to build the
 binary.
 
 ```bash
-python3 benchmarks/abap_corpus.py \
+python3 benchmarks/corpus_benchmark.py \
   --binary /path/to/tokensave \
   --features full \
   --db-backend patched \
