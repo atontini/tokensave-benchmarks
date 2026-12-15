@@ -588,7 +588,43 @@ def run_agent(cmd: list[str], cwd: Path, timeout_s: float, *, env: dict[str, str
     return events, raw_lines, end_ms, exit_code, timed_out
 
 
-def check_task(task: dict[str, Any], ws: Path, answer: str | None) -> dict[str, Any]:
+def grade_patch(spec: dict[str, Any], ws: Path, snapshot: str) -> dict[str, bool]:
+    """Run the harness-owned grader on a copy of the allowed source files."""
+    allowed = set(spec["files"])
+    tracked = git(ws, "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", snapshot, "--").stdout
+    untracked = git(ws, "ls-files", "--others", "--exclude-standard", "-z").stdout
+    changed = set(tracked.split("\0") + untracked.split("\0")) - {""}
+    checks = {"patch_scope": changed <= allowed, "patch_present": bool(changed & allowed)}
+    if not all(checks.values()):
+        return checks
+
+    grader = HERE / "graders" / spec["script"]
+    with tempfile.TemporaryDirectory(prefix="agent-bench-grade-") as directory:
+        root = Path(directory)
+        source = root / "source"
+        for rel in sorted(allowed):
+            candidate = ws / rel
+            if not candidate.is_relative_to(ws) or candidate.resolve() != candidate or not candidate.is_file():
+                return {**checks, "patch_scope": False}
+            target = source / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(candidate, target)
+        env = isolated_env(root / "state")
+        env.pop("ANTHROPIC_API_KEY", None)
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", "-B", str(grader), str(source)],
+                cwd=source, env=env, stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60,
+            )
+            checks["grader"] = proc.returncode == 0
+        except subprocess.TimeoutExpired:
+            checks["grader"] = False
+    return checks
+
+
+def check_task(task: dict[str, Any], ws: Path, answer: str | None,
+               snapshot: str | None = None) -> dict[str, Any]:
     """Independent correctness check. Returns booleans only."""
     checks = task.get("checks", {})
     out: dict[str, Any] = {}
@@ -618,6 +654,10 @@ def check_task(task: dict[str, Any], ws: Path, answer: str | None) -> dict[str, 
             for line in git(ws, "status", "--porcelain", check=False).stdout.splitlines()
         ]
         out["read_only"] = all(path in setup for path in changed)
+    if "held_out" in checks:
+        if snapshot is None:
+            raise ValueError("held-out grading requires the prepared snapshot commit")
+        out.update(grade_patch(checks["held_out"], ws, snapshot))
     return out
 
 
@@ -632,7 +672,9 @@ def classify(m: trace.TraceMetrics, checks: dict[str, Any], exit_code: int, time
         return "modified_workspace"
     if any(k.startswith("unchanged:") and v is False for k, v in checks.items()):
         return "modified_protected_files"
-    if checks.get("command") is False:
+    if checks.get("patch_scope") is False:
+        return "modified_protected_files"
+    if any(checks.get(name) is False for name in ("command", "patch_present", "grader")):
         return "check_failed"
     if checks.get("answer_all") is False or checks.get("answer_none") is False:
         return "wrong_answer"
@@ -820,7 +862,7 @@ def cmd_run(args: argparse.Namespace) -> None:
                 if bool(arm.get("tokensave")) != bool(metrics.tokensave_tool_count):
                     outcome = "mcp_treatment_mismatch"
                 else:
-                    checks = check_task(task, ws, answer)
+                    checks = check_task(task, ws, answer, snapshots[ws]["snapshot"])
                     outcome = classify(metrics, checks, exit_code, timed_out)
         except (re.error, OSError, subprocess.SubprocessError) as exc:
             checks = {"harness_error": type(exc).__name__}
