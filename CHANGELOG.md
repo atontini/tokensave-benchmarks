@@ -9,6 +9,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 No benchmark release has been tagged yet. The changes below are on `main`.
 
+### Changed
+
+- **Language-agnostic corpus correctness CI.** The ABAP-only CI job is now
+  `corpus-regression`, with one matrix entry per language corpus: language,
+  pinned reference binary, lockfile and baseline. ABAP with RC.6 is the only
+  entry, and its report is uploaded as `corpus-abap-rc6`. Java stays out of
+  per-PR CI because of its build cost.
+- **No CI for results-only changes.** Pull requests and pushes that only
+  change `benchmarks/*/results/**` or `historical/**` do not start CI.
+
 ### Added
 
 - **Pinned Java corpus benchmark.** Run the corpus runner with
