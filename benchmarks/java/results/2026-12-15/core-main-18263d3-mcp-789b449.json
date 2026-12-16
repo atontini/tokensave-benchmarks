@@ -1,0 +1,632 @@
+{
+  "schema": 3,
+  "language": "java",
+  "binary": "tokensave 8.0.0-rc.6",
+  "binary_sha256": "4ad2e9b0c9f680649b3b185b466195d5a21feb038e2f59087969af964a6dab20",
+  "lock_sha256": "c1f603f361e8e76f70704c4f77030d6d7b01fc9fc72a558ced77ae4ce41ac75b",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "hardware": {
+    "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "cpu": "",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "3bae0067d4a610312c6410d17c9ead3f2a61700a1740bf71082fa7a9726ca78f",
+  "cpu_usage": "balanced",
+  "index_repetitions": 3,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "repos": {
+    "kafka": {
+      "commit": "9d0410b774e04eec82bcb159b97581b17ffaf2c4",
+      "index": {
+        "seconds": 116.93706049598404,
+        "peak_process_rss_kib": 1616160,
+        "database_bytes": 1264566272,
+        "java_tracked_files": 6347,
+        "java_indexed_files": 6346,
+        "java_missing_files": [
+          "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+        ],
+        "java_files_without_nodes": [],
+        "java_nodes": 282770,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 116.93706049598404,
+          "peak_process_rss_kib": 1616160,
+          "database_bytes": 1264566272,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 282770,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 116.2505510589981,
+          "peak_process_rss_kib": 1572948,
+          "database_bytes": 1264566272,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 282770,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 117.17769130101078,
+          "peak_process_rss_kib": 1610576,
+          "database_bytes": 1264566272,
+          "java_tracked_files": 6347,
+          "java_indexed_files": 6346,
+          "java_missing_files": [
+            "group-coordinator/src/test/java/org/apache/kafka/coordinator/group/GroupMetadataManagerTest.java"
+          ],
+          "java_files_without_nodes": [],
+          "java_nodes": 282770,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 11 tracked files in hidden directories (.github: 11) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_checks": {
+        "enum-calls-no-argument-overload": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            223
+          ]
+        },
+        "enum-does-not-call-flag-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            223
+          ]
+        },
+        "subclass-receiver-calls-inherited-getter": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "subclass-receiver-does-not-call-struct-getter": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java"
+          ]
+        },
+        "anonymous-class-calls-inherited-all-done": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "anonymous-class-does-not-call-cleaner-all-done": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java"
+          ]
+        },
+        "enum-constant-body-calls-nested-factory": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1182
+          ]
+        },
+        "producer-config-extends-abstract-config": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 3,
+          "target_nodes": 4,
+          "same_name_targets_in_other_files": []
+        }
+      },
+      "edge_sample": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "symbol_checks": {
+        "enum-overload-without-arguments": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java::ApiKeys::latestVersion",
+              "file": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java",
+              "line": 223
+            }
+          ]
+        },
+        "enum-overload-with-flag": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java::ApiKeys::latestVersion",
+              "file": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java",
+              "line": 227
+            }
+          ]
+        },
+        "enum-constant-body-override": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType.java::CompressionType::GZIP::defaultLevel",
+              "file": "clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType.java",
+              "line": 38
+            }
+          ]
+        },
+        "anonymous-iterator-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java::ConsumerRecords::ConcatenatedIterable::iterator::<anonymous>::makeNext",
+              "file": "clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java",
+              "line": 171
+            }
+          ]
+        },
+        "generated-message-class-absent": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        },
+        "generated-message-type-absent": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "enum-method-after-constants",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.9969190256670117,
+            4.605052003171295,
+            4.3057599978055805,
+            4.4333270052447915,
+            4.2896170052699745
+          ],
+          "grep_median_ms": 4.3057599978055805,
+          "mcp_samples_ms": [
+            11.182029993506148,
+            11.740261979866773,
+            11.555475008208305,
+            11.376987007679418,
+            11.52421798906289
+          ],
+          "mcp_median_ms": 11.52421798906289,
+          "grep_bytes": 130,
+          "mcp_bytes": 171,
+          "grep_tokens_est": 32.5,
+          "mcp_tokens_est": 42.75,
+          "mcp_vs_grep_savings_pct": -31.538461538461537,
+          "failures": []
+        },
+        {
+          "id": "enum-constant-body-method",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.2981769947800785,
+            4.70620600390248,
+            4.504254000494257,
+            4.552501981379464,
+            4.339872015407309
+          ],
+          "grep_median_ms": 4.504254000494257,
+          "mcp_samples_ms": [
+            11.573316005524248,
+            11.530835006851703,
+            12.172866001492366,
+            12.031165999360383,
+            12.052468984620646
+          ],
+          "mcp_median_ms": 12.031165999360383,
+          "grep_bytes": 558,
+          "mcp_bytes": 1017,
+          "grep_tokens_est": 139.5,
+          "mcp_tokens_est": 254.25,
+          "mcp_vs_grep_savings_pct": -82.25806451612902,
+          "failures": []
+        },
+        {
+          "id": "inherited-config-getter-callee",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.716016002930701,
+            4.721998004242778,
+            4.703207989223301,
+            4.594957019435242,
+            4.692674003308639
+          ],
+          "grep_median_ms": 4.703207989223301,
+          "mcp_samples_ms": [
+            10.927230992820114,
+            10.428611014503986,
+            11.08913600910455,
+            10.447918000863865,
+            10.7688479765784
+          ],
+          "mcp_median_ms": 10.7688479765784,
+          "grep_bytes": 336,
+          "mcp_bytes": 1773,
+          "grep_tokens_est": 84.0,
+          "mcp_tokens_est": 443.25,
+          "mcp_vs_grep_savings_pct": -427.67857142857144,
+          "failures": []
+        },
+        {
+          "id": "anonymous-class-inherited-callee",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.1963940020650625,
+            4.283476009732112,
+            4.432557005202398,
+            4.545454983599484,
+            4.174082016106695
+          ],
+          "grep_median_ms": 4.283476009732112,
+          "mcp_samples_ms": [
+            15.4525289835874,
+            15.09682901087217,
+            15.157471993006766,
+            15.28682597563602,
+            15.087998006492853
+          ],
+          "mcp_median_ms": 15.157471993006766,
+          "grep_bytes": 127,
+          "mcp_bytes": 13860,
+          "grep_tokens_est": 31.75,
+          "mcp_tokens_est": 3465.0,
+          "mcp_vs_grep_savings_pct": -10813.385826771653,
+          "failures": []
+        },
+        {
+          "id": "config-subclass-hierarchy",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.42614802159369,
+            4.485206998651847,
+            4.424816987011582,
+            4.593803983880207,
+            4.308531992137432
+          ],
+          "grep_median_ms": 4.42614802159369,
+          "mcp_samples_ms": [
+            12.998040998354554,
+            13.140911993104964,
+            12.899666995508596,
+            12.972485012141988,
+            13.341918995138258
+          ],
+          "mcp_median_ms": 12.998040998354554,
+          "grep_bytes": 132,
+          "mcp_bytes": 4442,
+          "grep_tokens_est": 33.0,
+          "mcp_tokens_est": 1110.5,
+          "mcp_vs_grep_savings_pct": -3265.151515151515,
+          "failures": []
+        }
+      ]
+    },
+    "spring-framework": {
+      "commit": "301377487bac66c8549065561c6571ad9446748b",
+      "index": {
+        "seconds": 93.48005283498787,
+        "peak_process_rss_kib": 1164360,
+        "database_bytes": 1007206400,
+        "java_tracked_files": 9302,
+        "java_indexed_files": 9302,
+        "java_missing_files": [],
+        "java_files_without_nodes": [],
+        "java_nodes": 312888,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 93.48005283498787,
+          "peak_process_rss_kib": 1164360,
+          "database_bytes": 1007206400,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9302,
+          "java_missing_files": [],
+          "java_files_without_nodes": [],
+          "java_nodes": 312888,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 93.3091212179861,
+          "peak_process_rss_kib": 1171932,
+          "database_bytes": 1007206400,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9302,
+          "java_missing_files": [],
+          "java_files_without_nodes": [],
+          "java_nodes": 312888,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        },
+        {
+          "seconds": 93.63438285200391,
+          "peak_process_rss_kib": 1164396,
+          "database_bytes": 1007206400,
+          "java_tracked_files": 9302,
+          "java_indexed_files": 9302,
+          "java_missing_files": [],
+          "java_files_without_nodes": [],
+          "java_nodes": 312888,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 1 tracked file in hidden directories (.github: 1) \u2014 add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_checks": {
+        "char-sequence-caller-selects-char-sequence-overload": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            122
+          ]
+        },
+        "char-sequence-caller-skips-string-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            122
+          ]
+        },
+        "string-caller-selects-string-overload": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "string-caller-skips-char-sequence-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            136
+          ]
+        },
+        "cross-file-string-overload": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            279
+          ]
+        },
+        "cross-file-skips-char-sequence-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            279
+          ]
+        },
+        "generic-context-extends-abstract-context": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 5,
+          "target_nodes": 3,
+          "same_name_targets_in_other_files": []
+        },
+        "generic-context-implements-registry": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 5,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": []
+        },
+        "generic-context-does-not-directly-extend-resource-loader": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 5,
+          "target_nodes": 3,
+          "same_name_targets_in_other_files": []
+        }
+      },
+      "edge_sample": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "symbol_checks": {
+        "nested-enum-declaration": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum",
+              "qualified_name": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java::MergedAnnotations::SearchStrategy",
+              "file": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java",
+              "line": 633
+            }
+          ]
+        },
+        "char-sequence-overload": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "spring-core/src/main/java/org/springframework/util/StringUtils.java::StringUtils::hasLength",
+              "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+              "line": 122
+            }
+          ]
+        },
+        "string-overload": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "spring-core/src/main/java/org/springframework/util/StringUtils.java::StringUtils::hasLength",
+              "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java",
+              "line": 136
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "nested-enum-search",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.849420005688444,
+            6.18704198859632,
+            6.1763479898218066,
+            6.331398006295785,
+            6.273000995861366
+          ],
+          "grep_median_ms": 6.18704198859632,
+          "mcp_samples_ms": [
+            12.009458994725719,
+            12.304351985221729,
+            12.232187000336125,
+            11.885079002240673,
+            12.451268004951999
+          ],
+          "mcp_median_ms": 12.232187000336125,
+          "grep_bytes": 112,
+          "mcp_bytes": 950,
+          "grep_tokens_est": 28.0,
+          "mcp_tokens_est": 237.5,
+          "mcp_vs_grep_savings_pct": -748.2142857142858,
+          "failures": []
+        },
+        {
+          "id": "string-argument-selects-string-overload",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.448559997603297,
+            5.789385992102325,
+            5.847124994033948,
+            6.015462015056983,
+            5.770283023593947
+          ],
+          "grep_median_ms": 5.789385992102325,
+          "mcp_samples_ms": [
+            10.751470981631428,
+            10.794051981065422,
+            11.414261010941118,
+            10.9108250180725,
+            11.373108020052314
+          ],
+          "mcp_median_ms": 10.9108250180725,
+          "grep_bytes": 169,
+          "mcp_bytes": 924,
+          "grep_tokens_est": 42.25,
+          "mcp_tokens_est": 231.0,
+          "mcp_vs_grep_savings_pct": -446.7455621301776,
+          "failures": []
+        },
+        {
+          "id": "context-subclass-hierarchy",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.937765003181994,
+            5.9654180076904595,
+            5.995577987050638,
+            5.968200974166393,
+            5.9606319991871715
+          ],
+          "grep_median_ms": 5.9654180076904595,
+          "mcp_samples_ms": [
+            11.09913398977369,
+            10.994328011292964,
+            11.17751098354347,
+            10.955769015708938,
+            10.997020988725126
+          ],
+          "mcp_median_ms": 10.997020988725126,
+          "grep_bytes": 209,
+          "mcp_bytes": 656,
+          "grep_tokens_est": 52.25,
+          "mcp_tokens_est": 164.0,
+          "mcp_vs_grep_savings_pct": -213.8755980861244,
+          "failures": []
+        }
+      ]
+    }
+  },
+  "regressions": []
+}
