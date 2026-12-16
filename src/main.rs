@@ -11,9 +11,10 @@ use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::index_bench::run_index_benchmark;
 use tokensave_benchmarks::manifest::{BuildInfo, HardwareInfo};
 use tokensave_benchmarks::mcp_bench::run_mcp_benchmark;
+use tokensave_benchmarks::resolution_bench::{run_resolution_benchmark, ResolutionBenchConfig};
 use tokensave_benchmarks::report::{
     render_comparison_markdown, render_index_markdown, render_mcp_markdown,
-    render_retrieval_suite_markdown, to_website_retrieval_export,
+    render_resolution_markdown, render_retrieval_suite_markdown, to_website_retrieval_export,
 };
 use tokensave_benchmarks::retrieval::run_retrieval_suite;
 
@@ -110,6 +111,39 @@ enum Commands {
         sync_iterations: usize,
         #[arg(long, default_value = "balanced")]
         cpu_usage: String,
+        #[arg(long)]
+        out_json: Option<PathBuf>,
+        #[arg(long)]
+        out_md: Option<PathBuf>,
+    },
+
+    /// Benchmark reference resolution: cold full index and syncs after no-op,
+    /// comment-only, one-file and multi-file semantic edits, and a forced
+    /// full resolution, with the engine's phase breakdown (core#77).
+    Resolution {
+        #[arg(long)]
+        project: PathBuf,
+        #[arg(long)]
+        name: Option<String>,
+        /// Measured samples per scenario.
+        #[arg(long, default_value_t = 5)]
+        runs: usize,
+        /// Unmeasured samples per scenario before the measured ones.
+        #[arg(long, default_value_t = 1)]
+        warmup: usize,
+        /// Files edited by the multi-file scenario when no --edit-file is given.
+        #[arg(long, default_value_t = 5)]
+        multi_file_count: usize,
+        /// Project-relative file to edit; repeat for the multi-file scenario.
+        /// The first one is used by the single-file scenarios.
+        #[arg(long = "edit-file")]
+        edit_files: Vec<PathBuf>,
+        #[arg(long, default_value = "balanced")]
+        cpu_usage: String,
+        /// `light` records the engine's phase breakdown; `off` measures wall
+        /// time without profiler overhead.
+        #[arg(long, default_value = "light", value_parser = ["light", "off"])]
+        profile: String,
         #[arg(long)]
         out_json: Option<PathBuf>,
         #[arg(long)]
@@ -394,6 +428,43 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
                     .await?;
             let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;
             let md_str = render_index_markdown(&res);
+            write_optional(out_json.as_ref(), &json_str)?;
+            write_optional(out_md.as_ref(), &md_str)?;
+            if out_md.is_none() && out_json.is_none() {
+                print!("{md_str}");
+            }
+            Ok(res.passed)
+        }
+        Commands::Resolution {
+            project,
+            name,
+            runs,
+            warmup,
+            multi_file_count,
+            edit_files,
+            cpu_usage,
+            profile,
+            out_json,
+            out_md,
+        } => {
+            let proj_name = name.unwrap_or_else(|| {
+                project
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or("project")
+                    .to_string()
+            });
+            let config = ResolutionBenchConfig {
+                runs,
+                warmup,
+                multi_file_count,
+                edit_files,
+                cpu_usage,
+                profile: profile == "light",
+            };
+            let res = run_resolution_benchmark(&project, &proj_name, &config).await?;
+            let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;
+            let md_str = render_resolution_markdown(&res);
             write_optional(out_json.as_ref(), &json_str)?;
             write_optional(out_md.as_ref(), &md_str)?;
             if out_md.is_none() && out_json.is_none() {

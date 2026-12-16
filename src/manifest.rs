@@ -49,6 +49,18 @@ pub struct BuildInfo {
     pub db_backend_kind: String,
     pub libsql_version: String,
     pub extraction_mode: String,
+    /// `registry`, `git` or `path` (a local override such as the
+    /// workspace's `patch.crates-io` config).
+    #[serde(default)]
+    pub core_source: String,
+    /// Git commit for a `git` source, or `TOKENSAVE_BENCH_CORE_REVISION` at
+    /// build time for a `path` override; empty when unknown.
+    #[serde(default)]
+    pub core_revision: String,
+    #[serde(default)]
+    pub mcp_source: String,
+    #[serde(default)]
+    pub mcp_revision: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -119,6 +131,10 @@ impl BuildInfo {
             db_backend_kind: env!("TOKENSAVE_BENCH_LIBSQL_BACKEND_KIND").to_string(),
             libsql_version: env!("TOKENSAVE_BENCH_LIBSQL_VERSION").to_string(),
             extraction_mode: host::extraction_mode().to_string(),
+            core_source: env!("TOKENSAVE_BENCH_CORE_SOURCE").to_string(),
+            core_revision: env!("TOKENSAVE_BENCH_CORE_REVISION").to_string(),
+            mcp_source: env!("TOKENSAVE_BENCH_MCP_SOURCE").to_string(),
+            mcp_revision: env!("TOKENSAVE_BENCH_MCP_REVISION").to_string(),
         }
     }
 }

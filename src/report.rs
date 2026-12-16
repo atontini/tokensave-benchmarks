@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::compare::ComparisonReport;
 use crate::index_bench::IndexBenchResult;
 use crate::mcp_bench::McpBenchResult;
+use crate::resolution_bench::ResolutionBenchResult;
 use crate::retrieval::{BenchReport, RetrievalSuiteResult};
 
 /// Stable website consumer schema for retrieval benchmarks, compatible with
@@ -267,6 +268,110 @@ pub fn render_index_markdown(res: &IndexBenchResult) -> String {
             "| `{name}` | {} | {} | {:.1} | {:.1} | {:.1} | {:.1} |",
             sum.samples, sum.errors, sum.p50_us, sum.p95_us, sum.max_us, sum.ops_per_sec
         );
+    }
+    s
+}
+
+/// Rows shown per scenario in the phase table, by exclusive p50.
+const PHASE_ROWS: usize = 20;
+
+pub fn render_resolution_markdown(res: &ResolutionBenchResult) -> String {
+    let mib = |b: u64| b as f64 / (1024.0 * 1024.0);
+    let ms = |us: f64| us / 1000.0;
+    let mut s = String::new();
+    let _ = writeln!(s, "# Resolution Benchmark Report — {}\n", res.project_name);
+    let b = &res.manifest.build;
+    let _ = writeln!(
+        s,
+        "- **Graph:** {} files, {} nodes, {} edges",
+        res.files, res.nodes, res.edges
+    );
+    let origin = |source: &str, revision: &str| {
+        if revision.is_empty() {
+            source.to_string()
+        } else {
+            format!("{source} @ {revision}")
+        }
+    };
+    let _ = writeln!(
+        s,
+        "- **Build:** core `{}` ({}), mcp `{}` ({}), `{}` tier, `{}` profile, `{}`",
+        b.core_version,
+        origin(&b.core_source, &b.core_revision),
+        b.mcp_version,
+        origin(&b.mcp_source, &b.mcp_revision),
+        b.feature_tier,
+        b.build_profile,
+        b.db_backend
+    );
+    let _ = writeln!(
+        s,
+        "- **Runs:** {} measured after {} warm-up | **Profiling:** `{}` | **Edit targets:** {}\n",
+        res.manifest.repetition_count,
+        res.manifest.warmup_count,
+        res.profile_mode,
+        res.edit_targets
+            .iter()
+            .map(|t| format!("`{t}`"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let _ = writeln!(
+        s,
+        "| Scenario | Samples | Errors | p50 (ms) | p95 (ms) | max (ms) | peak RSS p50 (MiB) |"
+    );
+    let _ = writeln!(s, "|---|---:|---:|---:|---:|---:|---:|");
+    for sc in &res.scenarios {
+        let _ = writeln!(
+            s,
+            "| `{}` | {} | {} | {:.1} | {:.1} | {:.1} | {} |",
+            sc.name,
+            sc.wall.samples,
+            sc.wall.errors,
+            ms(sc.wall.p50_us),
+            ms(sc.wall.p95_us),
+            ms(sc.wall.max_us),
+            sc.peak_rss_p50_bytes
+                .map(|b| format!("{:.1}", mib(b)))
+                .unwrap_or_else(|| "n/a".to_string())
+        );
+    }
+    for sc in &res.scenarios {
+        if sc.phases.is_empty() {
+            continue;
+        }
+        let _ = writeln!(s, "\n## `{}`\n\n{}\n", sc.name, sc.description);
+        let _ = writeln!(
+            s,
+            "| Series | Calls p50 | Exclusive p50 (ms) | Exclusive p95 (ms) | Inclusive p50 (ms) | Rows returned p50 | Rows affected p50 |"
+        );
+        let _ = writeln!(s, "|---|---:|---:|---:|---:|---:|---:|");
+        let mut phases: Vec<_> = sc.phases.iter().collect();
+        phases.sort_by(|a, b| {
+            b.exclusive_p50_us
+                .total_cmp(&a.exclusive_p50_us)
+                .then_with(|| a.name.cmp(&b.name))
+        });
+        for p in phases.iter().take(PHASE_ROWS) {
+            let _ = writeln!(
+                s,
+                "| `{}` | {} | {:.2} | {:.2} | {:.2} | {} | {} |",
+                p.name,
+                p.calls_p50,
+                ms(p.exclusive_p50_us),
+                ms(p.exclusive_p95_us),
+                ms(p.inclusive_p50_us),
+                p.rows_returned_p50,
+                p.rows_affected_p50
+            );
+        }
+        if phases.len() > PHASE_ROWS {
+            let _ = writeln!(
+                s,
+                "\n{} more series in the JSON output.",
+                phases.len() - PHASE_ROWS
+            );
+        }
     }
     s
 }

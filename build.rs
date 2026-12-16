@@ -57,6 +57,23 @@ fn main() {
     println!("cargo:rustc-env=TOKENSAVE_BENCH_LIBSQL_BACKEND={backend}");
     println!("cargo:rustc-env=TOKENSAVE_BENCH_LIBSQL_BACKEND_KIND={backend_kind}");
 
+    // Where tokensave-core and tokensave-mcp come from, so a run against a
+    // local checkout or a Git revision is not mistaken for the published
+    // crate of the same version. A path override has no revision in the
+    // lockfile: pass it through TOKENSAVE_BENCH_<CRATE>_REVISION.
+    for (crate_name, key) in [("tokensave-core", "CORE"), ("tokensave-mcp", "MCP")] {
+        let env_name = format!("TOKENSAVE_BENCH_{key}_REVISION");
+        println!("cargo:rerun-if-env-changed={env_name}");
+        let (source, lock_revision) = lock_source(&lock_text, crate_name);
+        let revision = std::env::var(&env_name)
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .or(lock_revision)
+            .unwrap_or_default();
+        println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}_SOURCE={source}");
+        println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}_REVISION={revision}");
+    }
+
     let tier = if std::env::var("CARGO_FEATURE_FULL").is_ok() {
         "full"
     } else if std::env::var("CARGO_FEATURE_MEDIUM").is_ok() {
@@ -65,6 +82,32 @@ fn main() {
         "lite"
     };
     println!("cargo:rustc-env=TOKENSAVE_BENCH_FEATURE_TIER={tier}");
+}
+
+/// `registry`, `git` or `path` (a lockfile package with no `source`), and
+/// the Git commit a `git+...#<sha>` source pins.
+fn lock_source(lock: &str, name: &str) -> (String, Option<String>) {
+    let target = format!("name = \"{name}\"");
+    for block in lock.split("[[package]]") {
+        if !block.lines().map(str::trim).any(|l| l == target) {
+            continue;
+        }
+        for line in block.lines().map(str::trim) {
+            if let Some(source) = line.strip_prefix("source = ") {
+                let source = source.trim_matches('"');
+                if source.starts_with("registry+") || source.starts_with("sparse+") {
+                    return ("registry".to_string(), None);
+                }
+                if source.starts_with("git+") {
+                    let revision = source.rsplit_once('#').map(|(_, sha)| sha.to_string());
+                    return ("git".to_string(), revision);
+                }
+                return (source.to_string(), None);
+            }
+        }
+        return ("path".to_string(), None);
+    }
+    ("unknown".to_string(), None)
 }
 
 fn inspect_lock_package(lock: &str, name: &str) -> (String, bool) {

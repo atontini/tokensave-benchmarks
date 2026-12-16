@@ -67,13 +67,35 @@ cargo build --release --bin tokensave-bench --no-default-features --features lit
   --runs 3 \
   --out-json target/index.json \
   --out-md target/index.md
+
+# Resolution phase breakdown: cold index, no-op/comment/semantic/multi-file
+# edits and forced full resolution, with p50/p95, peak RSS and engine phases
+./target/release/tokensave-bench resolution \
+  --project /path/to/pinned/repo \
+  --runs 20 \
+  --warmup 1 \
+  --cpu-usage performance \
+  --out-json target/resolution.json \
+  --out-md target/resolution.md
 ```
+
+To measure an unreleased core (for example a pull request branch), build the
+runner with a local override and record its revision:
+
+```bash
+TOKENSAVE_BENCH_CORE_REVISION=$(git -C ../core rev-parse HEAD) \
+  cargo build --release --bin tokensave-bench \
+  --config 'patch.crates-io.tokensave-core.path="../core"'
+```
+
+The override rewrites the `tokensave-core` entry in `Cargo.lock`; do not commit
+that change.
 
 ## Benchmark Suites
 
 | Suite | Location | Mode |
 |---|---|---|
-| Standalone runner (retrieval, MCP, index, compare) | `src/` (`tokensave-bench`) | Native + External |
+| Standalone runner (retrieval, MCP, index, resolution, compare) | `src/` (`tokensave-bench`) | Native + External |
 | Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
 | Default query dataset | `benchmarks/queries/default.toml` | Shared |
 | Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |
