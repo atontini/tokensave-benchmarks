@@ -9,5 +9,6 @@ pub mod isolation;
 pub mod manifest;
 pub mod mcp_bench;
 pub mod report;
+pub mod resolution_bench;
 pub mod retrieval;
 pub mod stats;

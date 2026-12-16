@@ -38,6 +38,20 @@ Every published comparison or report MUST disclose:
    (such as the December 6, 2026 `7.19.1` retrieval benchmark) represent their
    original versions and hardware and are never relabeled as `8.0.0` results.
 
+### Resolution benchmark
+
+- Every sample restores the edit targets and runs an unmeasured sync first, so
+  samples start from the same files and an up-to-date index.
+- Phase timings come from `tokensave-core`'s profiler in light mode, with each
+  sample wrapped in one profiler invocation so nested phases report exclusive
+  time. Profiling overhead is part of wall time; publish wall-time comparisons
+  from `--profile off` runs and phase breakdowns from `--profile light` runs.
+- Disclose `build.core_source` and `build.core_revision`. A `path` source with
+  an empty revision is not reproducible and must not be published.
+- Peak RSS is this process's `VmHWM`, reset per sample through
+  `/proc/self/clear_refs` (Linux only); extraction runs in-process.
+- p95 is flagged reliable only from 20 samples (`--runs 20`).
+
 ## 3. Baseline Regression Policy
 
 The December 6, 2026 retrieval benchmark (`historical/retrieval/2026-12-06-tokensave-7.19.1/summary.json`,

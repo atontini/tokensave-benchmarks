@@ -11,6 +11,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
+  `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
+  core and MCP checkouts resolve (Refs #15).
 - **Language-agnostic corpus correctness CI.** The ABAP-only CI job is now
   `corpus-regression`, with one matrix entry per language corpus: language,
   pinned reference binary, lockfile and baseline. ABAP with RC.6 is the only
@@ -21,6 +24,20 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Resolution phase benchmark.** `tokensave-bench resolution` measures a
+  cold full index and syncs after no-op, comment-only, one-file semantic,
+  multi-file semantic and forced full resolution (`TOKENSAVE_FULL_RESOLVE=1`)
+  edits on an isolated copy. Each scenario reports p50/p95 wall time, per-sample
+  peak RSS (Linux) and the engine's own phase breakdown from the
+  `tokensave-core` profiler, including the `resolve.*` steps when the core has
+  them (tokensave-dev/tokensave-core#77). `--profile off` measures wall time
+  without profiler overhead.
+- **Dependency source in the manifest.** `build.core_source`/`core_revision`
+  and `build.mcp_source`/`mcp_revision` record whether `tokensave-core` and
+  `tokensave-mcp` come from the registry, a Git revision or a local path
+  override (`TOKENSAVE_BENCH_CORE_REVISION`/`TOKENSAVE_BENCH_MCP_REVISION` at
+  build time), so a run against a local checkout is not mistaken for the
+  published crate of the same version.
 - **Held-out agent patch task.** Grade a report-loader fix on a pinned
   benchmark checkout using harness-owned tests and a source-file allowlist.
 - **Pinned Java corpus benchmark.** Run the corpus runner with
