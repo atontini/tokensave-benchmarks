@@ -28,8 +28,8 @@ name = "tokensave-bench"
 path = "src/main.rs"
 
 [dependencies]
-tokensave-core = { version = "=0.1.5", default-features = false, features = ["clap"] }
-tokensave-mcp = { version = "=0.2.1", features = ["test-transport"] }
+tokensave-core = { version = "=0.1.9", default-features = false, features = ["clap"] }
+tokensave-mcp = { version = "=0.2.6", features = ["test-transport"] }
 libsql = { version = "0.10.0", default-features = false, features = ["core"] }
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
