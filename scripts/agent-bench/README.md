@@ -44,7 +44,8 @@ A local mirror can supply the source via `prepare --repo-source tokensave=/path/
 The default pilot runs `diagnostics-drivers` and `multi-hop` at the pinned
 TokenSave CLI commit. Both tasks use match criteria stored outside the trial
 checkout. Three repetitions in each of two arms give 12 trials. The seeded
-order controls scheduling. Claude Code exposes no model sampling seed for
+order shuffles task/repetition blocks, runs each block's arms together, and
+rotates which arm runs first across repetitions. Claude Code exposes no model sampling seed for
 these trials. The model defaults to `claude-haiku-5-5`. The
 [provider pricing table](https://platform.claude.com/docs/en/about-claude/pricing)
 lists $0.10 input and $0.50 output per million tokens for Haiku 5.5 prompts
@@ -75,9 +76,26 @@ receives only copies of the allowed source files in a temporary directory, with
 no provider key in its environment. A missing patch or an out-of-scope change
 fails grading. The grader and its inputs stay outside the trial checkout.
 
+Run three matched repetitions with the dated Haiku 4.5 model ID. The plan
+reserves $1.05 for six trials and one preflight at $0.15 each.
+
+```sh
+bench_work=$(mktemp -d)
+bench_runner=scripts/agent-bench/agent_bench.py
+bench_tasks=scripts/agent-bench/patch-tasks.json
+set -- --work "$bench_work" --tasks "$bench_tasks"
+python3 "$bench_runner" prepare "$@" --repo-source benchmarks=.
+python3 "$bench_runner" run "$@" --model claude-haiku-4-5-20251001 --total-budget 1.05 --plan
+python3 "$bench_runner" run "$@" --model claude-haiku-4-5-20251001 --total-budget 1.05
+python3 "$bench_runner" report --work "$bench_work" --out "$bench_work/report.md"
+```
+
 [`arms.json`](arms.json) defines agent configurations. All arms share the
 model, CLI arguments and permission allowlist; they differ only in the
 declared fields. The default pilot selects `baseline` and `tokensave`.
+The runner checks that TokenSave connects and exposes tools directly or through
+`ToolSearch`. Tool use remains optional and successful trials can have zero
+TokenSave calls.
 
 | Arm | MCP servers | Checkout | Extra prompt |
 |---|---|---|---|
@@ -214,7 +232,10 @@ Times are harness receipt times of each stream-json line.
 
 The report pairs the arm and its reference within each run, task and
 repetition. It reports pair counts and descriptive bootstrap intervals over
-paired differences. Wall-time samples require success in both arms. Cost per
+paired differences, including uncached input, cache reads and writes, and
+native retrieval calls and repeats. Native retrieval counts cover
+`Read`, `Grep` and `Glob`, with repeats based on the trace's exact and near
+duplicate labels. Wall-time samples require success in both arms. Cost per
 success includes failed trials and requires cost data for every trial in the
 group. Use the small pilot to check measurement and grading, then collect a
 larger sample before drawing release-level conclusions.

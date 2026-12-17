@@ -15,6 +15,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from agent_trace import NATIVE_RETRIEVAL
+
 MIN_TAIL_SAMPLES = 10
 BOOTSTRAP_ROUNDS = 2000
 DB_SHARE_ACTIONABLE = 0.10
@@ -88,6 +90,22 @@ def _input_total(r: dict[str, Any]) -> int | None:
     return met["input_tokens"] + (met.get("cache_read_tokens") or 0) + (met.get("cache_creation_tokens") or 0)
 
 
+def _native_retrieval_calls(record: dict[str, Any]) -> int | None:
+    counts = record["metrics"].get("tool_calls_by_name")
+    return sum(counts.get(tool, 0) for tool in NATIVE_RETRIEVAL) if counts is not None else None
+
+
+def _native_retrieval_repeats(record: dict[str, Any]) -> int | None:
+    trajectory = record["metrics"].get("trajectory")
+    if trajectory is None:
+        return None
+    return sum(
+        event["event"] == "tool_call" and event.get("tool") in NATIVE_RETRIEVAL
+        and event.get("repetition") in ("exact", "near")
+        for event in trajectory
+    )
+
+
 def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
     m = lambda key: (lambda r: r["metrics"][key])  # noqa: E731
     p = lambda key: (lambda r: (r.get("tokensave_profile") or {})[key])  # noqa: E731
@@ -125,11 +143,14 @@ def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
         "wall_ms_max": max(wall) if wall else None,
         "model_calls_median": _median(_vals(records, m("model_calls"))),
         "tool_calls_median": _median(_vals(records, m("tool_calls"))),
+        "native_retrieval_calls_median": _median(_vals(records, _native_retrieval_calls)),
+        "native_retrieval_repeats_median": _median(_vals(records, _native_retrieval_repeats)),
         "tokensave_calls_median": _median(ts_calls),
         "input_tokens_median": _median(_vals(records, m("input_tokens"))),
         "input_total_tokens_median": _median(_vals(records, _input_total)),
         "output_tokens_median": _median(_vals(records, m("output_tokens"))),
         "cache_read_tokens_median": _median(_vals(records, m("cache_read_tokens"))),
+        "cache_creation_tokens_median": _median(_vals(records, m("cache_creation_tokens"))),
         "cost_usd_median": _median(costs),
         "cost_usd_total": total(costs) if costs else None,
         "cost_samples": len(costs),
@@ -211,18 +232,25 @@ def paired_comparisons(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if None in models or models[0] == models[1]:
                     pairs.append((a, b))
 
-    def diff(a, b, field):
-        x, y = (r["metrics"].get(field) for r in (a, b))
+    def diff(a, b, get):
+        x, y = get(a), get(b)
         return y - x if x is not None and y is not None else None
 
+    metrics = {
+        field: (lambda r, name=field: r["metrics"].get(name))
+        for field in ("wall_ms", "cost_usd", "output_tokens", "input_tokens",
+                      "cache_read_tokens", "cache_creation_tokens", "reported_turns")
+    }
+    metrics.update(input_total_tokens=_input_total, native_retrieval_calls=_native_retrieval_calls,
+                   native_retrieval_repeats=_native_retrieval_repeats)
     results = []
     for (run, task, arm, ref), pairs in sorted(comparisons.items()):
         deltas = {
             "success": [int(b["success"]) - int(a["success"]) for a, b in pairs],
-            "wall_ms": [diff(a, b, "wall_ms") for a, b in pairs if a["success"] and b["success"]],
         }
-        for field in ("cost_usd", "output_tokens", "input_tokens", "cache_read_tokens", "reported_turns"):
-            deltas[field] = [diff(a, b, field) for a, b in pairs]
+        for field, get in metrics.items():
+            deltas[field] = [diff(a, b, get) for a, b in pairs
+                             if field != "wall_ms" or (a["success"] and b["success"])]
         stats = {}
         for field, values in deltas.items():
             values = [value for value in values if value is not None]
@@ -339,6 +367,12 @@ def render_markdown(records: list[dict[str, Any]]) -> str:
         lines.append(f"| {arm} | {s['timing_samples']} | {_fmt(s['tokensave_adoption_rate'], '%')} | "
                      f"{_fmt(s['turns_median'])} | {s['cost_samples']}/{s['trials']} | "
                      f"{_fmt(s['cost_per_success_usd'], '$')} |")
+    lines += ["", "| Arm | Uncached input p50 | Cache reads p50 | Cache writes p50 | Native retrieval calls p50 | Native repeats p50 |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for arm, s in agg["arms"].items():
+        lines.append(f"| {arm} | {_fmt(s['input_tokens_median'])} | {_fmt(s['cache_read_tokens_median'])} | "
+                     f"{_fmt(s['cache_creation_tokens_median'])} | {_fmt(s['native_retrieval_calls_median'])} | "
+                     f"{_fmt(s['native_retrieval_repeats_median'])} |")
 
     internals = [(a, s) for a, s in agg["arms"].items() if s.get("profiled_trials")]
     if internals:

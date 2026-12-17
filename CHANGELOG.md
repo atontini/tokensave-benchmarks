@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Paired agent pilot.** Support deferred TokenSave MCP tools through Claude
+  Code's tool search, rotate arm order within matched trial blocks, and report
+  paired cache-write and native retrieval counts alongside cost and correctness
+  (Refs #3).
 - **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
   `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
   core and MCP checkouts resolve (Refs #15).

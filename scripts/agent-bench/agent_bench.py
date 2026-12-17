@@ -382,7 +382,7 @@ def build_command(
     budget: float | None,
     effort: str | None,
     max_turns: int | None = None,
-    tools: str = "Read,Grep,Glob,Edit,Write,Bash,PowerShell",
+    tools: str = "Read,Grep,Glob,Edit,Write,Bash,PowerShell,ToolSearch",
 ) -> list[str]:
     cmd = [str(claude), "-p", prompt, "--output-format", "stream-json", "--verbose"]
     cmd += ["--model", model, "--strict-mcp-config", "--mcp-config", str(mcp_path)]
@@ -683,6 +683,18 @@ def classify(m: trace.TraceMetrics, checks: dict[str, Any], exit_code: int, time
     return "pass"
 
 
+def mcp_treatment_matches(metrics: trace.TraceMetrics, enabled: bool) -> bool:
+    if enabled:
+        return metrics.tokensave_connected is True and (
+            metrics.tokensave_tool_count > 0 or metrics.tool_search_available
+        )
+    return (
+        metrics.tokensave_connected is False
+        and metrics.tokensave_tool_count == 0
+        and not metrics.tool_calls_by_family.get("tokensave")
+    )
+
+
 def environment(tokensave: Path, claude: Path) -> dict[str, Any]:
     def version(cmd: list[str], env=None) -> str | None:
         try:
@@ -738,9 +750,15 @@ def cmd_run(args: argparse.Namespace) -> None:
         arms[name] = arm
     if not arms:
         die("no supported arms selected")
-    plan = [(t, a, r) for r in range(args.repetitions) for t in tasks for a in arms]
     rng = random.Random(args.seed)
-    rng.shuffle(plan)
+    blocks = [(t, r) for r in range(args.repetitions) for t in tasks]
+    rng.shuffle(blocks)
+    arm_orders = {t["id"]: rng.sample(list(arms), len(arms)) for t in tasks}
+    plan = []
+    for task, rep in blocks:
+        order = arm_orders[task["id"]]
+        offset = rep % len(order)
+        plan.extend((task, arm, rep) for arm in order[offset:] + order[:offset])
     if args.warmup:
         plan = [(t, a, -1) for t in tasks for a in arms] + plan
     trial_cap = Decimal(str(args.budget))
@@ -859,7 +877,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             checks = {}
             outcome = classify(metrics, checks, exit_code, timed_out)
             if outcome == "pass":
-                if bool(arm.get("tokensave")) != bool(metrics.tokensave_tool_count):
+                if not mcp_treatment_matches(metrics, bool(arm.get("tokensave"))):
                     outcome = "mcp_treatment_mismatch"
                 else:
                     checks = check_task(task, ws, answer, snapshots[ws]["snapshot"])
@@ -884,6 +902,7 @@ def cmd_run(args: argparse.Namespace) -> None:
             "requested_model": args.model,
             "effort": args.effort,
             "conditions": {
+                "tokensave_mcp": bool(arm.get("tokensave")),
                 "process": "cold",
                 "index": "prebuilt" if arm.get("tokensave") else "none",
                 "os_cache": "uncontrolled",
