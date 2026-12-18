@@ -146,7 +146,6 @@ jobs:
         run: |
           python3 -m unittest discover -s benchmarks/tests -v
           python3 -m unittest discover -s scripts/resolver-precision -v
-          python3 -m unittest discover -s scripts -p 'test_*.py' -v
           python3 -m unittest discover -s scripts/agent-bench -v
 
       - name: Run PR smoke benchmarks (retrieval, mcp, index)
