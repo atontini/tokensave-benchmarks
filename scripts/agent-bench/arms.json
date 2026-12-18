@@ -6,7 +6,7 @@
     "--bare",
     "--setting-sources", "",
     "--permission-mode", "acceptEdits",
-    "--allowedTools", "Read", "Grep", "Glob", "Edit", "Write", "Bash(python *)", "Bash(python3 *)", "Bash(git status*)", "Bash(git diff*)", "PowerShell(python *)", "ToolSearch", "mcp__tokensave",
+    "--allowedTools", "Read", "Grep", "Glob", "Edit", "Write", "Bash(python *)", "Bash(python3 *)", "Bash(git status*)", "Bash(git diff*)", "PowerShell(python *)", "mcp__tokensave",
     "--disable-slash-commands",
     "--no-session-persistence"
   ],

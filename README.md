@@ -91,11 +91,40 @@ TOKENSAVE_BENCH_CORE_REVISION=$(git -C ../core rev-parse HEAD) \
 The override rewrites the `tokensave-core` entry in `Cargo.lock`; do not commit
 that change.
 
+## Rust agent pilot
+
+The `tokensave-bench agent` commands run the paired evaluation for
+[#3](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3). The
+pilot uses Git, Claude Code, a TokenSave binary and `rustc` for the
+held-out grader. Set `ANTHROPIC_API_KEY` for live runs. Use
+`--repo-source /path/to/clone` to fetch the pinned task from a local mirror.
+
+```bash
+./target/release/tokensave-bench agent plan
+./target/release/tokensave-bench agent run --out target/agent-pilot.jsonl
+./target/release/tokensave-bench agent report --input target/agent-pilot.jsonl
+```
+
+By default the plan uses the pinned Haiku 4.5 model for three matched pairs
+and one isolation preflight. It reserves 105 cents. Set
+`--trial-budget-cents` and `--total-budget-cents` to change the limits.
+The cap uses the agent's estimated cost. A missing cost counts as the full
+trial cap when deciding whether to schedule another trial.
+
+Each arm starts from a fresh checkout. The TokenSave arm builds its index
+before agent timing and records index time separately. The held-out task
+patches the Rust build script at a pinned benchmark revision. A separate
+Rust test executable grades the changed file outside the agent checkout.
+Results include outcomes, per-pair metrics, and tool event names and
+timestamps. The runner omits prompts, answers, and tool arguments from the
+result file.
+
 ## Benchmark Suites
 
 | Suite | Location | Mode |
 |---|---|---|
 | Standalone runner (retrieval, MCP, index, resolution, compare) | `src/` (`tokensave-bench`) | Native + External |
+| Held-out A/B agent pilot | `src/agent_bench/` (`tokensave-bench agent`) | Claude Code + TokenSave CLI |
 | Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
 | Default query dataset | `benchmarks/queries/default.toml` | Shared |
 | Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |

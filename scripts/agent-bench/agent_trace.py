@@ -120,7 +120,6 @@ class TraceMetrics:
     model: str | None = None
     tokensave_connected: bool | None = None
     tokensave_tool_count: int = 0
-    tool_search_available: bool = False
     trajectory: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -178,12 +177,10 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
             m.tokensave_tool_count = sum(
                 1 for t in tools if isinstance(t, str) and t.startswith("mcp__tokensave__")
             )
-            m.tool_search_available = "ToolSearch" in tools
             servers = obj.get("mcp_servers") or []
             status = [s.get("status") for s in servers if s.get("name") == "tokensave"]
             m.tokensave_connected = (status[0] == "connected") if status else False
-            observe("init", tokensave_tools=m.tokensave_tool_count, tokensave_connected=m.tokensave_connected,
-                    tool_search_available=m.tool_search_available)
+            observe("init", tokensave_tools=m.tokensave_tool_count, tokensave_connected=m.tokensave_connected)
         elif kind == "assistant":
             msg = obj.get("message") or {}
             parent = obj.get("parent_tool_use_id")

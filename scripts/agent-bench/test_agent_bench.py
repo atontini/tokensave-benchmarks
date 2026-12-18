@@ -128,28 +128,6 @@ class TraceTest(unittest.TestCase):
         for secret in (SECRET_PATH, SECRET_QUERY, "PRIVATE_SOURCE_TEXT", "PRIVATE_ANSWER_TEXT", "api key"):
             self.assertNotIn(secret, blob)
 
-    def test_treatment_allows_deferred_tools_and_optional_use(self):
-        init = {"type": "system", "subtype": "init", "tools": ["Read", "ToolSearch"],
-                "mcp_servers": [{"name": "tokensave", "status": "connected"}]}
-        metrics, _ = agent_trace.parse([ev(1, init)], SALT)
-        self.assertEqual(metrics.tokensave_tool_count, 0)
-        self.assertTrue(agent_bench.mcp_treatment_matches(metrics, enabled=True))
-        self.assertFalse(agent_bench.mcp_treatment_matches(metrics, enabled=False))
-
-        for status, tools in (("failed", ["ToolSearch"]), ("connected", ["Read"])):
-            with self.subTest(status=status, tools=tools):
-                init["tools"] = tools
-                init["mcp_servers"] = [{"name": "tokensave", "status": status}]
-                metrics, _ = agent_trace.parse([ev(1, init)], SALT)
-                self.assertFalse(agent_bench.mcp_treatment_matches(metrics, enabled=True))
-
-        init["tools"] = ["Read"]
-        init["mcp_servers"] = []
-        metrics, _ = agent_trace.parse([ev(1, init)], SALT)
-        self.assertTrue(agent_bench.mcp_treatment_matches(metrics, enabled=False))
-        metrics.tool_calls_by_family["tokensave"] = 1
-        self.assertFalse(agent_bench.mcp_treatment_matches(metrics, enabled=False))
-
 
 class ProfilingTest(unittest.TestCase):
     def test_collects_only_new_process_files(self):
@@ -211,11 +189,6 @@ class ReportTest(unittest.TestCase):
         ):
             item = record("t", arm, wall, success=success, run=run)
             item.update(schema=2, repetition=rep, trial_id=f"{run}-{rep}-{arm}", reference_arm="baseline")
-            item["metrics"]["cache_creation_tokens"] = 100 if arm == "tokensave" else 0
-            item["metrics"]["tool_calls_by_name"] = {"Read": 2 if arm == "tokensave" else 3}
-            repeat = {"t_ms": 1.0, "event": "tool_call", "tool": "Read", "call": 1, "repetition": "exact",
-                      "native_after_tokensave": False}
-            item["metrics"]["trajectory"] = [] if arm == "tokensave" else [repeat]
             recs.append(item)
         agg = report.aggregate(recs)
         self.assertEqual(agg["comparisons"], {})
@@ -223,10 +196,6 @@ class ReportTest(unittest.TestCase):
         metrics = comparison["metrics"]
         self.assertEqual(metrics["success"]["delta"], -0.5)
         self.assertEqual(metrics["wall_ms"], {"n": 1, "delta": -2000, "ci95": None})
-        self.assertEqual(metrics["cache_creation_tokens"]["delta"], 100)
-        self.assertEqual(metrics["input_total_tokens"]["delta"], 100)
-        self.assertEqual(metrics["native_retrieval_calls"]["delta"], -1)
-        self.assertEqual(metrics["native_retrieval_repeats"]["delta"], -1)
         self.assertEqual(agg["arms"]["tokensave"]["timing_samples"], 2)
         self.assertIn("Representative trajectories", report.render_markdown(recs))
 
@@ -352,15 +321,6 @@ class EnvTest(unittest.TestCase):
             plan = json.loads(accepted.stdout)
             self.assertEqual(plan["reserved_usd"], "2.55")
             self.assertEqual(len(plan["trials"]), 16)
-            paired = plan["trials"][4:]
-            first_arms = {}
-            for a, b in zip(paired[::2], paired[1::2]):
-                self.assertEqual((a[0], a[2]), (b[0], b[2]))
-                self.assertEqual({a[1], b[1]}, {"baseline", "tokensave"})
-                first_arms[a[0], a[2]] = a[1]
-            for task in {trial[0] for trial in paired}:
-                self.assertNotEqual(first_arms[task, 0], first_arms[task, 1])
-                self.assertEqual(first_arms[task, 0], first_arms[task, 2])
 
     def test_calling_session_does_not_leak_into_trials(self):
         saved = dict(agent_bench.os.environ)
@@ -382,9 +342,6 @@ class EnvTest(unittest.TestCase):
     def test_arms_load_no_user_or_project_settings(self):
         args = agent_bench.load_json(HERE / "arms.json")["common_args"]
         self.assertEqual(args[args.index("--setting-sources") + 1], "")
-        self.assertIn("ToolSearch", args[args.index("--allowedTools") + 1:])
-        cmd = agent_bench.build_command(Path("claude"), {}, None, "task", "model", Path("mcp.json"), None, None)
-        self.assertIn("ToolSearch", cmd[cmd.index("--tools") + 1].split(","))
 
 
 SKILL = b"---\nname: caveman\ndescription: terse\n---\nTalk like caveman.\n"

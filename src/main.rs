@@ -31,6 +31,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Run the paired native-agent and TokenSave evaluation.
+    Agent {
+        #[command(subcommand)]
+        command: tokensave_benchmarks::agent_bench::AgentCommand,
+    },
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -308,6 +314,10 @@ fn main() {
 
 async fn dispatch(cli: Cli) -> Result<bool, String> {
     match cli.command {
+        Commands::Agent { command } => {
+            tokensave_benchmarks::agent_bench::dispatch(command).await?;
+            Ok(true)
+        }
         Commands::Info => {
             let doc = serde_json::json!({
                 "build": BuildInfo::current(),
