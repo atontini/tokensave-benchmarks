@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use clap::{Args, Subcommand};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use tempfile::TempDir;
 use tokio::io::AsyncBufReadExt;
 
@@ -26,7 +27,12 @@ const REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-benchmarks.
 const REVISION: &str = "9074e37852f1a09d30a39d2ef88f1ac27f96c709";
 const MODEL: &str = "claude-haiku-4-5-20251001";
 const TASK: &str = "build-lock-package-fields";
-const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries with +    different whitespace around equals must yield the same package name, version and +    registry source as ordinary Cargo-generated entries. Match the exact requested name +    and only read top-level fields within its package table. Preserve the current return +    values for a missing package and for absent version/source fields, and keep the +    build script dependency-free. Change only build.rs.";
+const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries with \
+    different whitespace around equals must yield the same package name, version and \
+    registry source as ordinary Cargo-generated entries. Match the exact requested name \
+    and only read top-level fields within its package table. Preserve the current return \
+    values for a missing package and for absent version/source fields, and keep the \
+    build script dependency-free. Change only build.rs.";
 const TOOLS: &str = "Read,Grep,Glob,Edit,Write,ToolSearch";
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
@@ -133,6 +139,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 "{}",
                 serde_json::to_string_pretty(&json!({
                     "model": MODEL, "task": TASK, "revision": REVISION,
+                    "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
                     "options": options, "reserved_cents": reserved, "trials": schedule,
                 }))?
             );
@@ -352,6 +359,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &json!({
             "schema": "tokensave-agent-pilot/1", "task": TASK, "revision": REVISION,
             "snapshot_revision": snapshot_revision, "requested_model": MODEL,
+            "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
             "claude_version": claude_version, "tokensave_version": tokensave_version,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
@@ -567,25 +575,42 @@ fn report(input: &Path) -> PilotResult<Value> {
         }
     }
     let mut pairs = Vec::new();
+    let mut matched_deltas = Vec::new();
     let mut summaries = BTreeMap::new();
     for arm in [Arm::Baseline, Arm::Tokensave] {
         let trials: Vec<_> = records.values().filter_map(|pair| pair.get(&arm)).collect();
         let successes = trials.iter().filter(|r| r.outcome == "pass").count();
         let cost: Option<f64> = trials.iter().map(|r| r.metrics.cost_usd).sum();
+        let mut outcomes = BTreeMap::new();
+        for record in &trials {
+            *outcomes.entry(&record.outcome).or_insert(0_u64) += 1;
+        }
         summaries.insert(arm, json!({
             "trials": trials.len(), "successes": successes,
+            "outcomes": outcomes,
             "cost_per_success_usd": cost.filter(|_| successes > 0).map(|total| total / successes as f64),
             "tokensave_adoption": trials.iter().filter(|r| r.metrics.tokensave_calls > 0).count(),
         }));
     }
     for (rep, arms) in &records {
         if let (Some(a), Some(b)) = (arms.get(&Arm::Baseline), arms.get(&Arm::Tokensave)) {
-            pairs.push(json!({"repetition": rep, "delta": trace::delta(a, b)}));
+            let delta = trace::delta(a, b);
+            if delta["same_reported_model"] == true {
+                matched_deltas.push(delta.clone());
+            }
+            pairs.push(json!({
+                "repetition": rep, "delta": delta,
+                "trajectory": {"baseline": a.metrics.trajectory(), "tokensave": b.metrics.trajectory()},
+            }));
         }
     }
+    let paired_summary = trace::summarize_deltas(&matched_deltas);
     Ok(
         json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
-              "complete_pairs": pairs, "records": records}),
+              "complete_pairs": pairs, "records": records,
+              "paired_summary": {"matched_model_pairs": matched_deltas.len(),
+                  "excluded_model_pairs": pairs.len() - matched_deltas.len(),
+                  "metrics": paired_summary}}),
     )
 }
 
@@ -619,14 +644,23 @@ mod tests {
         let path = work.path().join("results.jsonl");
         let mut file = File::create(&path).unwrap();
         write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
-        for (arm, outcome) in [(Arm::Baseline, "pass"), (Arm::Tokensave, "check_failed")] {
+        for (repetition, arm, outcome, model) in [
+            (0, Arm::Baseline, "pass", "same-model"),
+            (0, Arm::Tokensave, "check_failed", "same-model"),
+            (1, Arm::Baseline, "pass", "same-model"),
+            (1, Arm::Tokensave, "pass", "different-model"),
+        ] {
             let mut metrics = Trace::default();
             metrics.wall_ms = 25;
             metrics.cost_usd = Some(0.01);
+            metrics.observe(
+                json!({"type": "system", "subtype": "init", "model": model}),
+                0,
+            );
             write_record(
                 &mut file,
                 &Record {
-                    trial: Trial { arm, repetition: 0 },
+                    trial: Trial { arm, repetition },
                     outcome: outcome.into(),
                     index_ms: None,
                     charged_cents: 1,
@@ -637,8 +671,20 @@ mod tests {
         }
         let summary = report(&path).unwrap();
         assert_eq!(summary["arms"]["baseline"]["cost_per_success_usd"], 0.01);
-        assert!(summary["arms"]["tokensave"]["cost_per_success_usd"].is_null());
+        assert_eq!(summary["arms"]["tokensave"]["cost_per_success_usd"], 0.02);
+        assert_eq!(summary["arms"]["tokensave"]["outcomes"]["check_failed"], 1);
         assert_eq!(summary["complete_pairs"][0]["delta"]["success"], -1);
         assert!(summary["complete_pairs"][0]["delta"]["wall_ms"].is_null());
+        assert_eq!(summary["paired_summary"]["matched_model_pairs"], 1);
+        assert_eq!(summary["paired_summary"]["excluded_model_pairs"], 1);
+        assert_eq!(
+            summary["paired_summary"]["metrics"]["success"]["mean"],
+            -1.0
+        );
+        assert_eq!(
+            summary["paired_summary"]["metrics"]["wall_ms"]["samples"],
+            0
+        );
+        assert!(summary["paired_summary"]["metrics"]["wall_ms"]["mean"].is_null());
     }
 }

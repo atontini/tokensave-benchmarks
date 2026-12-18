@@ -22,6 +22,7 @@ pub(super) struct Trace {
     output_tokens: Option<u64>,
     cache_read_tokens: Option<u64>,
     cache_creation_tokens: Option<u64>,
+    reported_turns: Option<u64>,
     native_calls: u64,
     native_repeats: u64,
     tool_counts: BTreeMap<String, u64>,
@@ -78,6 +79,7 @@ impl Trace {
                 self.output_tokens = event["usage"]["output_tokens"].as_u64();
                 self.cache_read_tokens = event["usage"]["cache_read_input_tokens"].as_u64();
                 self.cache_creation_tokens = event["usage"]["cache_creation_input_tokens"].as_u64();
+                self.reported_turns = event["num_turns"].as_u64();
                 self.answer = event["result"].as_str().unwrap_or("").to_owned();
                 self.events
                     .push(json!({"event": "result", "t_ms": t_ms, "success": self.success_result}));
@@ -167,6 +169,38 @@ impl Trace {
         self.cost_usd
             .map_or(cap, |cost| (cost * 100.0 - 1e-10).ceil() as u64)
     }
+
+    fn total_input_tokens(&self) -> Option<u64> {
+        self.input_tokens?
+            .checked_add(self.cache_read_tokens?)?
+            .checked_add(self.cache_creation_tokens?)
+    }
+
+    pub(super) fn trajectory(&self) -> Value {
+        let mut assistant_messages = 0;
+        let mut tool_errors = 0;
+        let mut native_after_tokensave = 0;
+        for event in &self.events {
+            match event["event"].as_str() {
+                Some("assistant") => assistant_messages += 1,
+                Some("tool_result") if event["error"] == true => tool_errors += 1,
+                Some("tool_call") if event["native_after_tokensave"] == true => {
+                    native_after_tokensave += 1;
+                }
+                _ => {}
+            }
+        }
+        json!({
+            "assistant_messages": assistant_messages,
+            "reported_turns": self.reported_turns,
+            "tokensave_calls": self.tokensave_calls,
+            "native_retrieval_calls": self.native_calls,
+            "native_retrieval_repeats": self.native_repeats,
+            "native_after_tokensave": native_after_tokensave,
+            "tool_errors": tool_errors,
+            "tool_calls_by_name": self.tool_counts,
+        })
+    }
 }
 
 pub(super) fn delta(a: &Record, b: &Record) -> Value {
@@ -180,13 +214,50 @@ pub(super) fn delta(a: &Record, b: &Record) -> Value {
         "wall_ms": (pass_a && pass_b).then_some(b.wall_ms as i128 - a.wall_ms as i128),
         "cost_usd": a.cost_usd.zip(b.cost_usd).map(|(a, b)| b - a),
         "input_tokens": count(a.input_tokens, b.input_tokens),
+        "total_input_tokens": count(a.total_input_tokens(), b.total_input_tokens()),
         "output_tokens": count(a.output_tokens, b.output_tokens),
         "cache_read_tokens": count(a.cache_read_tokens, b.cache_read_tokens),
         "cache_creation_tokens": count(a.cache_creation_tokens, b.cache_creation_tokens),
         "native_retrieval_calls": count(Some(a.native_calls), Some(b.native_calls)),
         "native_retrieval_repeats": count(Some(a.native_repeats), Some(b.native_repeats)),
+        "reported_turns": count(a.reported_turns, b.reported_turns),
         "same_reported_model": a.model.is_some() && a.model == b.model,
     })
+}
+
+pub(super) fn summarize_deltas(deltas: &[Value]) -> BTreeMap<&'static str, Value> {
+    [
+        "success",
+        "wall_ms",
+        "cost_usd",
+        "input_tokens",
+        "total_input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+        "cache_creation_tokens",
+        "native_retrieval_calls",
+        "native_retrieval_repeats",
+        "reported_turns",
+    ]
+    .into_iter()
+    .map(|metric| {
+        let mut count = 0;
+        let mut sum = 0.0;
+        let mut min = None::<f64>;
+        let mut max = None::<f64>;
+        for sample in deltas.iter().filter_map(|delta| delta[metric].as_f64()) {
+            count += 1;
+            sum += sample;
+            min = Some(min.map_or(sample, |old| old.min(sample)));
+            max = Some(max.map_or(sample, |old| old.max(sample)));
+        }
+        let mean = (count > 0).then(|| sum / f64::from(count));
+        (
+            metric,
+            json!({"samples": count, "mean": mean, "min": min, "max": max}),
+        )
+    })
+    .collect()
 }
 
 #[cfg(test)]
@@ -214,6 +285,38 @@ mod tests {
         }
         assert_eq!(trace.native_calls, 2);
         assert_eq!(trace.native_repeats, 1);
+        trace.observe(
+            json!({
+                "type": "assistant", "message": {"id": "m1", "content": [
+                    {"type": "tool_use", "name": "mcp__tokensave__tokensave_search", "id": "t3"},
+                    {"type": "tool_use", "name": "Read", "id": "t4"},
+                ]},
+            }),
+            3,
+        );
+        trace.observe(
+            json!({
+                "type": "user", "message": {"content": [{
+                    "type": "tool_result", "tool_use_id": "t4", "is_error": true,
+                    "content": "private",
+                }]},
+            }),
+            4,
+        );
+        trace.observe(
+            json!({
+                "type": "result", "subtype": "success", "num_turns": 2,
+                "usage": {"input_tokens": 10, "cache_read_input_tokens": 50,
+                    "cache_creation_input_tokens": 5},
+            }),
+            5,
+        );
+        let trajectory = trace.trajectory();
+        assert_eq!(trajectory["assistant_messages"], 1);
+        assert_eq!(trajectory["reported_turns"], 2);
+        assert_eq!(trajectory["native_after_tokensave"], 1);
+        assert_eq!(trajectory["tool_errors"], 1);
+        assert_eq!(trace.total_input_tokens(), Some(65));
         assert!(!serde_json::to_string(&trace).unwrap().contains("private"));
     }
 }
