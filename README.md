@@ -117,7 +117,20 @@ patches the Rust build script at a pinned benchmark revision. A separate
 Rust test executable grades the changed file outside the agent checkout.
 Results include outcomes, per-pair metrics, and tool event names and
 timestamps. The runner omits prompts, answers, and tool arguments from the
-result file.
+result file. The plan and run manifest include the task prompt's SHA-256
+digest to identify the wording used in a trial.
+
+The JSON report includes each arm's outcomes and each pair's trajectory
+summary, including reported turns, tool errors and native retrieval after
+the first TokenSave tool result. The paired summary reports sample counts,
+mean differences and observed ranges (TokenSave minus baseline) for pairs
+with the same reported model and no MCP treatment mismatch. A confirmed
+MCP setup mismatch excludes a pair even if the agent later fails or times
+out. These pairs retain their outcomes and trajectories, with a null
+delta. Timing deltas require both arms to pass. Total input tokens
+combine uncached, cache-read and cache-write tokens when all three are
+available. Use the observed ranges to describe pilot variability. They are
+descriptive ranges for the sampled trials.
 
 ## Benchmark Suites
 
