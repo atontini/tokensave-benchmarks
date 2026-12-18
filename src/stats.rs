@@ -114,3 +114,25 @@ pub fn percentile(sorted: &[f64], p: f64) -> f64 {
     let rank = ((p / 100.0) * sorted.len() as f64).ceil() as usize;
     sorted[rank.clamp(1, sorted.len()) - 1]
 }
+
+/// Median with interpolation for even sample counts.
+pub(crate) fn median(values: &[f64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    Some((sorted[(sorted.len() - 1) / 2] + sorted[sorted.len() / 2]) / 2.0)
+}
+
+/// Seeded Fisher–Yates shuffle using SplitMix64 for a stable random sequence.
+pub(crate) fn shuffle<T>(values: &mut [T], seed: u64) {
+    let mut state = seed;
+    for i in (1..values.len()).rev() {
+        state = state.wrapping_add(0x9e3779b97f4a7c15);
+        let mut mixed = state;
+        mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
+        values.swap(i, ((mixed ^ (mixed >> 31)) % (i as u64 + 1)) as usize);
+    }
+}

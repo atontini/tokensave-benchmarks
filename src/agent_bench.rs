@@ -98,15 +98,7 @@ impl PlanOptions {
             .into());
         }
         let mut reps: Vec<_> = (0..self.repetitions).collect();
-        // SplitMix64 keeps the shuffle reproducible across Rust/library versions.
-        let mut state = self.seed;
-        for i in (1..reps.len()).rev() {
-            state = state.wrapping_add(0x9e3779b97f4a7c15);
-            let mut mixed = state;
-            mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
-            mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
-            reps.swap(i, ((mixed ^ (mixed >> 31)) % (i as u64 + 1)) as usize);
-        }
+        crate::stats::shuffle(&mut reps, self.seed);
         let schedule = reps
             .into_iter()
             .flat_map(|repetition| {

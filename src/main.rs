@@ -37,6 +37,12 @@ enum Commands {
         command: tokensave_benchmarks::agent_bench::AgentCommand,
     },
 
+    /// Check graph and stdio retrieval correctness on a pinned language corpus.
+    Corpus(tokensave_benchmarks::corpus_bench::CorpusArgs),
+
+    /// Compare profiling modes in fresh database workload processes.
+    ProfileOverhead(tokensave_benchmarks::profile_overhead::ProfileArgs),
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -314,6 +320,11 @@ fn main() {
 
 async fn dispatch(cli: Cli) -> Result<bool, String> {
     match cli.command {
+        Commands::Corpus(args) => tokensave_benchmarks::corpus_bench::run(args).await,
+        Commands::ProfileOverhead(args) => {
+            tokensave_benchmarks::profile_overhead::run(args).await?;
+            Ok(true)
+        }
         Commands::Agent { command } => {
             tokensave_benchmarks::agent_bench::dispatch(command).await?;
             Ok(true)

@@ -9,11 +9,10 @@
 //!   round-trip are measured and reported separately so protocol overhead is
 //!   explicit and never conflated.
 
-use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::Command;
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -29,6 +28,7 @@ use crate::manifest::{
 };
 use crate::retrieval::copy_project_clean;
 use crate::stats::{Recorder, Summary};
+use crate::stdio_mcp::{response_error, StdioMcp};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ToolWorkloadResult {
@@ -72,7 +72,10 @@ fn build_probe_calls(search_term: &str, node_id: Option<&str>) -> Vec<(&'static 
     ];
     if let Some(id) = node_id {
         calls.push(("tokensave_node", json!({ "id": id })));
-        calls.push(("tokensave_callers", json!({ "node_id": id, "max_depth": 2 })));
+        calls.push((
+            "tokensave_callers",
+            json!({ "node_id": id, "max_depth": 2 }),
+        ));
     }
     calls
 }
@@ -91,8 +94,8 @@ pub async fn run_mcp_benchmark(
     iso.apply_to_current_process();
 
     let work_project = iso.root().join("project");
-    let copied = copy_project_clean(project_dir, &work_project)
-        .map_err(|e| format!("copy project: {e}"))?;
+    let copied =
+        copy_project_clean(project_dir, &work_project).map_err(|e| format!("copy project: {e}"))?;
 
     let cpu_usage = match cpu_usage_str {
         "low" => CpuUsage::Low,
@@ -103,7 +106,9 @@ pub async fn run_mcp_benchmark(
     let cg = TokenSave::init_with_cpu_usage(&work_project, Some(cpu_usage))
         .await
         .map_err(|e| format!("init: {e}"))?;
-    cg.index_all().await.map_err(|e| format!("index_all: {e}"))?;
+    cg.index_all()
+        .await
+        .map_err(|e| format!("index_all: {e}"))?;
 
     let (sqlite_version, schema_version) = query_db_info(&cg).await;
     let mut nodes = cg.get_all_nodes().await.unwrap_or_default();
@@ -277,7 +282,7 @@ pub async fn run_mcp_benchmark(
             ));
         }
         stdio_results =
-            run_stdio_mcp_probe(bin, &ext_project, &iso, &probe_calls, warmup, iterations)?;
+            run_stdio_mcp_probe(bin, &ext_project, &iso, &probe_calls, warmup, iterations).await?;
     }
 
     let mut overhead = Vec::new();
@@ -339,105 +344,31 @@ pub async fn run_mcp_benchmark(
     })
 }
 
-fn run_stdio_mcp_probe(
+async fn run_stdio_mcp_probe(
     binary: &Path,
     project: &Path,
     iso: &IsolatedEnv,
-    probe_calls: &[(&'static str, Value)],
+    probe_calls: &[(&str, Value)],
     warmup: usize,
     iterations: usize,
-) -> std::result::Result<Vec<ToolWorkloadResult>, String> {
-    let mut cmd = Command::new(binary);
-    iso.configure_command(&mut cmd);
-    cmd.args(["serve", "--path"])
-        .arg(project)
-        .arg("--timings")
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    let mut child = cmd
-        .spawn()
-        .map_err(|e| format!("spawn {} serve: {e}", binary.display()))?;
-    let mut stdin = child.stdin.take().ok_or("child stdin unavailable")?;
-    let stdout = child.stdout.take().ok_or("child stdout unavailable")?;
-    let mut reader = BufReader::new(stdout);
-
-    let send_and_read = |stdin: &mut std::process::ChildStdin,
-                         reader: &mut BufReader<std::process::ChildStdout>,
-                         id: u64,
-                         payload: &Value|
-     -> std::result::Result<Value, String> {
-        writeln!(stdin, "{}", payload).map_err(|e| format!("write stdin: {e}"))?;
-        stdin.flush().map_err(|e| format!("flush stdin: {e}"))?;
-        let mut line = String::new();
-        loop {
-            line.clear();
-            let n = reader
-                .read_line(&mut line)
-                .map_err(|e| format!("read stdout: {e}"))?;
-            if n == 0 {
-                return Err("stdio server closed stdout unexpectedly".into());
-            }
-            if let Ok(v) = serde_json::from_str::<Value>(&line) {
-                if v.get("id").and_then(Value::as_u64) == Some(id) {
-                    return Ok(v);
-                }
-            }
-        }
-    };
-
-    let init_req = json!({
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-            "protocolVersion": "2025-03-26",
-            "capabilities": {},
-            "clientInfo": { "name": "tokensave-bench-stdio", "version": env!("CARGO_PKG_VERSION") }
-        }
-    });
-    let _ = send_and_read(&mut stdin, &mut reader, 1, &init_req)?;
-    writeln!(
-        stdin,
-        "{}",
-        json!({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
-    )
-    .map_err(|e| format!("write initialized: {e}"))?;
-    stdin.flush().map_err(|e| format!("flush initialized: {e}"))?;
-
-    let mut next_id = 2u64;
+) -> Result<Vec<ToolWorkloadResult>, String> {
+    let mut client = StdioMcp::start(binary, project, iso, Duration::from_secs(30)).await?;
     let mut results = Vec::new();
     for (tool, args) in probe_calls {
         let mut rec = Recorder::with_capacity(iterations);
         for i in 0..(warmup + iterations) {
-            let id = next_id;
-            next_id += 1;
-            let req = json!({
-                "jsonrpc": "2.0",
-                "id": id,
-                "method": "tools/call",
-                "params": { "name": tool, "arguments": args }
-            });
             let started = Instant::now();
-            let resp = send_and_read(&mut stdin, &mut reader, id, &req);
+            let response = client.call(tool, args).await;
             let elapsed = started.elapsed();
             if i < warmup {
                 continue;
             }
-            match resp {
-                Ok(v) if v.get("error").is_some() => {
-                    rec.fail(format!("iter {i}: JSON-RPC error: {}", v["error"]));
-                }
-                Ok(v)
-                    if v.get("result")
-                        .and_then(|r| r.get("isError"))
-                        .and_then(Value::as_bool)
-                        == Some(true) =>
-                {
-                    rec.fail(format!("iter {i}: tool returned isError=true"));
-                }
-                Ok(_) => rec.record(elapsed),
-                Err(e) => rec.fail(format!("iter {i}: {e}")),
+            match response {
+                Ok(response) => match response_error(&response) {
+                    Some(error) => rec.fail(format!("iter {i}: {error}")),
+                    None => rec.record(elapsed),
+                },
+                Err(error) => rec.fail(format!("iter {i}: {error}")),
             }
         }
         results.push(ToolWorkloadResult {
@@ -448,8 +379,6 @@ fn run_stdio_mcp_probe(
             individual_us: rec.samples_us(),
         });
     }
-
-    drop(stdin);
-    let _ = child.wait();
+    client.close().await;
     Ok(results)
 }

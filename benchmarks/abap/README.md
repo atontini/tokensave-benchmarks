@@ -7,13 +7,13 @@ graph edges, and compares answer evidence and latency for stdio MCP and
 `git grep`. Textual assertions bind file, line, and symbol on a result line.
 Call assertions match fields on individual JSON caller or callee records.
 
-Run on Linux with Python 3.11+, Git, GNU time and a full TokenSave build with
+Run on Linux with Rust, Git, GNU coreutils, GNU time and a full TokenSave build with
 ABAP enabled. Supply the lockfile and compiler version used to build the
 binary.
 
 ```bash
-python3 benchmarks/corpus_benchmark.py \
-  --binary /path/to/tokensave \
+cargo run --locked --no-default-features --features lite --bin tokensave-bench -- corpus \
+  --external-bin /path/to/tokensave \
   --features full \
   --db-backend patched \
   --extraction-mode subprocess \

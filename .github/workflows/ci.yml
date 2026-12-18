@@ -50,6 +50,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: corpus-lite
+
+      - name: Build the corpus runner
+        run: cargo build --locked --no-default-features --features lite --bin tokensave-bench
+
       - name: Fetch and verify the reference binary and lockfile
         working-directory: ${{ runner.temp }}
         env:
@@ -79,9 +87,9 @@ jobs:
           EXTRACTION_MODE: ${{ matrix.extraction_mode }}
           RUSTC_VERSION: ${{ matrix.rustc_version }}
         run: |
-          python3 -B benchmarks/corpus_benchmark.py \
+          ./target/debug/tokensave-bench corpus \
             --language "$LANGUAGE" \
-            --binary "$RUNNER_TEMP/tokensave" \
+            --external-bin "$RUNNER_TEMP/tokensave" \
             --features "$FEATURES" --db-backend "$DB_BACKEND" \
             --extraction-mode "$EXTRACTION_MODE" \
             --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version "$RUSTC_VERSION" \

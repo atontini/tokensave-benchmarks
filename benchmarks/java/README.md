@@ -30,8 +30,8 @@ node whose range contains it. MCP search and callee output reports the range
 start, which can be an `@Override` line.
 
 ```bash
-python3 benchmarks/corpus_benchmark.py --language java \
-  --binary /path/to/tokensave \
+cargo run --locked --no-default-features --features lite --bin tokensave-bench -- corpus --language java \
+  --external-bin /path/to/tokensave \
   --features full --db-backend patched --extraction-mode subprocess \
   --lockfile /path/to/cli/Cargo.lock --rustc-version "1.100.1" \
   --warmup 1 --repetitions 5 --index-repetitions 3 \
@@ -39,8 +39,9 @@ python3 benchmarks/corpus_benchmark.py --language java \
 ```
 
 Pass `--sources` with clones named `kafka` and `spring-framework` to run
-offline. A Kafka index is 1.2 to 1.6 GB, so three index builds need about
-3 GB of free space under `TMPDIR`, and a build peaks at 1.6 to 3.5 GiB RSS. Set `TMPDIR` to a disk-backed directory when `/tmp` is a small
+offline. A Kafka index is 1.2 to 1.6 GB, so repeated index builds need space
+for two indexes and the source copies under `TMPDIR`. A build peaks at 1.6 to
+3.5 GiB RSS. Set `TMPDIR` to a disk-backed directory when `/tmp` is a small
 tmpfs. The corpus is too heavy for the per-pull-request CI job.
 
 ## Correctness baseline

@@ -135,14 +135,30 @@ result file.
 | CPU & RAM profile contention harness | `benchmarks/cpu_profiles.py` | External / `tokensave-bench` |
 | MCP startup, idle & footprint probes | `benchmarks/mcp_startup.py`, `benchmarks/mcp_footprint.py` | External / `tokensave-bench` |
 | Resolver precision (LSP oracle) | `scripts/resolver-precision/` | External / `tokensave-bench` |
-| ABAP indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/) | External TokenSave CLI |
+| ABAP and Java indexing, graph quality and retrieval | [`benchmarks/abap/`](benchmarks/abap/), [`benchmarks/java/`](benchmarks/java/) | `tokensave-bench corpus` + external TokenSave CLI |
 | Resource management micro-harnesses | `benchmarks/resource-management/` | Python / Rust |
 | Graphify coexistence & export probes | `scripts/graphify/`, `scripts/graphify_probe.py` | External / `tokensave-bench` |
 | Token-Savior comparison | `benchmarks/run_benchmarks.py` | External / `tokensave-bench` |
 | `tsbench` 96-task agent integration | `benchmarks/tsbench/` | External / `tokensave-bench` |
-| Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
+| Profiler overhead harness | `tokensave-bench profile-overhead` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+### Profiler overhead
+
+Build the database workload executable with `cargo bench --locked --bench db_workloads --no-run`.
+Pass the executable path printed by Cargo to the runner.
+
+```bash
+cargo run --locked --bin tokensave-bench -- profile-overhead \
+  --binary /path/to/db_workloads \
+  --project benchmarks/profile-fixture \
+  --out target/profile-overhead
+```
+
+The runner records the seeded order and each fresh-process trial alongside
+`summary.json`. The current runner uses SplitMix64 for its shuffle, so use the
+recorded schedule when comparing run order with results from the Python runner.
 
 ## Running Infrastructure Tests
 

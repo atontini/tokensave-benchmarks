@@ -11,6 +11,15 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Rust corpus runner.** `tokensave-bench corpus` runs the pinned ABAP and Java
+  corpora and drives the corpus correctness CI job. It retains schema 3,
+  isolated index trials, graph and retrieval checks, and baseline enforcement
+  (Refs #23).
+- **Rust profiler-overhead runner.** `tokensave-bench profile-overhead` runs
+  `db_workloads` in fresh isolated processes and retains the per-trial
+  reports, correctness checks and summary schema. The recorded schedule uses
+  the Rust runner's seeded shuffle (Refs #23).
+
 - **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
   `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
   core and MCP checkouts resolve (Refs #15).
