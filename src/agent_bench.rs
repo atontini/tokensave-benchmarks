@@ -194,6 +194,13 @@ struct Record {
     metrics: Trace,
 }
 
+impl Record {
+    fn has_treatment_mismatch(&self) -> bool {
+        self.outcome == TREATMENT_MISMATCH
+            || self.metrics.treatment_matches(self.trial.arm) == Some(false)
+    }
+}
+
 fn isolated(program: impl AsRef<OsStr>, env: &IsolatedEnv, cwd: &Path) -> Command {
     let mut command = Command::new(program);
     command.env_clear().current_dir(cwd);
@@ -389,7 +396,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let mut charged = preflight.charge(pilot.plan.trial_budget_cents);
     let verified = preflight.finished()
         && preflight.answer.trim() == "NONE"
-        && preflight.matches(Arm::Baseline);
+        && preflight.treatment_matches(Arm::Baseline) == Some(true);
     write_record(
         &mut out,
         &json!({"preflight_verified": verified, "charged_cents": charged}),
@@ -426,7 +433,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
         let outcome = if !metrics.finished() {
             "agent_failed"
-        } else if !metrics.matches(trial.arm) {
+        } else if metrics.treatment_matches(trial.arm) != Some(true) {
             TREATMENT_MISMATCH
         } else {
             grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
@@ -600,8 +607,7 @@ fn report(input: &Path) -> PilotResult<Value> {
     }
     for (rep, arms) in &records {
         if let (Some(a), Some(b)) = (arms.get(&Arm::Baseline), arms.get(&Arm::Tokensave)) {
-            let treatment_mismatch =
-                a.outcome == TREATMENT_MISMATCH || b.outcome == TREATMENT_MISMATCH;
+            let treatment_mismatch = a.has_treatment_mismatch() || b.has_treatment_mismatch();
             let delta = if treatment_mismatch {
                 excluded_treatment_pairs += 1;
                 Value::Null
@@ -675,8 +681,14 @@ mod tests {
             let mut metrics = Trace::default();
             metrics.wall_ms = 25;
             metrics.cost_usd = Some(0.01);
+            let connected = arm == Arm::Tokensave;
             metrics.observe(
-                json!({"type": "system", "subtype": "init", "model": model}),
+                json!({
+                    "type": "system", "subtype": "init", "model": model,
+                    "mcp_servers": [{"name": "tokensave", "status":
+                        if connected { "connected" } else { "disconnected" }}],
+                    "tools": ["ToolSearch"],
+                }),
                 0,
             );
             write_record(
@@ -727,5 +739,57 @@ mod tests {
             0
         );
         assert!(summary["paired_summary"]["metrics"]["wall_ms"]["mean"].is_null());
+    }
+
+    #[test]
+    fn excludes_mcp_setup_mismatch_even_when_the_agent_fails() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        for (repetition, tokensave_connected) in [(0, false), (1, true)] {
+            for arm in [Arm::Baseline, Arm::Tokensave] {
+                let baseline = arm == Arm::Baseline;
+                let connected = !baseline && tokensave_connected;
+                let mut metrics = Trace::default();
+                metrics.timed_out = !baseline;
+                metrics.cost_usd = Some(if baseline { 0.02 } else { 0.01 });
+                metrics.observe(
+                    json!({
+                        "type": "system", "subtype": "init", "model": "same-model",
+                        "mcp_servers": [{"name": "tokensave", "status":
+                            if connected { "connected" } else { "disconnected" }}],
+                        "tools": ["ToolSearch"],
+                    }),
+                    0,
+                );
+                write_record(
+                    &mut file,
+                    &Record {
+                        trial: Trial { arm, repetition },
+                        outcome: if baseline { "pass" } else { "agent_failed" }.into(),
+                        index_ms: None,
+                        charged_cents: 2,
+                        metrics,
+                    },
+                )
+                .unwrap();
+            }
+        }
+        let summary = report(&path).unwrap();
+        assert_eq!(summary["arms"]["tokensave"]["outcomes"]["agent_failed"], 2);
+        assert_eq!(summary["complete_pairs"][0]["treatment_mismatch"], true);
+        assert!(summary["complete_pairs"][0]["delta"].is_null());
+        assert_eq!(summary["complete_pairs"][1]["treatment_mismatch"], false);
+        assert_eq!(summary["complete_pairs"][1]["delta"]["success"], -1);
+        assert_eq!(summary["paired_summary"]["excluded_treatment_pairs"], 1);
+        assert_eq!(
+            summary["paired_summary"]["metrics"]["success"]["samples"],
+            1
+        );
+        assert_eq!(
+            summary["paired_summary"]["metrics"]["cost_usd"]["samples"],
+            1
+        );
     }
 }

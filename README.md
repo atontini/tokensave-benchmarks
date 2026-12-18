@@ -124,9 +124,10 @@ The JSON report includes each arm's outcomes and each pair's trajectory
 summary, including reported turns, tool errors and native retrieval after
 the first TokenSave tool result. The paired summary reports sample counts,
 mean differences and observed ranges (TokenSave minus baseline) for pairs
-with the same reported model and no MCP treatment mismatch. Complete pairs
-with a treatment mismatch retain their outcomes and trajectories, with a
-null delta. Timing deltas require both arms to pass. Total input tokens
+with the same reported model and no MCP treatment mismatch. A confirmed
+MCP setup mismatch excludes a pair even if the agent later fails or times
+out. These pairs retain their outcomes and trajectories, with a null
+delta. Timing deltas require both arms to pass. Total input tokens
 combine uncached, cache-read and cache-write tokens when all three are
 available. Use the observed ranges to describe pilot variability. They are
 descriptive ranges for the sampled trials.

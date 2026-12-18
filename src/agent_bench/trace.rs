@@ -155,18 +155,14 @@ impl Trace {
         self.exit_ok && !self.timed_out && self.success_result
     }
 
-    pub(super) fn matches(&self, arm: Arm) -> bool {
-        match arm {
-            Arm::Baseline => {
-                self.connected == Some(false)
-                    && self.visible_tokensave_tools == 0
-                    && self.tokensave_calls == 0
-            }
-            Arm::Tokensave => {
-                self.connected == Some(true)
-                    && (self.visible_tokensave_tools > 0 || self.tool_search)
-            }
+    pub(super) fn treatment_matches(&self, arm: Arm) -> Option<bool> {
+        if arm == Arm::Baseline && self.tokensave_calls > 0 {
+            return Some(false);
         }
+        self.connected.map(|connected| match arm {
+            Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
+            Arm::Tokensave => connected && (self.visible_tokensave_tools > 0 || self.tool_search),
+        })
     }
 
     pub(super) fn charge(&self, cap: u64) -> u64 {
@@ -303,7 +299,7 @@ mod tests {
             }),
             1,
         );
-        assert!(trace.matches(Arm::Tokensave));
+        assert_eq!(trace.treatment_matches(Arm::Tokensave), Some(true));
         assert_eq!(trace.tokensave_calls, 0);
         for id in ["t1", "t2"] {
             trace.observe(json!({
