@@ -24,6 +24,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Rust agent pilot.** `tokensave-bench agent` plans, runs, grades, and
+  reports a budgeted paired evaluation on a pinned Rust patch task (Refs #3).
 - **Resolution phase benchmark.** `tokensave-bench resolution` measures a
   cold full index and syncs after no-op, comment-only, one-file semantic,
   multi-file semantic and forced full resolution (`TOKENSAVE_FULL_RESOLVE=1`)

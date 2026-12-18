@@ -1,0 +1,644 @@
+//! Held-out paired agent pilot. Trial worktrees, agent homes and graders live
+//! in separate temporary directories.
+
+mod grader;
+mod trace;
+
+use std::collections::BTreeMap;
+use std::ffi::OsStr;
+use std::fs::{self, File};
+use std::io::{self, BufRead, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use clap::{Args, Subcommand};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use tempfile::TempDir;
+use tokio::io::AsyncBufReadExt;
+
+use crate::isolation::IsolatedEnv;
+use crate::manifest::{BuildInfo, HardwareInfo};
+use trace::Trace;
+
+const REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-benchmarks.git";
+const REVISION: &str = "9074e37852f1a09d30a39d2ef88f1ac27f96c709";
+const MODEL: &str = "claude-haiku-4-5-20251001";
+const TASK: &str = "build-lock-package-fields";
+const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries with +    different whitespace around equals must yield the same package name, version and +    registry source as ordinary Cargo-generated entries. Match the exact requested name +    and only read top-level fields within its package table. Preserve the current return +    values for a missing package and for absent version/source fields, and keep the +    build script dependency-free. Change only build.rs.";
+const TOOLS: &str = "Read,Grep,Glob,Edit,Write,ToolSearch";
+
+type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
+
+#[derive(Subcommand)]
+pub enum AgentCommand {
+    /// Print the pinned task, run order and budget without starting the agent.
+    Plan(PlanOptions),
+    /// Fetch the pinned task, then run and grade both arms.
+    Run {
+        #[command(flatten)]
+        plan: PlanOptions,
+        /// Local Git mirror or URL for the pinned task repository.
+        #[arg(long, default_value = REPOSITORY)]
+        repo_source: String,
+        #[arg(long, default_value = "tokensave")]
+        tokensave: PathBuf,
+        #[arg(long, default_value = "claude")]
+        claude: PathBuf,
+        #[arg(long, default_value = "rustc")]
+        rustc: PathBuf,
+        #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
+        timeout_seconds: u64,
+        #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u64).range(1..))]
+        max_turns: u64,
+        /// New JSONL file for the manifest and trial records.
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Summarize completed pairs and cost per successful task as JSON.
+    Report {
+        #[arg(long)]
+        input: PathBuf,
+    },
+}
+
+#[derive(Args, Serialize)]
+pub struct PlanOptions {
+    #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
+    repetitions: u32,
+    #[arg(long, default_value_t = 948)]
+    seed: u64,
+    #[arg(long, default_value_t = 15, value_parser = clap::value_parser!(u64).range(1..=100_000))]
+    trial_budget_cents: u64,
+    #[arg(long, default_value_t = 105, value_parser = clap::value_parser!(u64).range(1..))]
+    total_budget_cents: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Arm {
+    Baseline,
+    Tokensave,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+struct Trial {
+    repetition: u32,
+    arm: Arm,
+}
+
+impl PlanOptions {
+    fn schedule(&self) -> PilotResult<(Vec<Trial>, u64)> {
+        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget_cents;
+        if reserved > self.total_budget_cents {
+            return Err(format!(
+                "plan reserves {reserved} cents including preflight, above the total budget"
+            )
+            .into());
+        }
+        let mut reps: Vec<_> = (0..self.repetitions).collect();
+        // SplitMix64 keeps the shuffle reproducible across Rust/library versions.
+        let mut state = self.seed;
+        for i in (1..reps.len()).rev() {
+            state = state.wrapping_add(0x9e3779b97f4a7c15);
+            let mut mixed = state;
+            mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+            mixed = (mixed ^ (mixed >> 27)).wrapping_mul(0x94d049bb133111eb);
+            reps.swap(i, ((mixed ^ (mixed >> 31)) % (i as u64 + 1)) as usize);
+        }
+        let schedule = reps
+            .into_iter()
+            .flat_map(|repetition| {
+                let mut arms = [Arm::Baseline, Arm::Tokensave];
+                if (self.seed ^ u64::from(repetition)) & 1 == 1 {
+                    arms.reverse();
+                }
+                arms.map(|arm| Trial { repetition, arm })
+            })
+            .collect();
+        Ok((schedule, reserved))
+    }
+}
+
+pub async fn dispatch(command: AgentCommand) -> Result<(), String> {
+    execute(command).await.map_err(|error| error.to_string())
+}
+
+async fn execute(command: AgentCommand) -> PilotResult<()> {
+    match command {
+        AgentCommand::Plan(options) => {
+            let (schedule, reserved) = options.schedule()?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json!({
+                    "model": MODEL, "task": TASK, "revision": REVISION,
+                    "options": options, "reserved_cents": reserved, "trials": schedule,
+                }))?
+            );
+        }
+        AgentCommand::Run {
+            plan,
+            repo_source,
+            tokensave,
+            claude,
+            rustc,
+            timeout_seconds,
+            max_turns,
+            out,
+        } => {
+            run(Pilot {
+                plan,
+                repo_source,
+                tokensave,
+                claude,
+                rustc,
+                timeout_seconds,
+                max_turns,
+                out,
+            })
+            .await?;
+        }
+        AgentCommand::Report { input } => {
+            println!("{}", serde_json::to_string_pretty(&report(&input)?)?);
+        }
+    }
+    Ok(())
+}
+
+struct Pilot {
+    plan: PlanOptions,
+    repo_source: String,
+    tokensave: PathBuf,
+    claude: PathBuf,
+    rustc: PathBuf,
+    timeout_seconds: u64,
+    max_turns: u64,
+    out: PathBuf,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Record {
+    trial: Trial,
+    outcome: String,
+    index_ms: Option<u128>,
+    charged_cents: u64,
+    metrics: Trace,
+}
+
+fn isolated(program: impl AsRef<OsStr>, env: &IsolatedEnv, cwd: &Path) -> Command {
+    let mut command = Command::new(program);
+    command.env_clear().current_dir(cwd);
+    for key in ["PATH", "SystemRoot", "COMSPEC", "PATHEXT", "RUSTUP_HOME"] {
+        if let Some(value) = std::env::var_os(key) {
+            command.env(key, value);
+        }
+    }
+    // Rustup-backed rustc still needs to locate the installed toolchain after
+    // switching the child HOME. The directory is used only to run rustc.
+    if std::env::var_os("RUSTUP_HOME").is_none() {
+        if let Some(home) = std::env::home_dir() {
+            command.env("RUSTUP_HOME", home.join(".rustup"));
+        }
+    }
+    env.configure_command(&mut command);
+    command
+        .env("TMPDIR", env.root())
+        .env("TMP", env.root())
+        .env("TEMP", env.root())
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env(
+            "GIT_CONFIG_GLOBAL",
+            if cfg!(windows) { "NUL" } else { "/dev/null" },
+        )
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .stdin(Stdio::null());
+    command
+}
+
+fn git(env: &IsolatedEnv, cwd: &Path, args: &[&OsStr]) -> PilotResult<Vec<u8>> {
+    let output = isolated("git", env, cwd).args(args).output()?;
+    if !output.status.success() {
+        return Err(format!(
+            "git {} failed: {}",
+            args[0].to_string_lossy(),
+            String::from_utf8_lossy(&output.stderr).trim()
+        )
+        .into());
+    }
+    Ok(output.stdout)
+}
+
+fn git_args(env: &IsolatedEnv, cwd: &Path, args: &[&str]) -> PilotResult<Vec<u8>> {
+    git(env, cwd, &args.iter().map(OsStr::new).collect::<Vec<_>>())
+}
+
+fn checkout(env: &IsolatedEnv, cwd: &Path, source: &OsStr, revision: &str) -> PilotResult<()> {
+    git_args(env, cwd, &["init", "-q"])?;
+    git(
+        env,
+        cwd,
+        &[
+            OsStr::new("fetch"),
+            OsStr::new("--depth=1"),
+            OsStr::new("--"),
+            source,
+            OsStr::new(revision),
+        ],
+    )?;
+    git_args(env, cwd, &["checkout", "--detach", "-q", "FETCH_HEAD"])?;
+    let actual = git_args(env, cwd, &["rev-parse", "HEAD"])?;
+    if String::from_utf8_lossy(&actual).trim() != revision {
+        return Err("checkout did not match the pinned commit".into());
+    }
+    Ok(())
+}
+
+fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
+    for file in ["AGENTS.md", "CLAUDE.md", "CLAUDE.local.md"] {
+        match fs::remove_file(cwd.join(file)) {
+            Ok(()) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error.into()),
+        }
+    }
+    if cwd.join(".claude").exists() {
+        fs::remove_dir_all(cwd.join(".claude"))?;
+    }
+    fs::remove_dir_all(cwd.join(".git"))?;
+    git_args(env, cwd, &["init", "-q"])?;
+    git_args(env, cwd, &["add", "-A"])?;
+    let mut command = isolated("git", env, cwd);
+    let result = command
+        .args([
+            "-c",
+            "user.name=TokenSave Benchmark",
+            "-c",
+            "user.email=benchmark@example.invalid",
+            "commit",
+            "-qm",
+            "Agent pilot snapshot",
+        ])
+        .env("GIT_AUTHOR_DATE", "2000-01-01T00:00:00Z")
+        .env("GIT_COMMITTER_DATE", "2000-01-01T00:00:00Z")
+        .output()?;
+    if !result.status.success() {
+        return Err(format!(
+            "create trial snapshot: {}",
+            String::from_utf8_lossy(&result.stderr)
+        )
+        .into());
+    }
+    Ok(
+        String::from_utf8(git_args(env, cwd, &["rev-parse", "HEAD"])?)?
+            .trim()
+            .to_owned(),
+    )
+}
+
+fn write_record(file: &mut File, record: &impl Serialize) -> PilotResult<()> {
+    let mut line = serde_json::to_vec(record)?;
+    line.push(b'\n');
+    file.write_all(&line)?;
+    file.flush()?;
+    Ok(())
+}
+
+fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
+    let result = isolated(program, env, cwd).arg("--version").output()?;
+    if !result.status.success() {
+        return Err(format!("{} --version failed", program.display()).into());
+    }
+    Ok(String::from_utf8(result.stdout)?.trim().to_owned())
+}
+
+async fn run(mut pilot: Pilot) -> PilotResult<()> {
+    let (schedule, reserved) = pilot.plan.schedule()?;
+    let api_key = std::env::var_os("ANTHROPIC_API_KEY")
+        .filter(|key| !key.is_empty())
+        .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
+    for path in [&mut pilot.tokensave, &mut pilot.claude, &mut pilot.rustc] {
+        if path.components().count() > 1 {
+            *path = std::path::absolute(&*path)?;
+        }
+    }
+    if Path::new(&pilot.repo_source).exists() {
+        pilot.repo_source = Path::new(&pilot.repo_source)
+            .canonicalize()?
+            .to_string_lossy()
+            .into_owned();
+    }
+    let source = TempDir::with_prefix("tokensave-agent-source-")?;
+    let setup = IsolatedEnv::new("balanced")?;
+    let claude_version = version(&pilot.claude, &setup, source.path())?;
+    let tokensave_version = version(&pilot.tokensave, &setup, source.path())?;
+    let grader_rustc = version(&pilot.rustc, &setup, source.path())?;
+    if pilot.out.exists() {
+        return Err(format!("result file already exists: {}", pilot.out.display()).into());
+    }
+    checkout(
+        &setup,
+        source.path(),
+        OsStr::new(&pilot.repo_source),
+        REVISION,
+    )?;
+    let snapshot_revision = snapshot(&setup, source.path())?;
+    let mut out = File::options()
+        .write(true)
+        .create_new(true)
+        .open(&pilot.out)?;
+    write_record(
+        &mut out,
+        &json!({
+            "schema": "tokensave-agent-pilot/1", "task": TASK, "revision": REVISION,
+            "snapshot_revision": snapshot_revision, "requested_model": MODEL,
+            "claude_version": claude_version, "tokensave_version": tokensave_version,
+            "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
+            "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
+            "index_condition": "fresh index before each treatment trial",
+            "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
+        }),
+    )?;
+
+    let preflight_env = IsolatedEnv::new("balanced")?;
+    let preflight_checkout = TempDir::with_prefix("tokensave-agent-preflight-")?;
+    checkout(
+        &setup,
+        preflight_checkout.path(),
+        source.path().as_os_str(),
+        &snapshot_revision,
+    )?;
+    let preflight = run_agent(
+        &pilot,
+        &preflight_env,
+        preflight_checkout.path(),
+        &api_key,
+        false,
+        true,
+    )
+    .await?;
+    let mut charged = preflight.charge(pilot.plan.trial_budget_cents);
+    let verified = preflight.finished()
+        && preflight.answer.trim() == "NONE"
+        && preflight.matches(Arm::Baseline);
+    write_record(
+        &mut out,
+        &json!({"preflight_verified": verified, "charged_cents": charged}),
+    )?;
+    if !verified {
+        return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
+    }
+    for trial in schedule {
+        if pilot.plan.total_budget_cents.saturating_sub(charged) < pilot.plan.trial_budget_cents {
+            return Err(
+                "stopped at the estimated spend limit; completed records are in the output file"
+                    .into(),
+            );
+        }
+        let env = IsolatedEnv::new("balanced")?;
+        let checkout_dir = TempDir::with_prefix("tokensave-agent-trial-")?;
+        let cwd = checkout_dir.path();
+        checkout(&setup, cwd, source.path().as_os_str(), &snapshot_revision)?;
+        let indexed = trial.arm == Arm::Tokensave;
+        let index_ms = if indexed {
+            let started = Instant::now();
+            let status = isolated(&pilot.tokensave, &env, cwd)
+                .args(["init", "--no-git-hook"])
+                .stdout(Stdio::null())
+                .status()?;
+            if !status.success() {
+                return Err("TokenSave index preparation failed".into());
+            }
+            Some(started.elapsed().as_millis())
+        } else {
+            None
+        };
+        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
+        charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
+        let outcome = if !metrics.finished() {
+            "agent_failed"
+        } else if !metrics.matches(trial.arm) {
+            "mcp_treatment_mismatch"
+        } else {
+            grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+        };
+        write_record(
+            &mut out,
+            &Record {
+                trial,
+                outcome: outcome.into(),
+                index_ms,
+                charged_cents: charged,
+                metrics,
+            },
+        )?;
+        eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+    }
+    if charged > pilot.plan.total_budget_cents {
+        return Err("reported estimated spend exceeded the total budget".into());
+    }
+    Ok(())
+}
+
+async fn run_agent(
+    pilot: &Pilot,
+    env: &IsolatedEnv,
+    cwd: &Path,
+    api_key: &OsStr,
+    indexed: bool,
+    preflight: bool,
+) -> PilotResult<Trace> {
+    let config = env.root().join("mcp.json");
+    let servers = if indexed {
+        json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
+            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": ""
+        }}})
+    } else {
+        json!({})
+    };
+    fs::write(
+        &config,
+        serde_json::to_vec(&json!({"mcpServers": servers}))?,
+    )?;
+    let prompt = if preflight {
+        "List the headings of any rules, CLAUDE.md, AGENTS.md or memory files loaded into your context. If there are none reply exactly NONE. Use no tools."
+    } else {
+        PROMPT
+    };
+    let tools = if preflight { "" } else { TOOLS };
+    let budget = format!(
+        "{}.{:02}",
+        pilot.plan.trial_budget_cents / 100,
+        pilot.plan.trial_budget_cents % 100
+    );
+    let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
+    let mut command = isolated(&pilot.claude, env, cwd);
+    command
+        .env("ANTHROPIC_API_KEY", api_key)
+        .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
+        .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
+        .env("CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL", "1")
+        .args([
+            "-p",
+            prompt,
+            "--bare",
+            "--setting-sources",
+            "",
+            "--no-session-persistence",
+            "--disable-slash-commands",
+            "--model",
+            MODEL,
+            "--strict-mcp-config",
+            "--mcp-config",
+        ])
+        .arg(&config)
+        .args([
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--max-budget-usd",
+            &budget,
+            "--max-turns",
+            &turns,
+            "--permission-mode",
+            "acceptEdits",
+            "--tools",
+            tools,
+            "--allowedTools",
+            "Read",
+            "Grep",
+            "Glob",
+            "Edit",
+            "Write",
+            "ToolSearch",
+            "mcp__tokensave",
+        ])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null());
+    let started = Instant::now();
+    let mut child = tokio::process::Command::from(command)
+        .kill_on_drop(true)
+        .spawn()?;
+    let mut lines =
+        tokio::io::BufReader::new(child.stdout.take().ok_or("missing agent stdout")?).lines();
+    let mut trace = Trace::default();
+    let result = tokio::time::timeout(Duration::from_secs(pilot.timeout_seconds), async {
+        while let Some(line) = lines.next_line().await? {
+            if let Ok(event) = serde_json::from_str::<Value>(&line) {
+                trace.observe(event, started.elapsed().as_millis());
+            }
+        }
+        child.wait().await
+    })
+    .await;
+    match result {
+        Ok(status) => trace.exit_ok = status?.success(),
+        Err(_) => {
+            let _ = child.kill().await;
+            trace.timed_out = true;
+        }
+    }
+    trace.wall_ms = started.elapsed().as_millis();
+    Ok(trace)
+}
+
+fn report(input: &Path) -> PilotResult<Value> {
+    let mut lines = io::BufReader::new(File::open(input)?).lines();
+    let manifest: Value = serde_json::from_str(&lines.next().ok_or("missing manifest")??)?;
+    if manifest["schema"] != "tokensave-agent-pilot/1" {
+        return Err("unrecognized agent result schema".into());
+    }
+    let mut records: BTreeMap<u32, BTreeMap<Arm, Record>> = BTreeMap::new();
+    let mut preflight = None;
+    for line in lines {
+        let value: Value = serde_json::from_str(&line?)?;
+        if value.get("preflight_verified").is_some() {
+            preflight = Some(value);
+            continue;
+        }
+        let record: Record = serde_json::from_value(value)?;
+        if records
+            .entry(record.trial.repetition)
+            .or_default()
+            .insert(record.trial.arm, record)
+            .is_some()
+        {
+            return Err("duplicate arm in a trial pair".into());
+        }
+    }
+    let mut pairs = Vec::new();
+    let mut summaries = BTreeMap::new();
+    for arm in [Arm::Baseline, Arm::Tokensave] {
+        let trials: Vec<_> = records.values().filter_map(|pair| pair.get(&arm)).collect();
+        let successes = trials.iter().filter(|r| r.outcome == "pass").count();
+        let cost: Option<f64> = trials.iter().map(|r| r.metrics.cost_usd).sum();
+        summaries.insert(arm, json!({
+            "trials": trials.len(), "successes": successes,
+            "cost_per_success_usd": cost.filter(|_| successes > 0).map(|total| total / successes as f64),
+            "tokensave_adoption": trials.iter().filter(|r| r.metrics.tokensave_calls > 0).count(),
+        }));
+    }
+    for (rep, arms) in &records {
+        if let (Some(a), Some(b)) = (arms.get(&Arm::Baseline), arms.get(&Arm::Tokensave)) {
+            pairs.push(json!({"repetition": rep, "delta": trace::delta(a, b)}));
+        }
+    }
+    Ok(
+        json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
+              "complete_pairs": pairs, "records": records}),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plan_keeps_pairs_adjacent_and_reserves_preflight() {
+        let mut options = PlanOptions {
+            repetitions: 3,
+            seed: 948,
+            trial_budget_cents: 15,
+            total_budget_cents: 105,
+        };
+        let (schedule, reserved) = options.schedule().unwrap();
+        assert_eq!(reserved, 105);
+        assert_eq!(schedule.len(), 6);
+        for pair in schedule.chunks_exact(2) {
+            assert_eq!(pair[0].repetition, pair[1].repetition);
+            assert_ne!(pair[0].arm, pair[1].arm);
+            assert_eq!(pair[0].arm == Arm::Baseline, pair[0].repetition % 2 == 0);
+        }
+        options.total_budget_cents = 104;
+        assert!(options.schedule().is_err());
+    }
+
+    #[test]
+    fn reports_completed_pairs_without_using_failed_timings() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        for (arm, outcome) in [(Arm::Baseline, "pass"), (Arm::Tokensave, "check_failed")] {
+            let mut metrics = Trace::default();
+            metrics.wall_ms = 25;
+            metrics.cost_usd = Some(0.01);
+            write_record(
+                &mut file,
+                &Record {
+                    trial: Trial { arm, repetition: 0 },
+                    outcome: outcome.into(),
+                    index_ms: None,
+                    charged_cents: 1,
+                    metrics,
+                },
+            )
+            .unwrap();
+        }
+        let summary = report(&path).unwrap();
+        assert_eq!(summary["arms"]["baseline"]["cost_per_success_usd"], 0.01);
+        assert!(summary["arms"]["tokensave"]["cost_per_success_usd"].is_null());
+        assert_eq!(summary["complete_pairs"][0]["delta"]["success"], -1);
+        assert!(summary["complete_pairs"][0]["delta"]["wall_ms"].is_null());
+    }
+}

@@ -1,6 +1,7 @@
 //! Standalone TokenSave benchmark harness consuming `tokensave-core` and
 //! `tokensave-mcp` directly without depending on the `tokensave` CLI crate.
 
+pub mod agent_bench;
 pub mod compat;
 pub mod compare;
 pub mod host;
