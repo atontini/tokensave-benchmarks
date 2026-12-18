@@ -6,6 +6,10 @@
   This includes benchmark runners, query datasets, Criterion suites, profiling
   scripts, competitor comparison harnesses, CI regression workflows, website
   export schemas, and historical archives.
+- **Implement every benchmark directly in Rust in `tokensave-benchmarks`.**
+  Put benchmark execution and measurement in the Rust benchmark runner or a
+  Cargo benchmark target. Do not use standalone Python scripts or Python
+  wrappers to implement or run benchmarks.
 - **Engine improvements belong in `tokensave-core`.**
   Never copy or fork indexing, extraction, resolution, graph, or context engine
   logic into `tokensave-benchmarks`. If a benchmark requires an engine API that
