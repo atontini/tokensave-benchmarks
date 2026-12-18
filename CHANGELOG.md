@@ -26,6 +26,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Paired agent pilot summaries.** Report matched-model metric differences,
   sample counts, outcome totals and per-pair tool trajectory summaries (Refs #3).
+  Count treatment mismatches separately and measure native follow-up after
+  the first TokenSave tool result.
 - **Rust agent pilot.** `tokensave-bench agent` plans, runs, grades, and
   reports a budgeted paired evaluation on a pinned Rust patch task (Refs #3).
 - **Resolution phase benchmark.** `tokensave-bench resolution` measures a

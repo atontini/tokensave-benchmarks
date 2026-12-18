@@ -6,6 +6,12 @@ use serde_json::{json, Value};
 
 use super::{Arm, Record};
 
+const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
+
+fn is_native_retrieval(name: &str) -> bool {
+    matches!(name, "Read" | "Grep" | "Glob")
+}
+
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct Trace {
     pub(super) wall_ms: u128,
@@ -97,7 +103,7 @@ impl Trace {
             .filter_map(Value::as_str);
         self.visible_tokensave_tools = tools
             .clone()
-            .filter(|name| name.starts_with("mcp__tokensave__"))
+            .filter(|name| name.starts_with(TOKENSAVE_TOOL_PREFIX))
             .count();
         self.tool_search = tools.into_iter().any(|name| name == "ToolSearch");
         self.connected = Some(
@@ -120,10 +126,8 @@ impl Trace {
         }
         let call = self.calls.len() + 1;
         self.calls.insert(id.to_owned(), call);
-        let native = matches!(name, "Read" | "Grep" | "Glob");
-        let after_tokensave = native && self.tokensave_calls > 0;
         let mut repeated = false;
-        if native {
+        if is_native_retrieval(name) {
             self.native_calls += 1;
             let mut key = DefaultHasher::new();
             name.hash(&mut key);
@@ -131,7 +135,7 @@ impl Trace {
             repeated = self.repeats.insert(key.finish(), self.changes) == Some(self.changes);
             self.native_repeats += u64::from(repeated);
         }
-        if name.starts_with("mcp__tokensave__") {
+        if name.starts_with(TOKENSAVE_TOOL_PREFIX) {
             self.tokensave_calls += 1;
         }
         if matches!(name, "Edit" | "Write" | "MultiEdit" | "Bash" | "PowerShell")
@@ -143,7 +147,7 @@ impl Trace {
         *self.tool_counts.entry(name.to_owned()).or_default() += 1;
         self.events.push(
             json!({"event": "tool_call", "t_ms": t_ms, "call": call, "tool": name,
-            "repeated": repeated, "native_after_tokensave": after_tokensave}),
+            "repeated": repeated}),
         );
     }
 
@@ -174,6 +178,31 @@ impl Trace {
         self.input_tokens?
             .checked_add(self.cache_read_tokens?)?
             .checked_add(self.cache_creation_tokens?)
+    }
+
+    pub(super) fn mark_native_follow_up(&mut self) {
+        let mut pending_tokensave_calls = HashSet::new();
+        let mut saw_tokensave_result = false;
+        for event in &mut self.events {
+            match event["event"].as_str() {
+                Some("tool_call") => {
+                    let name = event["tool"].as_str().unwrap_or_default();
+                    if !saw_tokensave_result && name.starts_with(TOKENSAVE_TOOL_PREFIX) {
+                        if let Some(call) = event["call"].as_u64() {
+                            pending_tokensave_calls.insert(call);
+                        }
+                    }
+                    event["native_after_tokensave"] =
+                        Value::Bool(saw_tokensave_result && is_native_retrieval(name));
+                }
+                Some("tool_result") if !saw_tokensave_result => {
+                    saw_tokensave_result = event["call"]
+                        .as_u64()
+                        .is_some_and(|call| pending_tokensave_calls.contains(&call));
+                }
+                _ => {}
+            }
+        }
     }
 
     pub(super) fn trajectory(&self) -> Value {
@@ -311,12 +340,70 @@ mod tests {
             }),
             5,
         );
+        trace.mark_native_follow_up();
         let trajectory = trace.trajectory();
         assert_eq!(trajectory["assistant_messages"], 1);
         assert_eq!(trajectory["reported_turns"], 2);
-        assert_eq!(trajectory["native_after_tokensave"], 1);
+        assert_eq!(trajectory["native_after_tokensave"], 0);
         assert_eq!(trajectory["tool_errors"], 1);
         assert_eq!(trace.total_input_tokens(), Some(65));
         assert!(!serde_json::to_string(&trace).unwrap().contains("private"));
+    }
+
+    #[test]
+    fn counts_native_follow_up_after_a_tokensave_result_in_either_parallel_order() {
+        for reverse in [false, true] {
+            let mut trace = Trace::default();
+            let mut parallel_calls = [
+                json!({"type": "tool_use", "name": "mcp__tokensave__tokensave_search", "id": "search"}),
+                json!({"type": "tool_use", "name": "Read", "id": "parallel"}),
+            ];
+            if reverse {
+                parallel_calls.reverse();
+            }
+            trace.observe(
+                json!({
+                    "type": "assistant", "message": {"id": "m1", "content": parallel_calls},
+                }),
+                1,
+            );
+            trace.observe(
+                json!({
+                    "type": "user", "message": {"content": [
+                        {"type": "tool_result", "tool_use_id": "parallel"},
+                        {"type": "tool_result", "tool_use_id": "search", "is_error": true},
+                    ]},
+                }),
+                2,
+            );
+            trace.observe(
+                json!({
+                    "type": "assistant", "message": {"id": "m2", "content": [
+                        {"type": "tool_use", "name": "Grep", "id": "follow-up"},
+                    ]},
+                }),
+                3,
+            );
+
+            // Recompute from the persisted events, even if an old flag was wrong.
+            for event in trace
+                .events
+                .iter_mut()
+                .filter(|event| event["tool"] == "Read")
+            {
+                event["native_after_tokensave"] = Value::Bool(true);
+            }
+            let mut stored: Trace =
+                serde_json::from_value(serde_json::to_value(&trace).unwrap()).unwrap();
+            stored.mark_native_follow_up();
+            assert_eq!(stored.trajectory()["native_after_tokensave"], 1);
+            for event in stored
+                .events
+                .iter()
+                .filter(|event| event["event"] == "tool_call")
+            {
+                assert_eq!(event["native_after_tokensave"], event["tool"] == "Grep");
+            }
+        }
     }
 }

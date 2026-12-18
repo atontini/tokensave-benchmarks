@@ -34,6 +34,7 @@ const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries w
     values for a missing package and for absent version/source fields, and keep the \
     build script dependency-free. Change only build.rs.";
 const TOOLS: &str = "Read,Grep,Glob,Edit,Write,ToolSearch";
+const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -426,7 +427,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let outcome = if !metrics.finished() {
             "agent_failed"
         } else if !metrics.matches(trial.arm) {
-            "mcp_treatment_mismatch"
+            TREATMENT_MISMATCH
         } else {
             grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
         };
@@ -547,6 +548,7 @@ async fn run_agent(
         }
     }
     trace.wall_ms = started.elapsed().as_millis();
+    trace.mark_native_follow_up();
     Ok(trace)
 }
 
@@ -564,7 +566,9 @@ fn report(input: &Path) -> PilotResult<Value> {
             preflight = Some(value);
             continue;
         }
-        let record: Record = serde_json::from_value(value)?;
+        let mut record: Record = serde_json::from_value(value)?;
+        // Older traces marked call order. Recover result order from their events.
+        record.metrics.mark_native_follow_up();
         if records
             .entry(record.trial.repetition)
             .or_default()
@@ -576,6 +580,8 @@ fn report(input: &Path) -> PilotResult<Value> {
     }
     let mut pairs = Vec::new();
     let mut matched_deltas = Vec::new();
+    let mut excluded_model_pairs = 0;
+    let mut excluded_treatment_pairs = 0;
     let mut summaries = BTreeMap::new();
     for arm in [Arm::Baseline, Arm::Tokensave] {
         let trials: Vec<_> = records.values().filter_map(|pair| pair.get(&arm)).collect();
@@ -594,12 +600,23 @@ fn report(input: &Path) -> PilotResult<Value> {
     }
     for (rep, arms) in &records {
         if let (Some(a), Some(b)) = (arms.get(&Arm::Baseline), arms.get(&Arm::Tokensave)) {
-            let delta = trace::delta(a, b);
-            if delta["same_reported_model"] == true {
-                matched_deltas.push(delta.clone());
-            }
+            let treatment_mismatch =
+                a.outcome == TREATMENT_MISMATCH || b.outcome == TREATMENT_MISMATCH;
+            let delta = if treatment_mismatch {
+                excluded_treatment_pairs += 1;
+                Value::Null
+            } else {
+                let delta = trace::delta(a, b);
+                if delta["same_reported_model"] == true {
+                    matched_deltas.push(delta.clone());
+                } else {
+                    excluded_model_pairs += 1;
+                }
+                delta
+            };
             pairs.push(json!({
                 "repetition": rep, "delta": delta,
+                "treatment_mismatch": treatment_mismatch,
                 "trajectory": {"baseline": a.metrics.trajectory(), "tokensave": b.metrics.trajectory()},
             }));
         }
@@ -609,7 +626,8 @@ fn report(input: &Path) -> PilotResult<Value> {
         json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
               "complete_pairs": pairs, "records": records,
               "paired_summary": {"matched_model_pairs": matched_deltas.len(),
-                  "excluded_model_pairs": pairs.len() - matched_deltas.len(),
+                  "excluded_model_pairs": excluded_model_pairs,
+                  "excluded_treatment_pairs": excluded_treatment_pairs,
                   "metrics": paired_summary}}),
     )
 }
@@ -649,6 +667,10 @@ mod tests {
             (0, Arm::Tokensave, "check_failed", "same-model"),
             (1, Arm::Baseline, "pass", "same-model"),
             (1, Arm::Tokensave, "pass", "different-model"),
+            (2, Arm::Baseline, "pass", "same-model"),
+            (2, Arm::Tokensave, TREATMENT_MISMATCH, "same-model"),
+            (3, Arm::Baseline, TREATMENT_MISMATCH, "different-model"),
+            (3, Arm::Tokensave, "pass", "same-model"),
         ] {
             let mut metrics = Trace::default();
             metrics.wall_ms = 25;
@@ -670,13 +692,32 @@ mod tests {
             .unwrap();
         }
         let summary = report(&path).unwrap();
-        assert_eq!(summary["arms"]["baseline"]["cost_per_success_usd"], 0.01);
+        assert_eq!(
+            summary["arms"]["baseline"]["outcomes"][TREATMENT_MISMATCH],
+            1
+        );
         assert_eq!(summary["arms"]["tokensave"]["cost_per_success_usd"], 0.02);
         assert_eq!(summary["arms"]["tokensave"]["outcomes"]["check_failed"], 1);
+        assert_eq!(
+            summary["arms"]["tokensave"]["outcomes"][TREATMENT_MISMATCH],
+            1
+        );
         assert_eq!(summary["complete_pairs"][0]["delta"]["success"], -1);
         assert!(summary["complete_pairs"][0]["delta"]["wall_ms"].is_null());
         assert_eq!(summary["paired_summary"]["matched_model_pairs"], 1);
         assert_eq!(summary["paired_summary"]["excluded_model_pairs"], 1);
+        assert_eq!(summary["paired_summary"]["excluded_treatment_pairs"], 2);
+        for repetition in [2, 3] {
+            assert_eq!(
+                summary["complete_pairs"][repetition]["treatment_mismatch"],
+                true
+            );
+            assert!(summary["complete_pairs"][repetition]["delta"].is_null());
+        }
+        assert_eq!(
+            summary["paired_summary"]["metrics"]["cost_usd"]["samples"],
+            1
+        );
         assert_eq!(
             summary["paired_summary"]["metrics"]["success"]["mean"],
             -1.0
