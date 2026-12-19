@@ -142,19 +142,21 @@ impl BuildInfo {
 impl HardwareInfo {
     pub fn collect() -> Self {
         let sys = sysinfo::System::new_with_specifics(
-            sysinfo::RefreshKind::new()
-                .with_memory(sysinfo::MemoryRefreshKind::new().with_ram())
-                .with_cpu(sysinfo::CpuRefreshKind::new()),
-        );
-        let cpu_brand = sys.cpus().first().map(|c| c.brand().trim().to_string());
+            sysinfo::RefreshKind::nothing()
+                .with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram())
+                .with_cpu(sysinfo::CpuRefreshKind::nothing()),
+        )
+        .ok();
+        let cpus = sys.as_ref().map_or(&[][..], sysinfo::System::cpus);
+        let cpu_brand = cpus.first().map(|c| c.brand().trim().to_string());
         Self {
             os: sysinfo::System::long_os_version()
-                .unwrap_or_else(|| std::env::consts::OS.to_string()),
-            kernel: sysinfo::System::kernel_version(),
+                .unwrap_or_else(|_| std::env::consts::OS.to_string()),
+            kernel: sysinfo::System::kernel_version().ok(),
             arch: std::env::consts::ARCH.to_string(),
             cpu_brand,
-            logical_cpus: sys.cpus().len(),
-            total_memory_bytes: sys.total_memory(),
+            logical_cpus: cpus.len(),
+            total_memory_bytes: sys.as_ref().map_or(0, sysinfo::System::total_memory),
         }
     }
 }

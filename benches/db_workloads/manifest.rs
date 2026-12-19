@@ -20,11 +20,13 @@ fn command_line(program: &str, args: &[&str], dir: &Path) -> Option<String> {
 
 pub async fn collect(repo_root: &Path, cg: &TokenSave) -> Value {
     let sys = sysinfo::System::new_with_specifics(
-        sysinfo::RefreshKind::new()
-            .with_memory(sysinfo::MemoryRefreshKind::new().with_ram())
-            .with_cpu(sysinfo::CpuRefreshKind::new()),
-    );
-    let cpu = sys.cpus().first().map(|c| c.brand().trim().to_string());
+        sysinfo::RefreshKind::nothing()
+            .with_memory(sysinfo::MemoryRefreshKind::nothing().with_ram())
+            .with_cpu(sysinfo::CpuRefreshKind::nothing()),
+    )
+    .ok();
+    let cpus = sys.as_ref().map_or(&[][..], sysinfo::System::cpus);
+    let cpu = cpus.first().map(|c| c.brand().trim().to_string());
     let dirty = command_line("git", &["status", "--porcelain"], repo_root).map(|s| !s.is_empty());
     let (sqlite_version, schema_version) = query_db_info(cg).await;
     json!({
@@ -41,11 +43,11 @@ pub async fn collect(repo_root: &Path, cg: &TokenSave) -> Value {
         "sqlite_version": sqlite_version,
         "db_schema_version": schema_version,
         "extraction_mode": tokensave_benchmarks::host::extraction_mode(),
-        "os": sysinfo::System::long_os_version(),
-        "kernel": sysinfo::System::kernel_version(),
+        "os": sysinfo::System::long_os_version().ok(),
+        "kernel": sysinfo::System::kernel_version().ok(),
         "cpu": cpu,
-        "logical_cpus": sys.cpus().len(),
-        "total_memory_bytes": sys.total_memory(),
+        "logical_cpus": cpus.len(),
+        "total_memory_bytes": sys.as_ref().map_or(0, sysinfo::System::total_memory),
         "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
     })
 }

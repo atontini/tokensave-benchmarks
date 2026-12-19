@@ -81,10 +81,10 @@ gap and propose minimal upstream changes.
   upstream `turso_core-0.8.3/index_method/fts/directory.rs:345` fails with
   `E0308` (`DynVec::new_in` allocator type mismatch).
 - **Mitigation:** `benchmarks/db-compat` is isolated as its own `[workspace]`
-  so it does not affect `tokensave-bench`, Criterion suites, or CI. Evaluating
-  Turso compatibility on `rustc 1.100+` requires bumping the `turso` pin once
-  an upstream `turso` release supports `rustc 1.100` (or running `db-compat`
-  under `rustc 1.98` via `rustup`).
+  so it does not affect `tokensave-bench`, Criterion suites, or CI. Turso 0.8.4
+  still produced the same error under `rustc 1.100.1`. Evaluating Turso
+  compatibility on `rustc 1.100+` requires an upstream fix. The historical
+  Turso 0.8.3 probes used an older toolchain.
 
 ---
 

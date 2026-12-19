@@ -29,7 +29,7 @@ path = "src/main.rs"
 
 [dependencies]
 tokensave-core = { version = "=0.1.9", default-features = false, features = ["clap"] }
-tokensave-mcp = { version = "=0.2.6", features = ["test-transport"] }
+tokensave-mcp = { version = "=0.2.7", features = ["test-transport"] }
 libsql = { version = "0.10.0", default-features = false, features = ["core"] }
 clap = { version = "4.6", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
@@ -39,10 +39,10 @@ tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 sha2 = "0.11"
 hex = "0.4"
-sysinfo = { version = "0.32", default-features = false, features = ["system"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 [dev-dependencies]
-criterion = { version = "0.5", features = ["async_tokio", "html_reports"] }
+criterion = { version = "0.8", features = ["async_tokio", "html_reports"] }
 regex = "1"
 
 [[bench]]

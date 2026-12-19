@@ -11,6 +11,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- Updated the benchmark runner to MCP 0.2.7 and Criterion 0.8.
+
 - **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
   `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
   core and MCP checkouts resolve (Refs #15).
