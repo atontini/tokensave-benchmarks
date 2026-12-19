@@ -120,18 +120,41 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
+      - name: Test the benchmark source preparer
+        if: matrix.tier == 'full'
+        run: cargo test --locked --manifest-path tools/source-bench/Cargo.toml
+
+      - name: Prepare and verify the Core and MCP source pair
+        env:
+          TIER: ${{ matrix.tier }}
+          BACKEND: ${{ matrix.backend }}
+        run: |
+          source_dir="$RUNNER_TEMP/tokensave-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          source_flags=()
+          if [ "$BACKEND" = patched ]; then source_flags+=(--patched); fi
+          cargo source-bench --output "$source_dir" --tier "$TIER" "${source_flags[@]}"
+          echo "BENCH_SOURCE_DIR=$source_dir" >> "$GITHUB_ENV"
+          mkdir -p artifacts/smoke
+          cp "$source_dir/sources.json" "$source_dir/benchmarks/Cargo.lock" artifacts/smoke/
+
       - name: Verify zero dependency on production tokensave CLI crate
         run: |
-          if cargo tree -p tokensave-benchmarks ${{ matrix.config_flag }} | grep -E '^[├└│ ]+tokensave v'; then
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          tree=$(cargo tree --locked -p tokensave-benchmarks ${{ matrix.feature_flag }} ${{ matrix.config_flag }})
+          if grep -E '^[├└│ ]+tokensave v' <<< "$tree"; then
             echo "ERROR: tokensave-benchmarks must not depend on the tokensave CLI crate"
             exit 1
           fi
 
       - name: Build tokensave-bench (${{ matrix.backend }} / ${{ matrix.tier }})
-        run: cargo build --bin tokensave-bench ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
+        run: |
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --bin tokensave-bench ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
 
       - name: Run Rust infrastructure tests
-        run: cargo test --tests ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
+        run: |
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          cargo test --locked --target-dir "$GITHUB_WORKSPACE/target" --tests ${{ matrix.feature_flag }} ${{ matrix.config_flag }}
 
       - name: Run Python benchmark infrastructure tests
         if: matrix.tier == 'full'
@@ -168,8 +191,8 @@ jobs:
             --out-json artifacts/smoke/index.json \
             --out-md artifacts/smoke/index.md
 
-      - name: Upload smoke artifacts
-        if: matrix.tier == 'full'
+      - name: Upload build provenance and smoke reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: smoke-benchmarks-${{ matrix.backend }}-${{ matrix.tier }}

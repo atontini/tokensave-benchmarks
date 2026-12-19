@@ -11,6 +11,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Core and MCP source benchmarks.** `cargo source-bench` and benchmark CI
+  resolve the current main refs to full commits and verify a single linked
+  Core checkout. The prepared workspace records both repositories, revisions,
+  feature tier, database backend, and effective Cargo lockfile (Refs #15).
+
 - **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
   `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
   core and MCP checkouts resolve (Refs #15).

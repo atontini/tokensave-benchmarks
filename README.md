@@ -26,11 +26,14 @@ the production `tokensave` CLI crate.
 ## Quick Start
 
 ```bash
-# Build standalone runner (patched libSQL, full language tier)
-cargo build --release --bin tokensave-bench --config .cargo/patched-libsql.toml
-
-# Build with published crates.io libSQL and lite tier
-cargo build --release --bin tokensave-bench --no-default-features --features lite
+# Prepare from the latest Core and MCP main commits, then build with the effective lockfile
+cargo source-bench --output target/source-run --patched
+(
+  bench_target="$PWD/target"
+  cd target/source-run/benchmarks
+  cargo build --locked --target-dir "$bench_target" --release --bin tokensave-bench \
+    --config .cargo/patched-libsql.toml
+)
 
 # Inspect active versions, backend, features, and hardware
 ./target/release/tokensave-bench info
@@ -79,17 +82,26 @@ cargo build --release --bin tokensave-bench --no-default-features --features lit
   --out-md target/resolution.md
 ```
 
-To measure an unreleased core (for example a pull request branch), build the
-runner with a local override and record its revision:
+The preparer fetches each requested ref once and verifies that the runner and
+MCP link the same Core checkout. It writes the resolved pair to
+`target/source-run/sources.json` and the effective lockfile to
+`target/source-run/benchmarks/Cargo.lock`. Use a new output directory for
+each preparation and pass matching tier and backend flags to Cargo.
+
+To reproduce a run, pass the recorded full SHAs as `--core-ref` and
+`--mcp-ref`. Branches and tags are also supported. Use `--core-source` and
+`--mcp-source` to fetch from local mirrors. For example, with sibling clones:
 
 ```bash
-TOKENSAVE_BENCH_CORE_REVISION=$(git -C ../core rev-parse HEAD) \
-  cargo build --release --bin tokensave-bench \
-  --config 'patch.crates-io.tokensave-core.path="../core"'
+cargo source-bench --output target/source-repro --tier lite \
+  --core-source ../tokensave-core --mcp-source ../tokensave-mcp \
+  --core-ref refs/remotes/origin/main --mcp-ref refs/remotes/origin/main
 ```
 
-The override rewrites the `tokensave-core` entry in `Cargo.lock`; do not commit
-that change.
+Build that workspace with `--locked --no-default-features --features lite`.
+For a published Core and MCP comparison, explicitly build from the repository
+root with `cargo build --locked --release --bin tokensave-bench`. The output
+records `registry` for the Core and MCP source fields.
 
 ## Rust agent pilot
 

@@ -61,6 +61,10 @@ pub struct BuildInfo {
     pub mcp_source: String,
     #[serde(default)]
     pub mcp_revision: String,
+    #[serde(default)]
+    pub core_repository: String,
+    #[serde(default)]
+    pub mcp_repository: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -135,6 +139,8 @@ impl BuildInfo {
             core_revision: env!("TOKENSAVE_BENCH_CORE_REVISION").to_string(),
             mcp_source: env!("TOKENSAVE_BENCH_MCP_SOURCE").to_string(),
             mcp_revision: env!("TOKENSAVE_BENCH_MCP_REVISION").to_string(),
+            core_repository: env!("TOKENSAVE_BENCH_CORE_REPOSITORY").to_string(),
+            mcp_repository: env!("TOKENSAVE_BENCH_MCP_REPOSITORY").to_string(),
         }
     }
 }
@@ -236,9 +242,18 @@ pub fn build_manifest(
 ) -> RunManifest {
     let ts = current_timestamp();
     let repo_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let bench_repo_commit = git_stdout(repo_dir, &["rev-parse", "HEAD"]);
-    let bench_repo_dirty =
-        git_stdout(repo_dir, &["status", "--porcelain"]).map(|s| !s.is_empty());
+    let prepared_commit = env!("TOKENSAVE_BENCH_BENCH_REPO_COMMIT");
+    let (bench_repo_commit, bench_repo_dirty) = if prepared_commit.is_empty() {
+        (
+            git_stdout(repo_dir, &["rev-parse", "HEAD"]),
+            git_stdout(repo_dir, &["status", "--porcelain"]).map(|s| !s.is_empty()),
+        )
+    } else {
+        (
+            Some(prepared_commit.to_owned()),
+            env!("TOKENSAVE_BENCH_BENCH_REPO_DIRTY").parse().ok(),
+        )
+    };
     let build = BuildInfo::current();
 
     if execution.mode == "native" && build.extraction_mode == "in-process" {

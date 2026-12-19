@@ -57,6 +57,27 @@ fn main() {
     println!("cargo:rustc-env=TOKENSAVE_BENCH_LIBSQL_BACKEND={backend}");
     println!("cargo:rustc-env=TOKENSAVE_BENCH_LIBSQL_BACKEND_KIND={backend_kind}");
 
+    let revisions_path = manifest_dir.join(".source-revisions");
+    if revisions_path.is_file() {
+        println!("cargo:rerun-if-changed={}", revisions_path.display());
+    }
+    let revisions = std::fs::read_to_string(revisions_path).unwrap_or_default();
+    let prepared = |key: &str| {
+        revisions
+            .lines()
+            .filter_map(|line| line.split_once('='))
+            .find_map(|(name, value)| (name == key).then_some(value))
+    };
+    for key in [
+        "CORE_REPOSITORY",
+        "MCP_REPOSITORY",
+        "BENCH_REPO_COMMIT",
+        "BENCH_REPO_DIRTY",
+    ] {
+        let value = prepared(key).unwrap_or_default();
+        println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}={value}");
+    }
+
     // Where tokensave-core and tokensave-mcp come from, so a run against a
     // local checkout or a Git revision is not mistaken for the published
     // crate of the same version. A path override has no revision in the
@@ -65,9 +86,14 @@ fn main() {
         let env_name = format!("TOKENSAVE_BENCH_{key}_REVISION");
         println!("cargo:rerun-if-env-changed={env_name}");
         let (source, lock_revision) = lock_source(&lock_text, crate_name);
-        let revision = std::env::var(&env_name)
-            .ok()
-            .filter(|v| !v.trim().is_empty())
+        let revision_key = format!("{key}_REVISION");
+        let revision = prepared(&revision_key)
+            .map(str::to_owned)
+            .or_else(|| {
+                std::env::var(&env_name)
+                    .ok()
+                    .filter(|v| !v.trim().is_empty())
+            })
             .or(lock_revision)
             .unwrap_or_default();
         println!("cargo:rustc-env=TOKENSAVE_BENCH_{key}_SOURCE={source}");

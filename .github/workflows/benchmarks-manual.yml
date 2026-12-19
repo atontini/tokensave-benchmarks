@@ -32,6 +32,14 @@ on:
         options:
           - patched
           - registry
+      core_ref:
+        description: "Core commit, tag, or branch"
+        default: "refs/heads/main"
+        type: string
+      mcp_ref:
+        description: "MCP commit, tag, or branch"
+        default: "refs/heads/main"
+        type: string
       runs:
         description: "Repetitions / index runs"
         required: true
@@ -64,8 +72,26 @@ jobs:
             echo "features=--no-default-features --features ${{ inputs.feature_tier }}" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Prepare and verify the Core and MCP source pair
+        env:
+          TIER: ${{ inputs.feature_tier }}
+          BACKEND: ${{ inputs.libsql_backend }}
+          CORE_REF: ${{ inputs.core_ref }}
+          MCP_REF: ${{ inputs.mcp_ref }}
+        run: |
+          source_dir="$RUNNER_TEMP/tokensave-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          source_flags=()
+          if [ "$BACKEND" = patched ]; then source_flags+=(--patched); fi
+          cargo source-bench --output "$source_dir" --tier "$TIER" \
+            --core-ref "$CORE_REF" --mcp-ref "$MCP_REF" "${source_flags[@]}"
+          echo "BENCH_SOURCE_DIR=$source_dir" >> "$GITHUB_ENV"
+          mkdir -p artifacts/manual
+          cp "$source_dir/sources.json" "$source_dir/benchmarks/Cargo.lock" artifacts/manual/
+
       - name: Build release tokensave-bench
-        run: cargo build --release --bin tokensave-bench ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }}
+        run: |
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --release --bin tokensave-bench ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }}
 
       - name: Execute selected benchmark suite
         run: |
@@ -85,9 +111,10 @@ jobs:
               --website-out artifacts/manual/website-retrieval.json > artifacts/manual/retrieval.md
           fi
           if [ "$SUITE" = "db-workloads" ] || [ "$SUITE" = "all" ]; then
-            cargo bench --bench db_workloads ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }} -- \
+            (cd "$BENCH_SOURCE_DIR/benchmarks"
+            cargo bench --locked --target-dir "$GITHUB_WORKSPACE/target" --bench db_workloads ${{ steps.flags.outputs.features }} ${{ steps.flags.outputs.config }} -- \
               --project src --iterations 500 --warmup 50 --index-runs "$RUNS" \
-              --out artifacts/manual/db-workloads.json
+              --out "$GITHUB_WORKSPACE/artifacts/manual/db-workloads.json")
           fi
           if [ "$SUITE" = "mcp" ] || [ "$SUITE" = "all" ]; then
             ./target/release/tokensave-bench mcp --project src --name tokensave-benchmarks \

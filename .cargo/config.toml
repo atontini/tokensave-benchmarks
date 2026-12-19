@@ -12,3 +12,6 @@ DO_NOT_TRACK = { value = "1", force = true }
 TOKENSAVE_SKIP_AGENT_MAINTENANCE = { value = "1", force = true }
 TOKENSAVE_AUTO_INIT = { value = "0", force = true }
 TOKENSAVE_REPORT_SAVINGS = { value = "false", force = true }
+
+[alias]
+source-bench = "run --locked --manifest-path tools/source-bench/Cargo.toml --"

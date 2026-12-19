@@ -20,8 +20,18 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
+      - name: Prepare and verify the Core and MCP source pair
+        run: |
+          source_dir="$RUNNER_TEMP/tokensave-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cargo source-bench --output "$source_dir" --patched
+          echo "BENCH_SOURCE_DIR=$source_dir" >> "$GITHUB_ENV"
+          mkdir -p artifacts/scheduled
+          cp "$source_dir/sources.json" "$source_dir/benchmarks/Cargo.lock" artifacts/scheduled/
+
       - name: Build release tokensave-bench (patched libSQL, full tier)
-        run: cargo build --release --bin tokensave-bench --config .cargo/patched-libsql.toml
+        run: |
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --release --bin tokensave-bench --config .cargo/patched-libsql.toml
 
       - name: Run 4-repo retrieval benchmark (reproducing Dec 6 methodology)
         run: |
@@ -37,12 +47,13 @@ jobs:
 
       - name: Run database workload suite
         run: |
-          cargo bench --bench db_workloads --config .cargo/patched-libsql.toml -- \
+          cd "$BENCH_SOURCE_DIR/benchmarks"
+          cargo bench --locked --target-dir "$GITHUB_WORKSPACE/target" --bench db_workloads --config .cargo/patched-libsql.toml -- \
             --project src \
             --iterations 500 \
             --warmup 50 \
             --index-runs 3 \
-            --out artifacts/scheduled/db-workloads.json
+            --out "$GITHUB_WORKSPACE/artifacts/scheduled/db-workloads.json"
 
       - name: Run MCP direct vs round-trip benchmark
         run: |
