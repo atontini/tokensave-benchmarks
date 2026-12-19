@@ -103,6 +103,37 @@ For a published Core and MCP comparison, explicitly build from the repository
 root with `cargo build --locked --release --bin tokensave-bench`. The output
 records `registry` for the Core and MCP source fields.
 
+## Weekly source benchmarks
+
+The **Weekly Source Benchmarks** workflow runs on Sundays at 09:00 UTC and
+can also be dispatched with explicit Core and MCP refs. It runs index and
+incremental sync, retrieval, and direct, in-process JSON-RPC, and stdio MCP
+latency on the Git-pinned profile fixture. It uploads `weekly.json`,
+`weekly.md`, the raw suite reports and logs, `sources.json`, and the
+effective `Cargo.lock` as a 90-day Actions artifact. Language corpora and
+live agent trials are reported as skipped.
+
+The workflow compares with the latest successful scheduled run on the
+default branch. It reports incomparable results when the fixture, benchmark
+revision, build configuration, workload settings, or host differ. Repeated
+source pairs are labeled as repeats. Increased empty retrieval counts fail
+a comparable run. If `BENCHMARK_RUNNER` selects a dedicated runner, set
+`WEEKLY_DEDICATED_RUNNER=true` to flag performance changes for confirmation.
+Thresholds default to 10% for indexing and
+post-index RSS, and 15% for MCP latency and index size. The workflow accepts
+repository variables `WEEKLY_INDEX_THRESHOLD_PCT`, `WEEKLY_MCP_THRESHOLD_PCT`,
+`WEEKLY_MEMORY_THRESHOLD_PCT`, and `WEEKLY_SIZE_THRESHOLD_PCT`.
+
+Run the same suite locally with a source-pinned runner from the Quick Start.
+
+```bash
+./target/release/tokensave-bench weekly --project benchmarks/profile-fixture \
+  --fixture-revision "$(git rev-parse HEAD:benchmarks/profile-fixture)" \
+  --output target/weekly-run
+```
+
+Add `--baseline /path/to/weekly.json` to compare with a saved report.
+
 ## Rust agent pilot
 
 The `tokensave-bench agent` commands run the paired evaluation for

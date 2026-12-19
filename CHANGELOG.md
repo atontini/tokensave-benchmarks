@@ -29,6 +29,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Weekly source benchmarks.** Run indexing, retrieval, and MCP timing in
+  isolated processes against verified Core and MCP commits. Keep source
+  metadata, the lockfile, raw results, and JSON and Markdown comparisons
+  against the previous successful scheduled run (Refs #13).
+
 - **Rust agent pilot.** `tokensave-bench agent` plans, runs, grades, and
   reports a budgeted paired evaluation on a pinned Rust patch task (Refs #3).
 - **Resolution phase benchmark.** `tokensave-bench resolution` measures a

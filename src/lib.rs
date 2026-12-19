@@ -13,3 +13,4 @@ pub mod report;
 pub mod resolution_bench;
 pub mod retrieval;
 pub mod stats;
+pub mod weekly;

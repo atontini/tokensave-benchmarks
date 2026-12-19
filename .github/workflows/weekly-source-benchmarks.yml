@@ -1,0 +1,121 @@
+name: Weekly Source Benchmarks
+
+on:
+  schedule:
+    # Separate from the comprehensive benchmark window.
+    - cron: "0 9 * * 0"
+  workflow_dispatch:
+    inputs:
+      core_ref:
+        description: "Core commit, tag, or branch"
+        type: string
+        default: "refs/heads/main"
+      mcp_ref:
+        description: "MCP commit, tag, or branch"
+        type: string
+        default: "refs/heads/main"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: weekly-source-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ${{ vars.BENCHMARK_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Prepare source revisions and build the runner
+        env:
+          CORE_REF: ${{ inputs.core_ref || 'refs/heads/main' }}
+          MCP_REF: ${{ inputs.mcp_ref || 'refs/heads/main' }}
+        run: |
+          mkdir -p artifacts/weekly
+          source_dir="$RUNNER_TEMP/tokensave-weekly-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cargo source-bench --output "$source_dir" --patched \
+            --core-ref "$CORE_REF" --mcp-ref "$MCP_REF" 2>&1 | tee artifacts/weekly/source.log
+          cp "$source_dir/sources.json" "$source_dir/benchmarks/Cargo.lock" artifacts/weekly/
+          cd "$source_dir/benchmarks"
+          cargo build --locked --target-dir "$GITHUB_WORKSPACE/target" --release \
+            --bin tokensave-bench --config .cargo/patched-libsql.toml \
+            2>&1 | tee "$GITHUB_WORKSPACE/artifacts/weekly/build.log"
+        shell: bash
+
+      - name: Find the previous successful scheduled report
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          prior=$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow weekly-source-benchmarks.yml --branch "$DEFAULT_BRANCH" \
+            --event schedule --status success --limit 1 --json databaseId \
+            --jq '.[0].databaseId // empty') || {
+              echo 'note=GitHub did not return the previous successful scheduled run' >> "$GITHUB_OUTPUT"
+              exit 0
+            }
+          if [ -z "$prior" ]; then
+            echo 'note=No previous successful scheduled run' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          baseline_dir="$RUNNER_TEMP/tokensave-weekly-baseline-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if gh run download "$prior" --repo "$GITHUB_REPOSITORY" \
+            --name weekly-source-benchmarks --dir "$baseline_dir" &&
+            [ -f "$baseline_dir/weekly.json" ]; then
+            echo "path=$baseline_dir/weekly.json" >> "$GITHUB_OUTPUT"
+            echo "baseline_run=$prior" >> "$GITHUB_OUTPUT"
+          else
+            echo "note=Report for GitHub Actions run $prior could not be downloaded" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run and compare the weekly benchmark suites
+        env:
+          BASELINE: ${{ steps.baseline.outputs.path }}
+          BASELINE_NOTE: ${{ steps.baseline.outputs.note }}
+          BASELINE_RUN: ${{ steps.baseline.outputs.baseline_run }}
+          DEDICATED_RUNNER: ${{ vars.WEEKLY_DEDICATED_RUNNER || 'false' }}
+          INDEX_THRESHOLD: ${{ vars.WEEKLY_INDEX_THRESHOLD_PCT || '10' }}
+          MCP_THRESHOLD: ${{ vars.WEEKLY_MCP_THRESHOLD_PCT || '15' }}
+          MEMORY_THRESHOLD: ${{ vars.WEEKLY_MEMORY_THRESHOLD_PCT || '10' }}
+          SIZE_THRESHOLD: ${{ vars.WEEKLY_SIZE_THRESHOLD_PCT || '15' }}
+        run: |
+          flags=()
+          if [ -n "$BASELINE" ]; then
+            flags+=(--baseline "$BASELINE")
+            printf 'Previous report from [run %s](%s/%s/actions/runs/%s)\n' \
+              "$BASELINE_RUN" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$BASELINE_RUN" >> "$GITHUB_STEP_SUMMARY"
+          else
+            flags+=(--baseline-note "$BASELINE_NOTE")
+          fi
+          if [ "$DEDICATED_RUNNER" = true ]; then flags+=(--dedicated-runner); fi
+          fixture=$(git rev-parse HEAD:benchmarks/profile-fixture)
+          ./target/release/tokensave-bench weekly --project benchmarks/profile-fixture \
+            --fixture-revision "$fixture" --output artifacts/weekly \
+            --index-threshold-pct "$INDEX_THRESHOLD" --mcp-threshold-pct "$MCP_THRESHOLD" \
+            --memory-threshold-pct "$MEMORY_THRESHOLD" --size-threshold-pct "$SIZE_THRESHOLD" \
+            "${flags[@]}"
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f artifacts/weekly/weekly.md ]; then
+            cat artifacts/weekly/weekly.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload source revisions, reports, and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-source-benchmarks
+          path: artifacts/weekly/
+          retention-days: 90
+          overwrite: true

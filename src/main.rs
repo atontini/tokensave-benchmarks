@@ -37,6 +37,9 @@ enum Commands {
         command: tokensave_benchmarks::agent_bench::AgentCommand,
     },
 
+    /// Run and compare the weekly source benchmarks without a model provider.
+    Weekly(tokensave_benchmarks::weekly::WeeklyArgs),
+
     /// Print build, dependency, database backend, and hardware manifest as JSON.
     Info,
 
@@ -318,6 +321,7 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             tokensave_benchmarks::agent_bench::dispatch(command).await?;
             Ok(true)
         }
+        Commands::Weekly(args) => tokensave_benchmarks::weekly::run(args),
         Commands::Info => {
             let doc = serde_json::json!({
                 "build": BuildInfo::current(),
