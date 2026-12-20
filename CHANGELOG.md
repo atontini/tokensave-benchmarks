@@ -24,6 +24,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Rules comparison for the agent pilot.** `--compare-rules FILE` runs the rules
+  that `tokensave install` writes against the rules text in a file, without the
+  other arms. The report adds `rules_comparison` (Refs #3).
 - **Stale call records task for the agent pilot.** `--task undecided-calls`
   asks the agent to fix a `tokensave-core` bug in incremental updates and
   full rebuilds. The grader checks that both operations discard stale records
