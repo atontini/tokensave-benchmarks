@@ -34,7 +34,7 @@ type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 pub enum AgentCommand {
     /// Print the pinned task, run order and budget without starting the agent.
     Plan(PlanOptions),
-    /// Fetch the pinned task, then run and grade both arms.
+    /// Fetch the pinned task, then run and grade the selected arms.
     Run {
         #[command(flatten)]
         plan: PlanOptions,
@@ -48,6 +48,7 @@ pub enum AgentCommand {
         claude: PathBuf,
         #[arg(long, default_value = "rustc")]
         rustc: PathBuf,
+        /// Time limit in seconds for each agent call and guided rules installation.
         #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
         timeout_seconds: u64,
         /// Defaults to the task's turn limit.
@@ -66,9 +67,12 @@ pub enum AgentCommand {
 
 #[derive(Args, Serialize)]
 pub struct PlanOptions {
-    /// Pinned task to run in both arms.
+    /// Pinned task to run in every arm.
     #[arg(long, value_enum, default_value_t = TaskId::BuildLockPackageFields)]
     task: TaskId,
+    /// Add an arm with the rules text that `tokensave install` writes for Claude Code.
+    #[arg(long)]
+    guided: bool,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
@@ -76,7 +80,7 @@ pub struct PlanOptions {
     /// Defaults to the task's limit per agent call.
     #[arg(long, value_parser = clap::value_parser!(u64).range(1..=100_000))]
     trial_budget_cents: Option<u64>,
-    /// Defaults to three pairs and the preflight at the task's limit.
+    /// Defaults to three repetitions and the preflight at the task's limit.
     #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
     total_budget_cents: Option<u64>,
 }
@@ -86,6 +90,14 @@ pub struct PlanOptions {
 enum Arm {
     Baseline,
     Tokensave,
+    /// TokenSave plus the rules text that `tokensave install` writes.
+    TokensaveGuided,
+}
+
+impl Arm {
+    fn indexed(self) -> bool {
+        self != Self::Baseline
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -95,11 +107,23 @@ struct Trial {
 }
 
 impl PlanOptions {
+    fn arms(&self) -> Vec<Arm> {
+        let mut arms = vec![Arm::Baseline, Arm::Tokensave];
+        if self.guided {
+            arms.push(Arm::TokensaveGuided);
+        }
+        arms
+    }
+
+    /// Three repetitions of every arm and the preflight.
+    fn default_total(&self) -> u64 {
+        self.task.task().trial_budget_cents * (3 * self.arms().len() as u64 + 1)
+    }
+
     /// Fills unset limits from the task so that output records the values used.
     fn resolve(mut self) -> Self {
-        let default = self.task.task().trial_budget_cents;
-        self.trial_budget_cents.get_or_insert(default);
-        self.total_budget_cents.get_or_insert(default * 7);
+        self.trial_budget_cents = Some(self.trial_budget());
+        self.total_budget_cents = Some(self.total_budget());
         self
     }
 
@@ -110,11 +134,12 @@ impl PlanOptions {
 
     fn total_budget(&self) -> u64 {
         self.total_budget_cents
-            .unwrap_or(self.task.task().trial_budget_cents * 7)
+            .unwrap_or_else(|| self.default_total())
     }
 
     fn schedule(&self) -> PilotResult<(Vec<Trial>, u64)> {
-        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget();
+        let reserved =
+            (u64::from(self.repetitions) * self.arms().len() as u64 + 1) * self.trial_budget();
         if reserved > self.total_budget() {
             return Err(format!(
                 "plan reserves {reserved} cents including preflight, above the total budget"
@@ -133,12 +158,18 @@ impl PlanOptions {
         }
         let schedule = reps
             .into_iter()
-            .flat_map(|repetition| {
-                let mut arms = [Arm::Baseline, Arm::Tokensave];
-                if (self.seed ^ u64::from(repetition)) & 1 == 1 {
-                    arms.reverse();
-                }
-                arms.map(|arm| Trial { repetition, arm })
+            .enumerate()
+            .flat_map(|(position, repetition)| {
+                let mut arms = self.arms();
+                let shift = if self.guided {
+                    // Advance by scheduled position, not by repetition ID, so that
+                    // every arm takes each position once in three repetitions.
+                    (self.seed % 3 + position as u64) % 3
+                } else {
+                    (self.seed ^ u64::from(repetition)) & 1
+                };
+                arms.rotate_left(shift as usize);
+                arms.into_iter().map(move |arm| Trial { repetition, arm })
             })
             .collect();
         Ok((schedule, reserved))
@@ -339,6 +370,34 @@ fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
     )
 }
 
+/// Returns the rules text the TokenSave binary installs for Claude Code. The
+/// install runs in a disposable home and changes no real configuration.
+async fn install_rules(tokensave: &Path, timeout: Duration) -> PilotResult<String> {
+    let env = IsolatedEnv::new("balanced")?;
+    let cwd = TempDir::with_prefix("tokensave-agent-rules-")?;
+    fs::create_dir_all(env.home.join(".claude"))?;
+    let mut command = tokio::process::Command::from(isolated(tokensave, &env, cwd.path()));
+    command
+        .args(["install", "--agent", "claude", "--git-hook", "no"])
+        .kill_on_drop(true);
+    let output = tokio::time::timeout(timeout, command.output())
+        .await
+        .map_err(|_| "timed out installing TokenSave rules for Claude Code")??;
+    if !output.status.success() {
+        return Err(format!(
+            "tokensave install failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        )
+        .into());
+    }
+    let rules = fs::read_to_string(env.home.join(".claude/rules/tokensave.md"))
+        .map_err(|error| format!("tokensave install wrote no Claude Code rules: {error}"))?;
+    if rules.trim().is_empty() {
+        return Err("tokensave install wrote empty Claude Code rules".into());
+    }
+    Ok(rules)
+}
+
 fn write_record(file: &mut File, record: &impl Serialize) -> PilotResult<()> {
     let mut line = serde_json::to_vec(record)?;
     line.push(b'\n');
@@ -387,6 +446,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         task.revision,
     )?;
     let snapshot_revision = snapshot(&setup, source.path())?;
+    let rules = if pilot.plan.guided {
+        let timeout = Duration::from_secs(pilot.timeout_seconds);
+        Some(install_rules(&pilot.tokensave, timeout).await?)
+    } else {
+        None
+    };
     let mut out = File::options()
         .write(true)
         .create_new(true)
@@ -401,6 +466,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             "claude_version": claude_version, "tokensave_version": tokensave_version,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
+            "guided_rules": rules.as_ref().map(|text| json!({
+                "source": "tokensave install --agent claude",
+                "delivery": "--append-system-prompt",
+                "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
+            })),
             "index_condition": "fresh index before each treatment trial",
             "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
         }),
@@ -421,6 +491,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &api_key,
         false,
         true,
+        None,
     )
     .await?;
     let mut charged = preflight.charge(pilot.plan.trial_budget());
@@ -445,7 +516,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let checkout_dir = TempDir::with_prefix("tokensave-agent-trial-")?;
         let cwd = checkout_dir.path();
         checkout(&setup, cwd, source.path().as_os_str(), &snapshot_revision)?;
-        let indexed = trial.arm == Arm::Tokensave;
+        let indexed = trial.arm.indexed();
         let index_ms = if indexed {
             let started = Instant::now();
             let status = isolated(&pilot.tokensave, &env, cwd)
@@ -459,7 +530,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         } else {
             None
         };
-        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
+        let arm_rules = rules
+            .as_deref()
+            .filter(|_| trial.arm == Arm::TokensaveGuided);
+        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false, arm_rules).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let outcome = if !metrics.finished() {
@@ -510,6 +584,7 @@ async fn run_agent(
     api_key: &OsStr,
     indexed: bool,
     preflight: bool,
+    rules: Option<&str>,
 ) -> PilotResult<Trace> {
     let config = env.root().join("mcp.json");
     let servers = if indexed {
@@ -579,6 +654,9 @@ async fn run_agent(
     if !pilot.task.mcp_denied.is_empty() {
         command.arg("--disallowedTools").args(pilot.task.mcp_denied);
     }
+    if let Some(rules) = rules {
+        command.args(["--append-system-prompt", rules]);
+    }
     command.stdout(Stdio::piped()).stderr(Stdio::null());
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
@@ -634,13 +712,12 @@ fn report(input: &Path) -> PilotResult<Value> {
             return Err("duplicate arm in a trial pair".into());
         }
     }
-    let mut pairs = Vec::new();
-    let mut matched_deltas = Vec::new();
-    let mut excluded_model_pairs = 0;
-    let mut excluded_treatment_pairs = 0;
     let mut summaries = BTreeMap::new();
-    for arm in [Arm::Baseline, Arm::Tokensave] {
+    for arm in [Arm::Baseline, Arm::Tokensave, Arm::TokensaveGuided] {
         let trials: Vec<_> = records.values().filter_map(|pair| pair.get(&arm)).collect();
+        if arm == Arm::TokensaveGuided && trials.is_empty() {
+            continue;
+        }
         let successes = trials.iter().filter(|r| r.outcome == "pass").count();
         let cost: Option<f64> = trials.iter().map(|r| r.metrics.cost_usd).sum();
         let mut outcomes = BTreeMap::new();
@@ -654,47 +731,98 @@ fn report(input: &Path) -> PilotResult<Value> {
             "tokensave_adoption": trials.iter().filter(|r| r.metrics.tokensave_calls > 0).count(),
         }));
     }
-    for (rep, arms) in &records {
-        if let (Some(a), Some(b)) = (arms.get(&Arm::Baseline), arms.get(&Arm::Tokensave)) {
-            let treatment_mismatch = a.has_treatment_mismatch() || b.has_treatment_mismatch();
-            let delta = if treatment_mismatch {
-                excluded_treatment_pairs += 1;
-                Value::Null
-            } else {
-                let delta = trace::delta(a, b);
-                if delta["same_reported_model"] == true {
-                    matched_deltas.push(delta.clone());
-                } else {
-                    excluded_model_pairs += 1;
-                }
-                delta
-            };
-            pairs.push(json!({
-                "repetition": rep, "delta": delta,
-                "treatment_mismatch": treatment_mismatch,
-                "trajectory": {"baseline": a.metrics.trajectory(), "tokensave": b.metrics.trajectory()},
-            }));
-        }
+    let (pairs, paired_summary) = compare(&records, Arm::Baseline, Arm::Tokensave);
+    let mut result = json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
+        "complete_pairs": pairs, "records": records, "paired_summary": paired_summary});
+    if records
+        .values()
+        .any(|arms| arms.contains_key(&Arm::TokensaveGuided))
+    {
+        // Against `tokensave`, the rules text is the only difference.
+        let against = |reference| {
+            let (pairs, summary) = compare(&records, reference, Arm::TokensaveGuided);
+            json!({"complete_pairs": pairs, "paired_summary": summary})
+        };
+        result["guided_comparisons"] = json!({
+            "against_tokensave": against(Arm::Tokensave),
+            "against_baseline": against(Arm::Baseline),
+        });
     }
-    let paired_summary = trace::summarize_deltas(&matched_deltas);
-    Ok(
-        json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
-              "complete_pairs": pairs, "records": records,
-              "paired_summary": {"matched_model_pairs": matched_deltas.len(),
-                  "excluded_model_pairs": excluded_model_pairs,
-                  "excluded_treatment_pairs": excluded_treatment_pairs,
-                  "metrics": paired_summary}}),
-    )
+    Ok(result)
+}
+
+/// Pairs two arms within each repetition. Deltas are `treatment - reference`.
+fn compare(
+    records: &BTreeMap<u32, BTreeMap<Arm, Record>>,
+    reference: Arm,
+    treatment: Arm,
+) -> (Vec<Value>, Value) {
+    let mut pairs = Vec::new();
+    let mut matched_deltas = Vec::new();
+    let mut excluded_model_pairs = 0;
+    let mut excluded_treatment_pairs = 0;
+    for (rep, arms) in records {
+        let (Some(a), Some(b)) = (arms.get(&reference), arms.get(&treatment)) else {
+            continue;
+        };
+        let treatment_mismatch = a.has_treatment_mismatch() || b.has_treatment_mismatch();
+        let delta = if treatment_mismatch {
+            excluded_treatment_pairs += 1;
+            Value::Null
+        } else {
+            let delta = trace::delta(a, b);
+            if delta["same_reported_model"] == true {
+                matched_deltas.push(delta.clone());
+            } else {
+                excluded_model_pairs += 1;
+            }
+            delta
+        };
+        let trajectory = BTreeMap::from([
+            (reference, a.metrics.trajectory()),
+            (treatment, b.metrics.trajectory()),
+        ]);
+        pairs.push(json!({
+            "repetition": rep, "delta": delta,
+            "treatment_mismatch": treatment_mismatch,
+            "trajectory": trajectory,
+        }));
+    }
+    let summary = json!({"matched_model_pairs": matched_deltas.len(),
+        "excluded_model_pairs": excluded_model_pairs,
+        "excluded_treatment_pairs": excluded_treatment_pairs,
+        "metrics": trace::summarize_deltas(&matched_deltas)});
+    (pairs, summary)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn guided_rules_install_times_out() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let work = TempDir::new().unwrap();
+        let installer = work.path().join("tokensave");
+        fs::write(&installer, "#!/bin/sh\nexec sleep 30\n").unwrap();
+        fs::set_permissions(&installer, fs::Permissions::from_mode(0o700)).unwrap();
+
+        let error = install_rules(&installer, Duration::from_secs(1))
+            .await
+            .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "timed out installing TokenSave rules for Claude Code"
+        );
+    }
+
     #[test]
     fn plan_keeps_pairs_adjacent_and_reserves_preflight() {
         let mut options = PlanOptions {
             task: TaskId::BuildLockPackageFields,
+            guided: false,
             repetitions: 3,
             seed: 948,
             trial_budget_cents: None,
@@ -716,6 +844,30 @@ mod tests {
         assert_eq!(options.schedule().unwrap().1, 154);
         options.trial_budget_cents = Some(10);
         assert_eq!(options.schedule().unwrap().1, 70);
+        options.guided = true;
+        options.trial_budget_cents = None;
+        let (schedule, reserved) = options.schedule().unwrap();
+        assert_eq!(reserved, 220);
+        assert_eq!(schedule.len(), 9);
+        // Seed 1 used to put the guided arm last twice and never first.
+        for seed in [1, 948, 0, 2, u64::MAX] {
+            options.seed = seed;
+            options.repetitions = 6;
+            options.total_budget_cents = Some(1000);
+            let (schedule, _) = options.schedule().unwrap();
+            for cycle in schedule.chunks_exact(9) {
+                for position in 0..3 {
+                    let arms: std::collections::BTreeSet<_> = cycle
+                        .chunks_exact(3)
+                        .map(|trials| trials[position].arm)
+                        .collect();
+                    assert_eq!(arms.len(), 3, "seed {seed}, position {position}");
+                }
+            }
+        }
+        options.total_budget_cents = None;
+        options.guided = false;
+        options.trial_budget_cents = Some(10);
         let resolved = options.resolve();
         assert_eq!(resolved.trial_budget_cents, Some(10));
         assert_eq!(resolved.total_budget_cents, Some(154));
@@ -852,5 +1004,59 @@ mod tests {
             summary["paired_summary"]["metrics"]["cost_usd"]["samples"],
             1
         );
+    }
+
+    #[test]
+    fn guided_arm_is_compared_with_both_references() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        for (arm, outcome, calls) in [
+            (Arm::Baseline, "wrong_answer", 0),
+            (Arm::Tokensave, "pass", 0),
+            (Arm::TokensaveGuided, "pass", 2),
+        ] {
+            let mut metrics = Trace::default();
+            metrics.cost_usd = Some(0.01);
+            metrics.tokensave_calls = calls;
+            metrics.observe(
+                json!({
+                    "type": "system", "subtype": "init", "model": "same-model",
+                    "mcp_servers": [{"name": "tokensave", "status":
+                        if arm.indexed() { "connected" } else { "disconnected" }}],
+                    "tools": ["ToolSearch"],
+                }),
+                0,
+            );
+            assert_eq!(metrics.treatment_matches(arm), Some(true));
+            write_record(
+                &mut file,
+                &Record {
+                    trial: Trial { arm, repetition: 0 },
+                    outcome: outcome.into(),
+                    index_ms: None,
+                    charged_cents: 1,
+                    answer_score: None,
+                    metrics,
+                },
+            )
+            .unwrap();
+        }
+        let summary = report(&path).unwrap();
+        assert_eq!(summary["arms"]["tokensave_guided"]["tokensave_adoption"], 1);
+        assert_eq!(summary["complete_pairs"][0]["delta"]["tokensave_calls"], 0);
+        let guided = &summary["guided_comparisons"];
+        for (reference, name, success) in [
+            ("against_tokensave", "tokensave", 0.0),
+            ("against_baseline", "baseline", 1.0),
+        ] {
+            let metrics = &guided[reference]["paired_summary"]["metrics"];
+            assert_eq!(metrics["tokensave_calls"]["mean"], 2.0);
+            assert_eq!(metrics["success"]["mean"], success);
+            let trajectory = &guided[reference]["complete_pairs"][0]["trajectory"];
+            assert_eq!(trajectory["tokensave_guided"]["tokensave_calls"], 2);
+            assert_eq!(trajectory[name]["tokensave_calls"], 0);
+        }
     }
 }

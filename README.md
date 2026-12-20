@@ -152,6 +152,16 @@ combine uncached, cache-read and cache-write tokens when all three are
 available. Use the observed ranges to describe pilot variability. They are
 descriptive ranges for the sampled trials.
 
+Add `--guided` to `plan` and `run` for a third arm, `tokensave_guided`. It
+matches the TokenSave arm and also appends the rules text that
+`tokensave install --agent claude` writes to the system prompt. The runner
+generates the text with the `--tokensave` binary in a disposable home and
+records its size and SHA-256. Repetitions rotate the arm order. The report adds
+`guided_comparisons` against the TokenSave arm, where the rules text is the only
+difference, and against the baseline. This arm tests the rules text alone. It
+does not install TokenSave's hooks. In the search task, the rules also mention
+`tokensave_more`, which that task removes.
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.

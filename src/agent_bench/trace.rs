@@ -284,7 +284,9 @@ impl Trace {
         }
         self.connected.map(|connected| match arm {
             Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
-            Arm::Tokensave => connected && (self.visible_tokensave_tools > 0 || self.tool_search),
+            Arm::Tokensave | Arm::TokensaveGuided => {
+                connected && (self.visible_tokensave_tools > 0 || self.tool_search)
+            }
         })
     }
 
@@ -375,6 +377,7 @@ pub(super) fn delta(a: &Record, b: &Record) -> Value {
         "native_retrieval_calls": count(Some(a.native_calls), Some(b.native_calls)),
         "native_retrieval_repeats": count(Some(a.native_repeats), Some(b.native_repeats)),
         "retrieval_calls": retrieval_calls,
+        "tokensave_calls": count(Some(a.tokensave_calls), Some(b.tokensave_calls)),
         "response_total_bytes": size("total_bytes"),
         "response_max_bytes": size("max_bytes"),
         "fewer_retrieval_calls_more_input":
@@ -397,6 +400,7 @@ pub(super) fn summarize_deltas(deltas: &[Value]) -> BTreeMap<&'static str, Value
         "native_retrieval_calls",
         "native_retrieval_repeats",
         "retrieval_calls",
+        "tokensave_calls",
         "response_total_bytes",
         "response_max_bytes",
         "reported_turns",
