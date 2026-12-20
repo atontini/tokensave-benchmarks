@@ -157,10 +157,16 @@ impl PlanOptions {
         }
         let schedule = reps
             .into_iter()
-            .flat_map(|repetition| {
+            .enumerate()
+            .flat_map(|(position, repetition)| {
                 let mut arms = self.arms();
-                // Each arm takes every position equally often over full cycles.
-                let shift = (self.seed ^ u64::from(repetition)) % arms.len() as u64;
+                let shift = if self.guided {
+                    // Advance by scheduled position, not by repetition ID, so that
+                    // every arm takes each position once in three repetitions.
+                    (self.seed % 3 + position as u64) % 3
+                } else {
+                    (self.seed ^ u64::from(repetition)) & 1
+                };
                 arms.rotate_left(shift as usize);
                 arms.into_iter().map(move |arm| Trial { repetition, arm })
             })
@@ -817,13 +823,24 @@ mod tests {
         options.trial_budget_cents = None;
         let (schedule, reserved) = options.schedule().unwrap();
         assert_eq!(reserved, 220);
-        for position in 0..3 {
-            let arms: std::collections::BTreeSet<_> = schedule
-                .chunks_exact(3)
-                .map(|trials| trials[position].arm)
-                .collect();
-            assert_eq!(arms.len(), 3, "every arm takes position {position}");
+        assert_eq!(schedule.len(), 9);
+        // Seed 1 used to put the guided arm last twice and never first.
+        for seed in [1, 948, 0, 2, u64::MAX] {
+            options.seed = seed;
+            options.repetitions = 6;
+            options.total_budget_cents = Some(1000);
+            let (schedule, _) = options.schedule().unwrap();
+            for cycle in schedule.chunks_exact(9) {
+                for position in 0..3 {
+                    let arms: std::collections::BTreeSet<_> = cycle
+                        .chunks_exact(3)
+                        .map(|trials| trials[position].arm)
+                        .collect();
+                    assert_eq!(arms.len(), 3, "seed {seed}, position {position}");
+                }
+            }
         }
+        options.total_budget_cents = None;
         options.guided = false;
         options.trial_budget_cents = Some(10);
         let resolved = options.resolve();
