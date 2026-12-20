@@ -177,6 +177,14 @@ difference, and against the baseline. This arm tests the rules text alone. It
 does not install TokenSave's hooks. In the search task, the rules also mention
 `tokensave_more`, which that task removes.
 
+Use `--compare-rules FILE` instead of `--guided` to test a change to the rules.
+It runs two arms that differ only in the rules text: `tokensave_guided` uses the
+rules from the `--tokensave` binary, and `tokensave_candidate` uses the file.
+Pass the complete rules file, as `tokensave install` writes it. The manifest
+records the size and SHA-256 of both texts, not the file path. The report adds
+`rules_comparison` (candidate minus installed rules). This comparison has no
+baseline arm, so it cannot show whether TokenSave helps.
+
 Each trajectory includes `response_sizes`: the total, maximum, mean and
 nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
 same measurement.

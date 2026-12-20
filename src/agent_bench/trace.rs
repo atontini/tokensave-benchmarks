@@ -284,7 +284,7 @@ impl Trace {
         }
         self.connected.map(|connected| match arm {
             Arm::Baseline => !connected && self.visible_tokensave_tools == 0,
-            Arm::Tokensave | Arm::TokensaveGuided => {
+            Arm::Tokensave | Arm::TokensaveGuided | Arm::TokensaveCandidate => {
                 connected && (self.visible_tokensave_tools > 0 || self.tool_search)
             }
         })

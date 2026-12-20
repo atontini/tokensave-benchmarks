@@ -78,6 +78,11 @@ pub struct PlanOptions {
     /// Add an arm with the rules text that `tokensave install` writes for Claude Code.
     #[arg(long)]
     guided: bool,
+    /// Compare only two arms: the rules text that `tokensave install` writes, and
+    /// the text in this file.
+    #[arg(long, value_name = "FILE", conflicts_with = "guided")]
+    #[serde(skip)]
+    compare_rules: Option<PathBuf>,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
@@ -97,6 +102,8 @@ enum Arm {
     Tokensave,
     /// TokenSave plus the rules text that `tokensave install` writes.
     TokensaveGuided,
+    /// TokenSave plus the rules text from `--compare-rules`.
+    TokensaveCandidate,
 }
 
 impl Arm {
@@ -113,6 +120,9 @@ struct Trial {
 
 impl PlanOptions {
     fn arms(&self) -> Vec<Arm> {
+        if self.compare_rules.is_some() {
+            return vec![Arm::TokensaveGuided, Arm::TokensaveCandidate];
+        }
         let mut arms = vec![Arm::Baseline, Arm::Tokensave];
         if self.guided {
             arms.push(Arm::TokensaveGuided);
@@ -166,10 +176,11 @@ impl PlanOptions {
             .enumerate()
             .flat_map(|(position, repetition)| {
                 let mut arms = self.arms();
-                let shift = if self.guided {
+                let shift = if self.guided || self.compare_rules.is_some() {
                     // Advance by scheduled position, not by repetition ID, so that
-                    // every arm takes each position once in three repetitions.
-                    (self.seed % 3 + position as u64) % 3
+                    // every arm takes each position once per full rotation.
+                    let count = arms.len() as u64;
+                    (self.seed % count + position as u64) % count
                 } else {
                     (self.seed ^ u64::from(repetition)) & 1
                 };
@@ -378,6 +389,16 @@ fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
     )
 }
 
+/// Reads the candidate rules text. An empty file would silently remove the rules.
+fn read_rules(path: &Path) -> PilotResult<String> {
+    let rules = fs::read_to_string(path)
+        .map_err(|error| format!("cannot read rules file {}: {error}", path.display()))?;
+    if rules.trim().is_empty() {
+        return Err(format!("rules file is empty: {}", path.display()).into());
+    }
+    Ok(rules)
+}
+
 /// Returns the rules text the TokenSave binary installs for Claude Code. The
 /// install runs in a disposable home and changes no real configuration.
 async fn install_rules(tokensave: &Path, timeout: Duration) -> PilotResult<String> {
@@ -428,6 +449,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let api_key = std::env::var_os("ANTHROPIC_API_KEY")
         .filter(|key| !key.is_empty())
         .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
+    let candidate_rules = pilot
+        .plan
+        .compare_rules
+        .as_deref()
+        .map(read_rules)
+        .transpose()?;
     for path in [
         &mut pilot.tokensave,
         &mut pilot.claude,
@@ -474,7 +501,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         }
         _ => None,
     };
-    let rules = if pilot.plan.guided {
+    let rules = if pilot.plan.arms().contains(&Arm::TokensaveGuided) {
         let timeout = Duration::from_secs(pilot.timeout_seconds);
         Some(install_rules(&pilot.tokensave, timeout).await?)
     } else {
@@ -496,6 +523,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
             "guided_rules": rules.as_ref().map(|text| json!({
                 "source": "tokensave install --agent claude",
+                "delivery": "--append-system-prompt",
+                "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
+            })),
+            "candidate_rules": candidate_rules.as_ref().map(|text| json!({
+                "source": "--compare-rules",
                 "delivery": "--append-system-prompt",
                 "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
             })),
@@ -558,9 +590,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         } else {
             None
         };
-        let arm_rules = rules
-            .as_deref()
-            .filter(|_| trial.arm == Arm::TokensaveGuided);
+        let arm_rules = match trial.arm {
+            Arm::Baseline | Arm::Tokensave => None,
+            Arm::TokensaveGuided => rules.as_deref(),
+            Arm::TokensaveCandidate => candidate_rules.as_deref(),
+        };
         let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false, arm_rules).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
@@ -752,12 +786,21 @@ fn report(input: &Path) -> PilotResult<Value> {
         }
     }
     let mut summaries = BTreeMap::new();
-    for arm in [Arm::Baseline, Arm::Tokensave, Arm::TokensaveGuided] {
+    let compares_rules = records
+        .values()
+        .any(|arms| arms.contains_key(&Arm::TokensaveCandidate));
+    for arm in [
+        Arm::Baseline,
+        Arm::Tokensave,
+        Arm::TokensaveGuided,
+        Arm::TokensaveCandidate,
+    ] {
         let (errors, trials): (Vec<_>, Vec<_>) = records
             .values()
             .filter_map(|pair| pair.get(&arm))
             .partition(|record| record.outcome == HARNESS_ERROR);
-        if arm == Arm::TokensaveGuided && trials.is_empty() {
+        let optional = compares_rules || !matches!(arm, Arm::Baseline | Arm::Tokensave);
+        if optional && trials.is_empty() && errors.is_empty() {
             continue;
         }
         let successes = trials.iter().filter(|r| r.outcome == "pass").count();
@@ -776,7 +819,11 @@ fn report(input: &Path) -> PilotResult<Value> {
     let (pairs, paired_summary) = compare(&records, Arm::Baseline, Arm::Tokensave);
     let mut result = json!({"manifest": manifest, "preflight": preflight, "arms": summaries,
         "complete_pairs": pairs, "records": records, "paired_summary": paired_summary});
-    if records
+    if compares_rules {
+        // The rules text is the only difference.
+        let (pairs, summary) = compare(&records, Arm::TokensaveGuided, Arm::TokensaveCandidate);
+        result["rules_comparison"] = json!({"complete_pairs": pairs, "paired_summary": summary});
+    } else if records
         .values()
         .any(|arms| arms.contains_key(&Arm::TokensaveGuided))
     {
@@ -871,6 +918,7 @@ mod tests {
         let mut options = PlanOptions {
             task: TaskId::BuildLockPackageFields,
             guided: false,
+            compare_rules: None,
             repetitions: 3,
             seed: 948,
             trial_budget_cents: None,
@@ -915,6 +963,21 @@ mod tests {
         }
         options.total_budget_cents = None;
         options.guided = false;
+        options.compare_rules = Some("rules.md".into());
+        options.total_budget_cents = Some(1000);
+        for seed in [0, 1, u64::MAX] {
+            options.seed = seed;
+            options.repetitions = 6;
+            let (schedule, reserved) = options.schedule().unwrap();
+            assert_eq!(reserved, 13 * options.trial_budget());
+            let first: Vec<_> = schedule.chunks_exact(2).map(|pair| pair[0].arm).collect();
+            for cycle in first.chunks_exact(2) {
+                assert!(cycle.contains(&Arm::TokensaveGuided), "seed {seed}");
+                assert!(cycle.contains(&Arm::TokensaveCandidate), "seed {seed}");
+            }
+        }
+        options.compare_rules = None;
+        options.total_budget_cents = None;
         options.trial_budget_cents = Some(10);
         let resolved = options.resolve();
         assert_eq!(resolved.trial_budget_cents, Some(10));
@@ -1143,5 +1206,56 @@ mod tests {
         assert_eq!(arm["cost_per_success_usd"], 0.01);
         assert_eq!(summary["complete_pairs"].as_array().unwrap().len(), 1);
         assert_eq!(summary["paired_summary"]["excluded_harness_pairs"], 1);
+    }
+
+    #[test]
+    fn candidate_rules_are_compared_only_with_the_installed_rules() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        for (arm, outcome, calls) in [
+            (Arm::TokensaveGuided, "check_failed", 0),
+            (Arm::TokensaveCandidate, "pass", 3),
+        ] {
+            let mut metrics = Trace::default();
+            metrics.tokensave_calls = calls;
+            metrics.observe(
+                json!({
+                    "type": "system", "subtype": "init", "model": "same-model",
+                    "mcp_servers": [{"name": "tokensave", "status": "connected"}],
+                    "tools": ["ToolSearch"],
+                }),
+                0,
+            );
+            assert_eq!(metrics.treatment_matches(arm), Some(true));
+            let record = Record {
+                trial: Trial { arm, repetition: 0 },
+                outcome: outcome.into(),
+                index_ms: None,
+                charged_cents: 1,
+                answer_score: None,
+                metrics,
+            };
+            write_record(&mut file, &record).unwrap();
+        }
+        let summary = report(&path).unwrap();
+        let arms: Vec<_> = summary["arms"].as_object().unwrap().keys().collect();
+        assert_eq!(arms, ["tokensave_guided", "tokensave_candidate"]);
+        assert!(summary.get("guided_comparisons").is_none());
+        let metrics = &summary["rules_comparison"]["paired_summary"]["metrics"];
+        assert_eq!(metrics["tokensave_calls"]["mean"], 3.0);
+        assert_eq!(metrics["success"]["mean"], 1.0);
+    }
+
+    #[test]
+    fn candidate_rules_must_have_text() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("rules.md");
+        assert!(read_rules(&path).is_err());
+        fs::write(&path, " \n").unwrap();
+        assert!(read_rules(&path).is_err());
+        fs::write(&path, "Use TokenSave.\n").unwrap();
+        assert_eq!(read_rules(&path).unwrap(), "Use TokenSave.\n");
     }
 }
