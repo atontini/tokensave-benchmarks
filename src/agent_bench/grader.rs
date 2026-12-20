@@ -2,15 +2,16 @@ use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tempfile::TempDir;
 
-use super::{git_args, isolated, IsolatedEnv, PilotResult};
+use super::task::CargoTests;
+use super::{checkout, git_args, isolated, IsolatedEnv, PilotResult};
 
 const FILE: &str = "build.rs";
 const CHECKS: &str = r##"
@@ -265,6 +266,227 @@ pub(super) async fn grade(
     )
 }
 
+const GRADE_LIMIT: Duration = Duration::from_secs(600);
+const HELD_OUT: &str = "tokensave_agent_held_out";
+
+/// A checkout and build directory that grade patches with Cargo. Dependencies
+/// are built once. The agent never sees this checkout.
+pub(super) struct CargoGrader {
+    tests: &'static CargoTests,
+    cargo: PathBuf,
+    env: IsolatedEnv,
+    repo: TempDir,
+    target: TempDir,
+}
+
+impl CargoGrader {
+    /// Builds the unpatched revision and verifies that the held-out tests fail
+    /// there while the existing tests pass.
+    pub(super) async fn prepare(
+        tests: &'static CargoTests,
+        cargo: &Path,
+        source: &Path,
+        revision: &str,
+    ) -> PilotResult<Self> {
+        let grader = Self {
+            tests,
+            cargo: cargo.to_owned(),
+            env: IsolatedEnv::new("balanced")?,
+            repo: TempDir::with_prefix("tokensave-agent-grader-")?,
+            target: TempDir::with_prefix("tokensave-agent-target-")?,
+        };
+        checkout(
+            &grader.env,
+            grader.repo.path(),
+            source.as_os_str(),
+            revision,
+        )?;
+        fs::write(
+            grader.repo.path().join(format!("tests/{HELD_OUT}.rs")),
+            tests.held_out,
+        )?;
+        let build = grader.cargo_test(&["--no-run"], Duration::from_secs(3600));
+        if build.await?.is_none() {
+            return Err("grader could not build the unpatched revision".into());
+        }
+        let passed = grader
+            .cargo_test(&["--offline", "--no-fail-fast"], Duration::from_secs(600))
+            .await?;
+        if passed != Some(tests.passes_before) {
+            return Err(format!(
+                "grader expected {} passing tests before the fix, found {passed:?}",
+                tests.passes_before
+            )
+            .into());
+        }
+        Ok(grader)
+    }
+
+    pub(super) async fn grade(
+        &self,
+        cwd: &Path,
+        env: &IsolatedEnv,
+        revision: &str,
+    ) -> PilotResult<&'static str> {
+        let (tracked, untracked) = changes(cwd, env, revision)?;
+        let paths = match patched_sources(cwd, &tracked, &untracked)? {
+            Ok(paths) => paths,
+            Err(outcome) => return Ok(outcome),
+        };
+        let outcome = self.check(cwd, &paths).await?;
+        // A full disk or a broken toolchain must not count against the agent.
+        if outcome != "pass" && !self.unpatched_still_passes().await? {
+            return Ok(super::HARNESS_ERROR);
+        }
+        Ok(outcome)
+    }
+
+    async fn check(&self, cwd: &Path, paths: &[String]) -> PilotResult<&'static str> {
+        self.reset()?;
+        for path in paths {
+            let target = self.repo.path().join(path);
+            if cwd.join(path).exists() {
+                if let Some(parent) = target.parent() {
+                    fs::create_dir_all(parent)?;
+                }
+                fs::copy(cwd.join(path), target)?;
+            } else {
+                fs::remove_file(target)?;
+            }
+        }
+        self.force_rebuild()?;
+        if self
+            .cargo_test(&["--offline", "--no-run"], GRADE_LIMIT)
+            .await?
+            .is_none()
+        {
+            return Ok("grader_compile_failed");
+        }
+        let passed = self
+            .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
+            .await?;
+        Ok(if passed == Some(self.tests.passes_after) {
+            "pass"
+        } else {
+            "check_failed"
+        })
+    }
+
+    async fn unpatched_still_passes(&self) -> PilotResult<bool> {
+        self.reset()?;
+        self.force_rebuild()?;
+        let passed = self
+            .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
+            .await?;
+        Ok(passed == Some(self.tests.passes_before))
+    }
+
+    /// Removes the previous trial's patch.
+    fn reset(&self) -> PilotResult<()> {
+        let repo = self.repo.path();
+        git_args(&self.env, repo, &["checkout", "-qf", "HEAD", "--", "src"])?;
+        git_args(&self.env, repo, &["clean", "-fdq", "--", "src"])?;
+        Ok(())
+    }
+
+    /// Cargo compares timestamps. Touch the crate root so that no trial is
+    /// graded with an earlier build.
+    fn force_rebuild(&self) -> PilotResult<()> {
+        let root = self.repo.path().join("src/lib.rs");
+        if root.is_file() {
+            fs::File::options()
+                .write(true)
+                .open(root)?
+                .set_modified(SystemTime::now())?;
+        }
+        Ok(())
+    }
+
+    /// Returns the number of passing tests, or `None` if Cargo timed out or
+    /// `--no-run` failed.
+    async fn cargo_test(&self, args: &[&str], limit: Duration) -> PilotResult<Option<u64>> {
+        let mut command = isolated(&self.cargo, &self.env, self.repo.path());
+        command
+            .args(["test", "--locked", "--no-default-features"])
+            .args(["--features", "lite", "--test", HELD_OUT])
+            .args(
+                self.tests
+                    .regression
+                    .iter()
+                    .flat_map(|test| ["--test", test]),
+            )
+            .args(args)
+            .env("CARGO_TARGET_DIR", self.target.path())
+            .env("CARGO_INCREMENTAL", "0")
+            .env("CARGO_PROFILE_DEV_DEBUG", "0")
+            .env("CARGO_PROFILE_TEST_DEBUG", "0")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        // Reuse the operator's crate downloads, as `isolated` does for Rustup.
+        let cargo_home = std::env::var_os("CARGO_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::home_dir().map(|home| home.join(".cargo")));
+        if let Some(cargo_home) = cargo_home {
+            command.env("CARGO_HOME", cargo_home);
+        }
+        let mut command = tokio::process::Command::from(command);
+        command.kill_on_drop(true);
+        let Ok(output) = tokio::time::timeout(limit, command.output()).await else {
+            return Ok(None);
+        };
+        let output = output?;
+        if args.contains(&"--no-run") && !output.status.success() {
+            return Ok(None);
+        }
+        Ok(Some(passing_tests(&String::from_utf8_lossy(
+            &output.stdout,
+        ))))
+    }
+}
+
+/// Sums the `N passed` counts of the test binaries.
+fn passing_tests(output: &str) -> u64 {
+    output
+        .lines()
+        .filter(|line| line.starts_with("test result: "))
+        .filter_map(|line| line.split_once(" passed")?.0.rsplit(' ').next())
+        .filter_map(|count| count.parse::<u64>().ok())
+        .sum()
+}
+
+/// Returns the changed Rust files under `src/`, or the outcome for a missing
+/// or out-of-scope patch.
+fn patched_sources(
+    cwd: &Path,
+    tracked: &[u8],
+    untracked: &[u8],
+) -> PilotResult<Result<Vec<String>, &'static str>> {
+    let mut paths = Vec::new();
+    for path in tracked
+        .split(|byte| *byte == 0)
+        .chain(untracked.split(|byte| *byte == 0))
+        .filter(|path| !path.is_empty() && !path.starts_with(b".tokensave/"))
+    {
+        let Ok(path) = std::str::from_utf8(path) else {
+            return Ok(Err("patch_out_of_scope"));
+        };
+        let regular = match fs::symlink_metadata(cwd.join(path)) {
+            Ok(metadata) => metadata.is_file(),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
+            Err(error) => return Err(error.into()),
+        };
+        if !path.starts_with("src/") || !path.ends_with(".rs") || !regular {
+            return Ok(Err("patch_out_of_scope"));
+        }
+        paths.push(path.to_owned());
+    }
+    Ok(if paths.is_empty() {
+        Err("missing_patch")
+    } else {
+        Ok(paths)
+    })
+}
+
 async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
     command.stdout(Stdio::null()).stderr(Stdio::null());
     let mut child = tokio::process::Command::from(command)
@@ -385,5 +607,45 @@ mod tests {
         assert_eq!(outcome("none"), "missing_answer");
         fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
         assert_eq!(outcome(right), "modified_workspace");
+    }
+
+    #[test]
+    fn counts_passing_tests_across_binaries() {
+        let output = "running 2 tests\ntest a ... ok\n\
+            test result: FAILED. 1 passed; 1 failed; 0 ignored\n\
+            test result: ok. 10 passed; 0 failed; 0 ignored\n99 passed elsewhere\n";
+        assert_eq!(passing_tests(output), 11);
+        assert_eq!(passing_tests("error: could not compile"), 0);
+    }
+
+    #[test]
+    fn cargo_patches_may_only_change_rust_sources() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let repo = TempDir::new().unwrap();
+        let cwd = repo.path();
+        write_sources(cwd);
+        fs::write(cwd.join("build.rs"), "fn main() {}").unwrap();
+        git_args(&env, cwd, &["init", "-q"]).unwrap();
+        let revision = super::super::snapshot(&env, cwd).unwrap();
+        fs::create_dir(cwd.join(".tokensave")).unwrap();
+        fs::write(cwd.join(".tokensave/index.db"), "index").unwrap();
+        let sources = || {
+            let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
+            patched_sources(cwd, &tracked, &untracked).unwrap()
+        };
+        assert_eq!(sources(), Err("missing_patch"));
+        fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
+        fs::remove_file(cwd.join("src/b.rs")).unwrap();
+        fs::write(cwd.join("src/new.rs"), "fn added() {}").unwrap();
+        assert_eq!(
+            sources(),
+            Ok(vec![
+                "src/a.rs".into(),
+                "src/b.rs".into(),
+                "src/new.rs".into()
+            ])
+        );
+        fs::write(cwd.join("build.rs"), "fn changed() {}").unwrap();
+        assert_eq!(sources(), Err("patch_out_of_scope"));
     }
 }
