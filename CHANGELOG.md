@@ -26,8 +26,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Guided arm for the agent pilot.** `tokensave-bench agent` accepts
   `--guided`, which adds a TokenSave arm with the rules text from
-  `tokensave install`. Reports compare it with the TokenSave and baseline arms
-  (Refs #3).
+  `tokensave install`. Rules installation uses the configured timeout.
+  Reports compare the guided arm with the TokenSave and baseline arms (Refs #3).
 - **Code search task for the agent pilot.** `tokensave-bench agent` accepts
   `--task`. `source-reader-callers` asks for a function described by behavior
   and all of its production callers in `tokensave-core`, and grades the exact

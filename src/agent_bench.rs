@@ -34,7 +34,7 @@ type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 pub enum AgentCommand {
     /// Print the pinned task, run order and budget without starting the agent.
     Plan(PlanOptions),
-    /// Fetch the pinned task, then run and grade both arms.
+    /// Fetch the pinned task, then run and grade the selected arms.
     Run {
         #[command(flatten)]
         plan: PlanOptions,
@@ -48,6 +48,7 @@ pub enum AgentCommand {
         claude: PathBuf,
         #[arg(long, default_value = "rustc")]
         rustc: PathBuf,
+        /// Time limit in seconds for each agent call and guided rules installation.
         #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
         timeout_seconds: u64,
         /// Defaults to the task's turn limit.
@@ -66,7 +67,7 @@ pub enum AgentCommand {
 
 #[derive(Args, Serialize)]
 pub struct PlanOptions {
-    /// Pinned task to run in both arms.
+    /// Pinned task to run in every arm.
     #[arg(long, value_enum, default_value_t = TaskId::BuildLockPackageFields)]
     task: TaskId,
     /// Add an arm with the rules text that `tokensave install` writes for Claude Code.
@@ -371,13 +372,17 @@ fn snapshot(env: &IsolatedEnv, cwd: &Path) -> PilotResult<String> {
 
 /// Returns the rules text the TokenSave binary installs for Claude Code. The
 /// install runs in a disposable home and changes no real configuration.
-fn install_rules(tokensave: &Path) -> PilotResult<String> {
+async fn install_rules(tokensave: &Path, timeout: Duration) -> PilotResult<String> {
     let env = IsolatedEnv::new("balanced")?;
     let cwd = TempDir::with_prefix("tokensave-agent-rules-")?;
     fs::create_dir_all(env.home.join(".claude"))?;
-    let output = isolated(tokensave, &env, cwd.path())
+    let mut command = tokio::process::Command::from(isolated(tokensave, &env, cwd.path()));
+    command
         .args(["install", "--agent", "claude", "--git-hook", "no"])
-        .output()?;
+        .kill_on_drop(true);
+    let output = tokio::time::timeout(timeout, command.output())
+        .await
+        .map_err(|_| "timed out installing TokenSave rules for Claude Code")??;
     if !output.status.success() {
         return Err(format!(
             "tokensave install failed: {}",
@@ -441,11 +446,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         task.revision,
     )?;
     let snapshot_revision = snapshot(&setup, source.path())?;
-    let rules = pilot
-        .plan
-        .guided
-        .then(|| install_rules(&pilot.tokensave))
-        .transpose()?;
+    let rules = if pilot.plan.guided {
+        let timeout = Duration::from_secs(pilot.timeout_seconds);
+        Some(install_rules(&pilot.tokensave, timeout).await?)
+    } else {
+        None
+    };
     let mut out = File::options()
         .write(true)
         .create_new(true)
@@ -792,6 +798,25 @@ fn compare(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn guided_rules_install_times_out() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let work = TempDir::new().unwrap();
+        let installer = work.path().join("tokensave");
+        fs::write(&installer, "#!/bin/sh\nexec sleep 30\n").unwrap();
+        fs::set_permissions(&installer, fs::Permissions::from_mode(0o700)).unwrap();
+
+        let error = install_rules(&installer, Duration::from_secs(1))
+            .await
+            .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "timed out installing TokenSave rules for Claude Code"
+        );
+    }
 
     #[test]
     fn plan_keeps_pairs_adjacent_and_reserves_preflight() {
