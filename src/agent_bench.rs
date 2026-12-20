@@ -48,6 +48,9 @@ pub enum AgentCommand {
         claude: PathBuf,
         #[arg(long, default_value = "rustc")]
         rustc: PathBuf,
+        /// Cargo used to grade tasks with Cargo tests.
+        #[arg(long, default_value = "cargo")]
+        cargo: PathBuf,
         #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
         timeout_seconds: u64,
         /// Defaults to the task's turn limit.
@@ -196,6 +199,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             tokensave,
             claude,
             rustc,
+            cargo,
             timeout_seconds,
             max_turns,
             out,
@@ -209,6 +213,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 tokensave,
                 claude,
                 rustc,
+                cargo,
                 timeout_seconds,
                 max_turns: max_turns.unwrap_or(task.max_turns),
                 out,
@@ -229,6 +234,7 @@ struct Pilot {
     tokensave: PathBuf,
     claude: PathBuf,
     rustc: PathBuf,
+    cargo: PathBuf,
     timeout_seconds: u64,
     max_turns: u64,
     out: PathBuf,
@@ -409,7 +415,12 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let api_key = std::env::var_os("ANTHROPIC_API_KEY")
         .filter(|key| !key.is_empty())
         .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
-    for path in [&mut pilot.tokensave, &mut pilot.claude, &mut pilot.rustc] {
+    for path in [
+        &mut pilot.tokensave,
+        &mut pilot.claude,
+        &mut pilot.rustc,
+        &mut pilot.cargo,
+    ] {
         if path.components().count() > 1 {
             *path = std::path::absolute(&*path)?;
         }
@@ -435,6 +446,21 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         task.revision,
     )?;
     let snapshot_revision = snapshot(&setup, source.path())?;
+    let cargo_grader = match &task.check {
+        Check::CargoTests(tests) => {
+            eprintln!("building the grader and checking it against the unpatched revision");
+            Some(
+                grader::CargoGrader::prepare(
+                    tests,
+                    &pilot.cargo,
+                    source.path(),
+                    &snapshot_revision,
+                )
+                .await?,
+            )
+        }
+        _ => None,
+    };
     let rules = pilot
         .plan
         .guided
@@ -543,6 +569,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                     )?;
                     answer_score = score;
                     outcome
+                }
+                Check::CargoTests(_) => {
+                    let grader = cargo_grader.as_ref().ok_or("missing Cargo grader")?;
+                    grader.grade(cwd, &setup, &snapshot_revision).await?
                 }
             }
         };

@@ -11,6 +11,8 @@ pub(super) enum TaskId {
     BuildLockPackageFields,
     /// Find a function from its behavior, then every production caller.
     SourceReaderCallers,
+    /// Find and fix a real bug from its symptom.
+    JavaEnumMembers,
 }
 
 pub(super) enum Check {
@@ -18,6 +20,19 @@ pub(super) enum Check {
     Patch,
     /// Compare the final answer with the exact set of `path::function` entries.
     Answer(&'static [&'static str]),
+    /// Run held-out and existing Cargo tests against the changed sources.
+    CargoTests(CargoTests),
+}
+
+/// Integration tests that grade a patch to `src/`.
+pub(super) struct CargoTests {
+    /// Held-out test source, written to `tests/` outside the trial checkout.
+    pub(super) held_out: &'static str,
+    /// Existing integration tests that must keep passing.
+    pub(super) regression: &'static [&'static str],
+    /// Passing tests before any change. The grader verifies this first.
+    pub(super) passes_before: u64,
+    pub(super) passes_after: u64,
 }
 
 pub(super) struct Task {
@@ -35,6 +50,28 @@ pub(super) struct Task {
     pub(super) max_turns: u64,
     pub(super) trial_budget_cents: u64,
 }
+
+/// The server's core read-only tools. Both arms use the same built-in tools to
+/// edit, and neither can run code.
+const READ_ONLY_TOOLS: &[&str] = &[
+    "mcp__tokensave__tokensave_body",
+    "mcp__tokensave__tokensave_callees",
+    "mcp__tokensave__tokensave_callers",
+    "mcp__tokensave__tokensave_context",
+    "mcp__tokensave__tokensave_files",
+    "mcp__tokensave__tokensave_impact",
+    "mcp__tokensave__tokensave_read",
+    "mcp__tokensave__tokensave_search",
+    "mcp__tokensave__tokensave_status",
+];
+
+/// `tokensave_more` only lists further tools. Those include tools that edit
+/// files or run tests.
+const OTHER_TOOLS: &[&str] = &[
+    "mcp__tokensave__tokensave_more",
+    "mcp__tokensave__tokensave_multi_str_replace",
+    "mcp__tokensave__tokensave_str_replace",
+];
 
 const BUILD_LOCK_PACKAGE_FIELDS: Task = Task {
     id: "build-lock-package-fields",
@@ -70,23 +107,8 @@ const SOURCE_READER_CALLERS: Task = Task {
         function, each written as path/from/repository/root.rs::function_name using the bare \
         function name.",
     tools: "Read,Grep,Glob,ToolSearch",
-    mcp_allowed: &[
-        "mcp__tokensave__tokensave_body",
-        "mcp__tokensave__tokensave_callees",
-        "mcp__tokensave__tokensave_callers",
-        "mcp__tokensave__tokensave_context",
-        "mcp__tokensave__tokensave_files",
-        "mcp__tokensave__tokensave_impact",
-        "mcp__tokensave__tokensave_read",
-        "mcp__tokensave__tokensave_search",
-        "mcp__tokensave__tokensave_status",
-    ],
-    // `tokensave_more` only lists further tools, which include edit tools.
-    mcp_denied: &[
-        "mcp__tokensave__tokensave_more",
-        "mcp__tokensave__tokensave_multi_str_replace",
-        "mcp__tokensave__tokensave_str_replace",
-    ],
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
     check: Check::Answer(&[
         "src/context/builder.rs::find_exact_source_candidates",
         "src/extraction_worker.rs::process_request",
@@ -102,11 +124,40 @@ const SOURCE_READER_CALLERS: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
+/// is that commit's regression test.
+const JAVA_ENUM_MEMBERS: Task = Task {
+    id: "java-enum-members",
+    repository: "https://github.com/tokensave-dev/tokensave-core.git",
+    revision: "ec68b890f7b5f89735e67ce4ea1171a0f1028fab",
+    prompt: "Fix a bug in this Rust repository, which indexes source code into a graph of \
+        symbols and calls. After indexing a Java project, an enum and its constants are in the \
+        graph, but whatever the enum declares after its constants is missing: fields, \
+        constructors, methods and nested types. A method that is called only from an enum's \
+        method therefore shows no callers. The interfaces that an enum implements are not \
+        recorded either. Enum members and implemented interfaces must be recorded the same \
+        way as those of a Java class, with the enum as the parent, including for enums nested \
+        in other types. Find the cause and fix it. Change only Rust files under src/. You \
+        cannot compile or run code, so check your edit against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        held_out: include_str!("held_out/java_enum_members_test.rs"),
+        regression: &["java_nested_class_test", "qualified_name_test"],
+        passes_before: 10,
+        passes_after: 12,
+    }),
+    max_turns: 40,
+    trial_budget_cents: 30,
+};
+
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
             Self::BuildLockPackageFields => &BUILD_LOCK_PACKAGE_FIELDS,
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
+            Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
         }
     }
 }
@@ -135,5 +186,23 @@ mod tests {
             let (path, function) = entry.split_once("::").unwrap();
             assert!(!task.prompt.contains(path) && !task.prompt.contains(function));
         }
+    }
+
+    #[test]
+    fn bug_prompt_describes_the_symptom_without_locating_it() {
+        let task = TaskId::JavaEnumMembers.task();
+        for hint in [
+            "java_extractor",
+            "extraction",
+            "extract",
+            "enum_body",
+            ".rs",
+        ] {
+            assert!(!task.prompt.contains(hint), "{hint}");
+        }
+        assert_eq!(
+            task.mcp_allowed,
+            TaskId::SourceReaderCallers.task().mcp_allowed
+        );
     }
 }

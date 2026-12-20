@@ -106,8 +106,8 @@ held-out grader. Set `ANTHROPIC_API_KEY` for live runs. Use
 ```
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
-and one isolation preflight. It reserves 105 cents for the patch task and 154
-cents for the search task. Set
+and one isolation preflight. It reserves 105 cents for the patch task, 154
+cents for the search task and 210 cents for the bug task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -118,17 +118,28 @@ Select a pinned task with `--task` on `plan` and `run`:
 |---|---|---|---|
 | `build-lock-package-fields` (default) | `tokensave-benchmarks` | Patch a function that the prompt names | Held-out Rust tests |
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
+| `java-enum-members` | `tokensave-core` | Find and fix a real bug from its symptom | Held-out and existing Cargo tests |
 
-The search task is read-only in both arms. The TokenSave arm gets only the
-server's nine core read-only tools, without its edit tools or `tokensave_more`.
+In the last two tasks, the TokenSave arms get only the server's nine core
+read-only tools, without its edit tools or `tokensave_more`. The search task is
+read-only in every arm.
 The last JSON array in the answer is graded. A partial or extra answer is
 `wrong_answer`. An answer with invalid JSON, or an entry that does not name a file in
 the checkout and a function, is `malformed_answer`, which does not count as a
 success. `answer_score` records the expected, correct, unexpected and malformed
 counts, and how many expected function names appeared with any path. It omits
 the answer text. Use a separate output file for each task.
-Each agent call is limited to 12 turns and 15 cents for the patch task, and to
-30 turns and 22 cents for the search task. Set `--max-turns` on `run` to change
+
+The bug task starts from the parent of an upstream fix and uses that fix's
+regression test, which the agent never sees. Every arm edits with the built-in
+tools and none can run code. Before any agent call, the runner builds the
+unpatched revision and checks that the held-out tests fail there and the
+existing tests pass. This needs Cargo, the toolchain that the task repository
+pins, network access for crates that are not cached, and about 1.5 GB in the
+temporary directory. Set `TMPDIR` if that directory is small.
+
+Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
+and 22 cents for the search task, and 40 turns and 30 cents for the bug task. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
