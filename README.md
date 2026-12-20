@@ -120,8 +120,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
+| `undecided-calls` | `tokensave-core` | Find and fix a real bug that needs changes in two files | Held-out and existing Cargo tests |
 
-In the last three tasks, the TokenSave arms get only the server's nine core
+In the last four tasks, the TokenSave arms get only the server's nine core
 read-only tools, without its edit tools or `tokensave_more`. The search task is
 read-only in every arm.
 The last JSON array in the answer is graded. A partial or extra answer is
