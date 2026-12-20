@@ -2,6 +2,7 @@
 //! in separate temporary directories.
 
 mod grader;
+mod task;
 mod trace;
 
 use std::collections::BTreeMap;
@@ -21,19 +22,10 @@ use tokio::io::AsyncBufReadExt;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use task::{Check, Task, TaskId};
 use trace::Trace;
 
-const REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-benchmarks.git";
-const REVISION: &str = "9074e37852f1a09d30a39d2ef88f1ac27f96c709";
 const MODEL: &str = "claude-haiku-4-5-20251001";
-const TASK: &str = "build-lock-package-fields";
-const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries with \
-    different whitespace around equals must yield the same package name, version and \
-    registry source as ordinary Cargo-generated entries. Match the exact requested name \
-    and only read top-level fields within its package table. Preserve the current return \
-    values for a missing package and for absent version/source fields, and keep the \
-    build script dependency-free. Change only build.rs.";
-const TOOLS: &str = "Read,Grep,Glob,Edit,Write,ToolSearch";
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
@@ -47,8 +39,9 @@ pub enum AgentCommand {
         #[command(flatten)]
         plan: PlanOptions,
         /// Local Git mirror or URL for the pinned task repository.
-        #[arg(long, default_value = REPOSITORY)]
-        repo_source: String,
+        /// Defaults to the task's upstream repository.
+        #[arg(long)]
+        repo_source: Option<String>,
         #[arg(long, default_value = "tokensave")]
         tokensave: PathBuf,
         #[arg(long, default_value = "claude")]
@@ -57,8 +50,9 @@ pub enum AgentCommand {
         rustc: PathBuf,
         #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
         timeout_seconds: u64,
-        #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u64).range(1..))]
-        max_turns: u64,
+        /// Defaults to the task's turn limit.
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+        max_turns: Option<u64>,
         /// New JSONL file for the manifest and trial records.
         #[arg(long)]
         out: PathBuf,
@@ -72,14 +66,19 @@ pub enum AgentCommand {
 
 #[derive(Args, Serialize)]
 pub struct PlanOptions {
+    /// Pinned task to run in both arms.
+    #[arg(long, value_enum, default_value_t = TaskId::BuildLockPackageFields)]
+    task: TaskId,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
     seed: u64,
-    #[arg(long, default_value_t = 15, value_parser = clap::value_parser!(u64).range(1..=100_000))]
-    trial_budget_cents: u64,
-    #[arg(long, default_value_t = 105, value_parser = clap::value_parser!(u64).range(1..))]
-    total_budget_cents: u64,
+    /// Defaults to the task's limit per agent call.
+    #[arg(long, value_parser = clap::value_parser!(u64).range(1..=100_000))]
+    trial_budget_cents: Option<u64>,
+    /// Defaults to three pairs and the preflight at the task's limit.
+    #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+    total_budget_cents: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd, Serialize, Deserialize)]
@@ -96,9 +95,27 @@ struct Trial {
 }
 
 impl PlanOptions {
+    /// Fills unset limits from the task so that output records the values used.
+    fn resolve(mut self) -> Self {
+        let default = self.task.task().trial_budget_cents;
+        self.trial_budget_cents.get_or_insert(default);
+        self.total_budget_cents.get_or_insert(default * 7);
+        self
+    }
+
+    fn trial_budget(&self) -> u64 {
+        self.trial_budget_cents
+            .unwrap_or(self.task.task().trial_budget_cents)
+    }
+
+    fn total_budget(&self) -> u64 {
+        self.total_budget_cents
+            .unwrap_or(self.task.task().trial_budget_cents * 7)
+    }
+
     fn schedule(&self) -> PilotResult<(Vec<Trial>, u64)> {
-        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget_cents;
-        if reserved > self.total_budget_cents {
+        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget();
+        if reserved > self.total_budget() {
             return Err(format!(
                 "plan reserves {reserved} cents including preflight, above the total budget"
             )
@@ -135,13 +152,17 @@ pub async fn dispatch(command: AgentCommand) -> Result<(), String> {
 async fn execute(command: AgentCommand) -> PilotResult<()> {
     match command {
         AgentCommand::Plan(options) => {
+            let options = options.resolve();
             let (schedule, reserved) = options.schedule()?;
+            let task = options.task.task();
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
-                    "model": MODEL, "task": TASK, "revision": REVISION,
-                    "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
-                    "options": options, "reserved_cents": reserved, "trials": schedule,
+                    "model": MODEL, "task": task.id, "repository": task.repository,
+                    "revision": task.revision,
+                    "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
+                    "options": options, "max_turns": task.max_turns,
+                    "reserved_cents": reserved, "trials": schedule,
                 }))?
             );
         }
@@ -155,14 +176,17 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             max_turns,
             out,
         } => {
+            let plan = plan.resolve();
+            let task = plan.task.task();
             run(Pilot {
                 plan,
-                repo_source,
+                task,
+                repo_source: repo_source.unwrap_or_else(|| task.repository.to_owned()),
                 tokensave,
                 claude,
                 rustc,
                 timeout_seconds,
-                max_turns,
+                max_turns: max_turns.unwrap_or(task.max_turns),
                 out,
             })
             .await?;
@@ -176,6 +200,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
 
 struct Pilot {
     plan: PlanOptions,
+    task: &'static Task,
     repo_source: String,
     tokensave: PathBuf,
     claude: PathBuf,
@@ -191,6 +216,9 @@ struct Record {
     outcome: String,
     index_ms: Option<u128>,
     charged_cents: u64,
+    /// Set for tasks graded on the final answer. Holds counts only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    answer_score: Option<grader::AnswerScore>,
     metrics: Trace,
 }
 
@@ -329,6 +357,7 @@ fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String>
 
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
+    let task = pilot.task;
     let api_key = std::env::var_os("ANTHROPIC_API_KEY")
         .filter(|key| !key.is_empty())
         .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
@@ -355,7 +384,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &setup,
         source.path(),
         OsStr::new(&pilot.repo_source),
-        REVISION,
+        task.revision,
     )?;
     let snapshot_revision = snapshot(&setup, source.path())?;
     let mut out = File::options()
@@ -365,9 +394,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     write_record(
         &mut out,
         &json!({
-            "schema": "tokensave-agent-pilot/1", "task": TASK, "revision": REVISION,
+            "schema": "tokensave-agent-pilot/1", "task": task.id,
+            "repository": task.repository, "revision": task.revision,
             "snapshot_revision": snapshot_revision, "requested_model": MODEL,
-            "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
+            "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
             "claude_version": claude_version, "tokensave_version": tokensave_version,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
@@ -393,7 +423,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         true,
     )
     .await?;
-    let mut charged = preflight.charge(pilot.plan.trial_budget_cents);
+    let mut charged = preflight.charge(pilot.plan.trial_budget());
     let verified = preflight.finished()
         && preflight.answer.trim() == "NONE"
         && preflight.treatment_matches(Arm::Baseline) == Some(true);
@@ -405,7 +435,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
     }
     for trial in schedule {
-        if pilot.plan.total_budget_cents.saturating_sub(charged) < pilot.plan.trial_budget_cents {
+        if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
                 "stopped at the estimated spend limit; completed records are in the output file"
                     .into(),
@@ -430,13 +460,29 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             None
         };
         let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
-        charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
+        charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
+        let mut answer_score = None;
         let outcome = if !metrics.finished() {
             "agent_failed"
         } else if metrics.treatment_matches(trial.arm) != Some(true) {
             TREATMENT_MISMATCH
         } else {
-            grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+            match task.check {
+                Check::Patch => {
+                    grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+                }
+                Check::Answer(expected) => {
+                    let (outcome, score) = grader::grade_answer(
+                        cwd,
+                        &setup,
+                        &snapshot_revision,
+                        &metrics.answer,
+                        expected,
+                    )?;
+                    answer_score = score;
+                    outcome
+                }
+            }
         };
         write_record(
             &mut out,
@@ -445,12 +491,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 outcome: outcome.into(),
                 index_ms,
                 charged_cents: charged,
+                answer_score,
                 metrics,
             },
         )?;
         eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
     }
-    if charged > pilot.plan.total_budget_cents {
+    if charged > pilot.plan.total_budget() {
         return Err("reported estimated spend exceeded the total budget".into());
     }
     Ok(())
@@ -479,13 +526,13 @@ async fn run_agent(
     let prompt = if preflight {
         "List the headings of any rules, CLAUDE.md, AGENTS.md or memory files loaded into your context. If there are none reply exactly NONE. Use no tools."
     } else {
-        PROMPT
+        pilot.task.prompt
     };
-    let tools = if preflight { "" } else { TOOLS };
+    let tools = if preflight { "" } else { pilot.task.tools };
     let budget = format!(
         "{}.{:02}",
-        pilot.plan.trial_budget_cents / 100,
-        pilot.plan.trial_budget_cents % 100
+        pilot.plan.trial_budget() / 100,
+        pilot.plan.trial_budget() % 100
     );
     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
     let mut command = isolated(&pilot.claude, env, cwd);
@@ -527,10 +574,12 @@ async fn run_agent(
             "Edit",
             "Write",
             "ToolSearch",
-            "mcp__tokensave",
         ])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
+        .args(pilot.task.mcp_allowed);
+    if !pilot.task.mcp_denied.is_empty() {
+        command.arg("--disallowedTools").args(pilot.task.mcp_denied);
+    }
+    command.stdout(Stdio::piped()).stderr(Stdio::null());
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)
@@ -645,10 +694,11 @@ mod tests {
     #[test]
     fn plan_keeps_pairs_adjacent_and_reserves_preflight() {
         let mut options = PlanOptions {
+            task: TaskId::BuildLockPackageFields,
             repetitions: 3,
             seed: 948,
-            trial_budget_cents: 15,
-            total_budget_cents: 105,
+            trial_budget_cents: None,
+            total_budget_cents: None,
         };
         let (schedule, reserved) = options.schedule().unwrap();
         assert_eq!(reserved, 105);
@@ -658,8 +708,17 @@ mod tests {
             assert_ne!(pair[0].arm, pair[1].arm);
             assert_eq!(pair[0].arm == Arm::Baseline, pair[0].repetition % 2 == 0);
         }
-        options.total_budget_cents = 104;
+        options.total_budget_cents = Some(104);
         assert!(options.schedule().is_err());
+
+        options.task = TaskId::SourceReaderCallers;
+        options.total_budget_cents = None;
+        assert_eq!(options.schedule().unwrap().1, 154);
+        options.trial_budget_cents = Some(10);
+        assert_eq!(options.schedule().unwrap().1, 70);
+        let resolved = options.resolve();
+        assert_eq!(resolved.trial_budget_cents, Some(10));
+        assert_eq!(resolved.total_budget_cents, Some(154));
     }
 
     #[test]
@@ -698,6 +757,7 @@ mod tests {
                     outcome: outcome.into(),
                     index_ms: None,
                     charged_cents: 1,
+                    answer_score: None,
                     metrics,
                 },
             )
@@ -770,6 +830,7 @@ mod tests {
                         outcome: if baseline { "pass" } else { "agent_failed" }.into(),
                         index_ms: None,
                         charged_cents: 2,
+                        answer_score: None,
                         metrics,
                     },
                 )
