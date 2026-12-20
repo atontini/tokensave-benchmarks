@@ -765,6 +765,7 @@ fn report(input: &Path) -> PilotResult<Value> {
     if manifest["schema"] != "tokensave-agent-pilot/1" {
         return Err("unrecognized agent result schema".into());
     }
+    let compares_rules = manifest["candidate_rules"].is_object();
     let mut records: BTreeMap<u32, BTreeMap<Arm, Record>> = BTreeMap::new();
     let mut preflight = None;
     for line in lines {
@@ -786,9 +787,6 @@ fn report(input: &Path) -> PilotResult<Value> {
         }
     }
     let mut summaries = BTreeMap::new();
-    let compares_rules = records
-        .values()
-        .any(|arms| arms.contains_key(&Arm::TokensaveCandidate));
     for arm in [
         Arm::Baseline,
         Arm::Tokensave,
@@ -1122,7 +1120,11 @@ mod tests {
         let work = TempDir::new().unwrap();
         let path = work.path().join("results.jsonl");
         let mut file = File::create(&path).unwrap();
-        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        write_record(
+            &mut file,
+            &json!({"schema": "tokensave-agent-pilot/1", "candidate_rules": null}),
+        )
+        .unwrap();
         for (arm, outcome, calls) in [
             (Arm::Baseline, "wrong_answer", 0),
             (Arm::Tokensave, "pass", 0),
@@ -1213,7 +1215,14 @@ mod tests {
         let work = TempDir::new().unwrap();
         let path = work.path().join("results.jsonl");
         let mut file = File::create(&path).unwrap();
-        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        write_record(
+            &mut file,
+            &json!({
+                "schema": "tokensave-agent-pilot/1",
+                "candidate_rules": {"source": "--compare-rules"},
+            }),
+        )
+        .unwrap();
         for (arm, outcome, calls) in [
             (Arm::TokensaveGuided, "check_failed", 0),
             (Arm::TokensaveCandidate, "pass", 3),
@@ -1246,6 +1255,47 @@ mod tests {
         let metrics = &summary["rules_comparison"]["paired_summary"]["metrics"];
         assert_eq!(metrics["tokensave_calls"]["mean"], 3.0);
         assert_eq!(metrics["success"]["mean"], 1.0);
+    }
+
+    #[test]
+    fn interrupted_rules_run_preserves_comparison_mode() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(
+            &mut file,
+            &json!({
+                "schema": "tokensave-agent-pilot/1",
+                "candidate_rules": {"source": "--compare-rules"},
+            }),
+        )
+        .unwrap();
+
+        let summary = report(&path).unwrap();
+        assert_eq!(summary["arms"], json!({}));
+        assert_eq!(summary["rules_comparison"]["complete_pairs"], json!([]));
+
+        write_record(
+            &mut file,
+            &Record {
+                trial: Trial {
+                    arm: Arm::TokensaveGuided,
+                    repetition: 0,
+                },
+                outcome: "pass".into(),
+                index_ms: None,
+                charged_cents: 1,
+                answer_score: None,
+                metrics: Trace::default(),
+            },
+        )
+        .unwrap();
+
+        let summary = report(&path).unwrap();
+        let arms: Vec<_> = summary["arms"].as_object().unwrap().keys().collect();
+        assert_eq!(arms, ["tokensave_guided"]);
+        assert!(summary.get("guided_comparisons").is_none());
+        assert_eq!(summary["rules_comparison"]["complete_pairs"], json!([]));
     }
 
     #[test]
