@@ -120,17 +120,17 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
-| `undecided-calls` | `tokensave-core` | Find and fix a real bug that needs changes in two files | Held-out and existing Cargo tests |
+| `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 
-In the last four tasks, the TokenSave arms get only the server's nine core
-read-only tools, without its edit tools or `tokensave_more`. The search task is
-read-only in every arm.
-The last JSON array in the answer is graded. A partial or extra answer is
-`wrong_answer`. An answer with invalid JSON, or an entry that does not name a file in
-the checkout and a function, is `malformed_answer`, which does not count as a
-success. `answer_score` records the expected, correct, unexpected and malformed
-counts, and how many expected function names appeared with any path. It omits
-the answer text. Use a separate output file for each task.
+For the search task and the three bug tasks, the TokenSave arms get only the
+server's nine core read-only tools. The search task is read-only in every arm.
+The grader reads the last JSON array in the search answer. A partial or extra
+answer is `wrong_answer`. An answer with invalid JSON, or an entry that does not
+name a file in the checkout and a function, is `malformed_answer`, which does
+not count as a success. `answer_score` records the expected, correct,
+unexpected and malformed counts, and how many expected function names
+appeared with any path. It omits the answer text. Use a separate output file
+for each task.
 
 Each bug task starts from the parent of an upstream fix and uses held-out tests
 from or adapted from that fix, which the agent never sees. Every arm edits with the built-in

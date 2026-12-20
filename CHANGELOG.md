@@ -24,9 +24,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
-- **Two-file bug task for the agent pilot.** `--task undecided-calls` asks the
-  agent to fix a real `tokensave-core` bug that needs changes in two files.
-  A patch that fixes only one of them fails (Refs #3).
+- **Stale call records task for the agent pilot.** `--task undecided-calls`
+  asks the agent to fix a `tokensave-core` bug in incremental updates and
+  full rebuilds. The grader checks that both operations discard stale records
+  and preserve records for existing callers (Refs #3).
 - **Bug tasks for the agent pilot.** `--task java-enum-members` and
   `--task worktree-config` ask the agent to find and fix a real `tokensave-core`
   bug from its symptom. Only the first symptom suggests the file. Held-out and

@@ -15,7 +15,7 @@ pub(super) enum TaskId {
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
     WorktreeConfig,
-    /// Find and fix a real bug that needs changes in two places.
+    /// Fix stale call records after incremental updates and full rebuilds.
     UndecidedCalls,
 }
 
@@ -185,9 +185,9 @@ const WORKTREE_CONFIG: Task = Task {
     trial_budget_cents: 45,
 };
 
-/// The revision is the parent of the upstream fix, `662e133`. A correct patch
-/// needs changes in `src/db/queries/nodes.rs` for incremental updates and in
-/// `src/db/queries/clear.rs` for a full rebuild. Either one alone fails.
+/// The revision is the parent of the upstream fix, `662e133`. The two affected
+/// paths run through `src/db/queries/nodes.rs` for incremental updates and
+/// `src/db/queries/clear.rs` for a full rebuild.
 const UNDECIDED_CALLS: Task = Task {
     id: "undecided-calls",
     repository: "https://github.com/tokensave-dev/tokensave-core.git",
@@ -209,7 +209,7 @@ const UNDECIDED_CALLS: Task = Task {
         held_out: include_str!("held_out/undecided_calls_test.rs"),
         regression: &["csharp_overload_partial_test", "qualified_name_test"],
         passes_before: 7,
-        passes_after: 11,
+        passes_after: 12,
     }),
     max_turns: 40,
     trial_budget_cents: 45,
