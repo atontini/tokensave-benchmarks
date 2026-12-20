@@ -83,6 +83,10 @@ pub struct PlanOptions {
     #[arg(long, value_name = "FILE", conflicts_with = "guided")]
     #[serde(skip)]
     compare_rules: Option<PathBuf>,
+    /// Run only these arms, as a comma-separated list of at least two.
+    #[arg(long, value_enum, value_delimiter = ',', conflicts_with_all = ["guided", "compare_rules"])]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    arms: Option<Vec<Arm>>,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
@@ -95,14 +99,18 @@ pub struct PlanOptions {
     total_budget_cents: Option<u64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd, Serialize, Deserialize, clap::ValueEnum,
+)]
 #[serde(rename_all = "snake_case")]
+#[value(rename_all = "snake_case")]
 enum Arm {
     Baseline,
     Tokensave,
     /// TokenSave plus the rules text that `tokensave install` writes.
     TokensaveGuided,
     /// TokenSave plus the rules text from `--compare-rules`.
+    #[value(skip)]
     TokensaveCandidate,
 }
 
@@ -122,6 +130,13 @@ impl PlanOptions {
     fn arms(&self) -> Vec<Arm> {
         if self.compare_rules.is_some() {
             return vec![Arm::TokensaveGuided, Arm::TokensaveCandidate];
+        }
+        if let Some(selected) = &self.arms {
+            // The order on the command line must not change the schedule.
+            let mut arms = selected.clone();
+            arms.sort_unstable();
+            arms.dedup();
+            return arms;
         }
         let mut arms = vec![Arm::Baseline, Arm::Tokensave];
         if self.guided {
@@ -153,6 +168,9 @@ impl PlanOptions {
     }
 
     fn schedule(&self) -> PilotResult<(Vec<Trial>, u64)> {
+        if self.arms().len() < 2 {
+            return Err("--arms needs at least two different arms".into());
+        }
         let reserved =
             (u64::from(self.repetitions) * self.arms().len() as u64 + 1) * self.trial_budget();
         if reserved > self.total_budget() {
@@ -176,7 +194,7 @@ impl PlanOptions {
             .enumerate()
             .flat_map(|(position, repetition)| {
                 let mut arms = self.arms();
-                let shift = if self.guided || self.compare_rules.is_some() {
+                let shift = if self.guided || self.compare_rules.is_some() || self.arms.is_some() {
                     // Advance by scheduled position, not by repetition ID, so that
                     // every arm takes each position once per full rotation.
                     let count = arms.len() as u64;
@@ -766,6 +784,8 @@ fn report(input: &Path) -> PilotResult<Value> {
         return Err("unrecognized agent result schema".into());
     }
     let compares_rules = manifest["candidate_rules"].is_object();
+    // Null unless the run used `--arms`.
+    let selected: Option<Vec<Arm>> = serde_json::from_value(manifest["plan"]["arms"].clone())?;
     let mut records: BTreeMap<u32, BTreeMap<Arm, Record>> = BTreeMap::new();
     let mut preflight = None;
     for line in lines {
@@ -797,7 +817,8 @@ fn report(input: &Path) -> PilotResult<Value> {
             .values()
             .filter_map(|pair| pair.get(&arm))
             .partition(|record| record.outcome == HARNESS_ERROR);
-        let optional = compares_rules || !matches!(arm, Arm::Baseline | Arm::Tokensave);
+        let optional =
+            compares_rules || selected.is_some() || !matches!(arm, Arm::Baseline | Arm::Tokensave);
         if optional && trials.is_empty() && errors.is_empty() {
             continue;
         }
@@ -821,19 +842,32 @@ fn report(input: &Path) -> PilotResult<Value> {
         // The rules text is the only difference.
         let (pairs, summary) = compare(&records, Arm::TokensaveGuided, Arm::TokensaveCandidate);
         result["rules_comparison"] = json!({"complete_pairs": pairs, "paired_summary": summary});
-    } else if records
-        .values()
-        .any(|arms| arms.contains_key(&Arm::TokensaveGuided))
-    {
+    } else if selected.as_ref().map_or_else(
+        || {
+            records
+                .values()
+                .any(|arms| arms.contains_key(&Arm::TokensaveGuided))
+        },
+        |arms| arms.contains(&Arm::TokensaveGuided),
+    ) {
         // Against `tokensave`, the rules text is the only difference.
         let against = |reference| {
             let (pairs, summary) = compare(&records, reference, Arm::TokensaveGuided);
             json!({"complete_pairs": pairs, "paired_summary": summary})
         };
-        result["guided_comparisons"] = json!({
-            "against_tokensave": against(Arm::Tokensave),
-            "against_baseline": against(Arm::Baseline),
-        });
+        let mut comparisons = serde_json::Map::new();
+        for (name, reference) in [
+            ("against_tokensave", Arm::Tokensave),
+            ("against_baseline", Arm::Baseline),
+        ] {
+            if selected
+                .as_ref()
+                .is_none_or(|arms| arms.contains(&reference))
+            {
+                comparisons.insert(name.into(), against(reference));
+            }
+        }
+        result["guided_comparisons"] = comparisons.into();
     }
     Ok(result)
 }
@@ -917,6 +951,7 @@ mod tests {
             task: TaskId::BuildLockPackageFields,
             guided: false,
             compare_rules: None,
+            arms: None,
             repetitions: 3,
             seed: 948,
             trial_budget_cents: None,
@@ -1307,5 +1342,74 @@ mod tests {
         assert!(read_rules(&path).is_err());
         fs::write(&path, "Use TokenSave.\n").unwrap();
         assert_eq!(read_rules(&path).unwrap(), "Use TokenSave.\n");
+    }
+
+    #[derive(clap::Parser)]
+    struct PlanCli {
+        #[command(flatten)]
+        plan: PlanOptions,
+    }
+
+    fn parse_plan(args: &[&str]) -> Result<PlanOptions, clap::Error> {
+        use clap::Parser;
+        PlanCli::try_parse_from([&["plan"], args].concat()).map(|cli| cli.plan)
+    }
+
+    #[test]
+    fn selected_arms_alternate_and_reserve_only_their_budget() {
+        let plan = parse_plan(&["--arms", "tokensave_guided,baseline", "--repetitions", "2"]);
+        let plan = plan.unwrap();
+        let (schedule, reserved) = plan.schedule().unwrap();
+        assert_eq!(reserved, 5 * plan.trial_budget());
+        let first: Vec<_> = schedule.chunks_exact(2).map(|pair| pair[0].arm).collect();
+        assert!(first.contains(&Arm::Baseline) && first.contains(&Arm::TokensaveGuided));
+
+        let swapped = parse_plan(&["--arms", "baseline,tokensave_guided", "--repetitions", "2"]);
+        let (swapped, _) = swapped.unwrap().schedule().unwrap();
+        assert_eq!(json!(schedule), json!(swapped));
+
+        for single in ["baseline", "baseline,baseline"] {
+            assert!(parse_plan(&["--arms", single]).unwrap().schedule().is_err());
+        }
+        // The candidate arm needs a rules file, which only `--compare-rules` takes.
+        assert!(parse_plan(&["--arms", "baseline,tokensave_candidate"]).is_err());
+        assert!(parse_plan(&["--guided", "--arms", "baseline,tokensave"]).is_err());
+        assert!(parse_plan(&["--compare-rules", "f", "--arms", "baseline,tokensave"]).is_err());
+    }
+
+    #[test]
+    fn report_omits_arms_that_were_not_selected() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        let manifest = json!({"schema": "tokensave-agent-pilot/1",
+            "plan": {"arms": ["baseline", "tokensave_guided"]}});
+        write_record(&mut file, &manifest).unwrap();
+        // An interrupted run keeps its comparison.
+        let summary = report(&path).unwrap();
+        let empty = json!([]);
+        assert_eq!(summary["arms"], json!({}));
+        assert_eq!(
+            summary["guided_comparisons"]["against_baseline"]["complete_pairs"],
+            empty
+        );
+        for arm in [Arm::Baseline, Arm::TokensaveGuided] {
+            let record = Record {
+                trial: Trial { arm, repetition: 0 },
+                outcome: "pass".into(),
+                index_ms: None,
+                charged_cents: 1,
+                answer_score: None,
+                metrics: Trace::default(),
+            };
+            write_record(&mut file, &record).unwrap();
+        }
+        let summary = report(&path).unwrap();
+        let arms: Vec<_> = summary["arms"].as_object().unwrap().keys().collect();
+        assert_eq!(arms, ["baseline", "tokensave_guided"]);
+        let comparisons = summary["guided_comparisons"].as_object().unwrap();
+        assert_eq!(comparisons.keys().collect::<Vec<_>>(), ["against_baseline"]);
+        let pairs = &comparisons["against_baseline"]["complete_pairs"];
+        assert_eq!(pairs.as_array().unwrap().len(), 1);
     }
 }
