@@ -27,6 +27,8 @@ pub(super) struct Task {
     pub(super) prompt: &'static str,
     pub(super) tools: &'static str,
     pub(super) check: Check,
+    pub(super) max_turns: u64,
+    pub(super) trial_budget_cents: u64,
 }
 
 const BUILD_LOCK_PACKAGE_FIELDS: Task = Task {
@@ -41,6 +43,8 @@ const BUILD_LOCK_PACKAGE_FIELDS: Task = Task {
         build script dependency-free. Change only build.rs.",
     tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
     check: Check::Patch,
+    max_turns: 12,
+    trial_budget_cents: 15,
 };
 
 /// The prompt describes behavior and names no file or symbol. The expected set
@@ -69,6 +73,9 @@ const SOURCE_READER_CALLERS: Task = Task {
         "src/tokensave/indexing.rs::sync_single_files",
         "src/tokensave/indexing.rs::sync_with_lock",
     ]),
+    // Haiku 4.5 ran out of 12 turns in both arms and needed up to 27 to answer.
+    max_turns: 30,
+    trial_budget_cents: 22,
 };
 
 impl TaskId {

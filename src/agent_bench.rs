@@ -50,8 +50,9 @@ pub enum AgentCommand {
         rustc: PathBuf,
         #[arg(long, default_value_t = 900, value_parser = clap::value_parser!(u64).range(1..))]
         timeout_seconds: u64,
-        #[arg(long, default_value_t = 12, value_parser = clap::value_parser!(u64).range(1..))]
-        max_turns: u64,
+        /// Defaults to the task's turn limit.
+        #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+        max_turns: Option<u64>,
         /// New JSONL file for the manifest and trial records.
         #[arg(long)]
         out: PathBuf,
@@ -72,10 +73,12 @@ pub struct PlanOptions {
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
     seed: u64,
-    #[arg(long, default_value_t = 15, value_parser = clap::value_parser!(u64).range(1..=100_000))]
-    trial_budget_cents: u64,
-    #[arg(long, default_value_t = 105, value_parser = clap::value_parser!(u64).range(1..))]
-    total_budget_cents: u64,
+    /// Defaults to the task's limit per agent call.
+    #[arg(long, value_parser = clap::value_parser!(u64).range(1..=100_000))]
+    trial_budget_cents: Option<u64>,
+    /// Defaults to three pairs and the preflight at the task's limit.
+    #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+    total_budget_cents: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Ord, PartialOrd, Serialize, Deserialize)]
@@ -92,9 +95,27 @@ struct Trial {
 }
 
 impl PlanOptions {
+    /// Fills unset limits from the task so that output records the values used.
+    fn resolve(mut self) -> Self {
+        let default = self.task.task().trial_budget_cents;
+        self.trial_budget_cents.get_or_insert(default);
+        self.total_budget_cents.get_or_insert(default * 7);
+        self
+    }
+
+    fn trial_budget(&self) -> u64 {
+        self.trial_budget_cents
+            .unwrap_or(self.task.task().trial_budget_cents)
+    }
+
+    fn total_budget(&self) -> u64 {
+        self.total_budget_cents
+            .unwrap_or(self.task.task().trial_budget_cents * 7)
+    }
+
     fn schedule(&self) -> PilotResult<(Vec<Trial>, u64)> {
-        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget_cents;
-        if reserved > self.total_budget_cents {
+        let reserved = (u64::from(self.repetitions) * 2 + 1) * self.trial_budget();
+        if reserved > self.total_budget() {
             return Err(format!(
                 "plan reserves {reserved} cents including preflight, above the total budget"
             )
@@ -131,6 +152,7 @@ pub async fn dispatch(command: AgentCommand) -> Result<(), String> {
 async fn execute(command: AgentCommand) -> PilotResult<()> {
     match command {
         AgentCommand::Plan(options) => {
+            let options = options.resolve();
             let (schedule, reserved) = options.schedule()?;
             let task = options.task.task();
             println!(
@@ -139,7 +161,8 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                     "model": MODEL, "task": task.id, "repository": task.repository,
                     "revision": task.revision,
                     "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
-                    "options": options, "reserved_cents": reserved, "trials": schedule,
+                    "options": options, "max_turns": task.max_turns,
+                    "reserved_cents": reserved, "trials": schedule,
                 }))?
             );
         }
@@ -153,6 +176,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             max_turns,
             out,
         } => {
+            let plan = plan.resolve();
             let task = plan.task.task();
             run(Pilot {
                 plan,
@@ -162,7 +186,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 claude,
                 rustc,
                 timeout_seconds,
-                max_turns,
+                max_turns: max_turns.unwrap_or(task.max_turns),
                 out,
             })
             .await?;
@@ -399,7 +423,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         true,
     )
     .await?;
-    let mut charged = preflight.charge(pilot.plan.trial_budget_cents);
+    let mut charged = preflight.charge(pilot.plan.trial_budget());
     let verified = preflight.finished()
         && preflight.answer.trim() == "NONE"
         && preflight.treatment_matches(Arm::Baseline) == Some(true);
@@ -411,7 +435,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
     }
     for trial in schedule {
-        if pilot.plan.total_budget_cents.saturating_sub(charged) < pilot.plan.trial_budget_cents {
+        if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
                 "stopped at the estimated spend limit; completed records are in the output file"
                     .into(),
@@ -436,7 +460,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             None
         };
         let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
-        charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
+        charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let outcome = if !metrics.finished() {
             "agent_failed"
@@ -473,7 +497,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         )?;
         eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
     }
-    if charged > pilot.plan.total_budget_cents {
+    if charged > pilot.plan.total_budget() {
         return Err("reported estimated spend exceeded the total budget".into());
     }
     Ok(())
@@ -507,8 +531,8 @@ async fn run_agent(
     let tools = if preflight { "" } else { pilot.task.tools };
     let budget = format!(
         "{}.{:02}",
-        pilot.plan.trial_budget_cents / 100,
-        pilot.plan.trial_budget_cents % 100
+        pilot.plan.trial_budget() / 100,
+        pilot.plan.trial_budget() % 100
     );
     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
     let mut command = isolated(&pilot.claude, env, cwd);
@@ -671,8 +695,8 @@ mod tests {
             task: TaskId::BuildLockPackageFields,
             repetitions: 3,
             seed: 948,
-            trial_budget_cents: 15,
-            total_budget_cents: 105,
+            trial_budget_cents: None,
+            total_budget_cents: None,
         };
         let (schedule, reserved) = options.schedule().unwrap();
         assert_eq!(reserved, 105);
@@ -682,8 +706,17 @@ mod tests {
             assert_ne!(pair[0].arm, pair[1].arm);
             assert_eq!(pair[0].arm == Arm::Baseline, pair[0].repetition % 2 == 0);
         }
-        options.total_budget_cents = 104;
+        options.total_budget_cents = Some(104);
         assert!(options.schedule().is_err());
+
+        options.task = TaskId::SourceReaderCallers;
+        options.total_budget_cents = None;
+        assert_eq!(options.schedule().unwrap().1, 154);
+        options.trial_budget_cents = Some(10);
+        assert_eq!(options.schedule().unwrap().1, 70);
+        let resolved = options.resolve();
+        assert_eq!(resolved.trial_budget_cents, Some(10));
+        assert_eq!(resolved.total_budget_cents, Some(154));
     }
 
     #[test]

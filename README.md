@@ -106,7 +106,8 @@ held-out grader. Set `ANTHROPIC_API_KEY` for live runs. Use
 ```
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
-and one isolation preflight. It reserves 105 cents. Set
+and one isolation preflight. It reserves 105 cents for the patch task and 154
+cents for the search task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -121,6 +122,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 The search task is read-only in both arms. A partial or extra answer is
 `wrong_answer`, and `answer_score` records the expected, correct and unexpected
 counts without the answer text. Use a separate output file for each task.
+Each agent call is limited to 12 turns and 15 cents for the patch task, and to
+30 turns and 22 cents for the search task. Set `--max-turns` on `run` to change
+the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
 before agent timing and records index time separately. The default task
