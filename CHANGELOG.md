@@ -24,6 +24,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Search task in an unrelated repository.** `helix-home-path-callers` asks the
+  agent pilot for every caller of a function in the Helix editor, so caller search
+  is no longer measured only on TokenSave's own code (Refs #3).
 - **Arm selection for the agent pilot.** `--arms` runs only the listed arms, such
   as `baseline,tokensave_guided`, so a larger run does not pay for an arm it does
   not need (Refs #3).
