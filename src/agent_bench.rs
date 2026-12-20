@@ -27,6 +27,8 @@ use trace::Trace;
 
 const MODEL: &str = "claude-haiku-4-5-20251001";
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
+/// The grader failed for a reason unrelated to the patch.
+const HARNESS_ERROR: &str = "harness_error";
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -594,6 +596,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             },
         )?;
         eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+        if outcome == HARNESS_ERROR {
+            return Err(
+                "grader failed on the unpatched revision; check free space in the temporary \
+                 directory. Completed records are in the output file"
+                    .into(),
+            );
+        }
     }
     if charged > pilot.plan.total_budget() {
         return Err("reported estimated spend exceeded the total budget".into());
@@ -738,7 +747,10 @@ fn report(input: &Path) -> PilotResult<Value> {
     }
     let mut summaries = BTreeMap::new();
     for arm in [Arm::Baseline, Arm::Tokensave, Arm::TokensaveGuided] {
-        let trials: Vec<_> = records.values().filter_map(|pair| pair.get(&arm)).collect();
+        let (errors, trials): (Vec<_>, Vec<_>) = records
+            .values()
+            .filter_map(|pair| pair.get(&arm))
+            .partition(|record| record.outcome == HARNESS_ERROR);
         if arm == Arm::TokensaveGuided && trials.is_empty() {
             continue;
         }
@@ -750,7 +762,7 @@ fn report(input: &Path) -> PilotResult<Value> {
         }
         summaries.insert(arm, json!({
             "trials": trials.len(), "successes": successes,
-            "outcomes": outcomes,
+            "outcomes": outcomes, "harness_errors": errors.len(),
             "cost_per_success_usd": cost.filter(|_| successes > 0).map(|total| total / successes as f64),
             "tokensave_adoption": trials.iter().filter(|r| r.metrics.tokensave_calls > 0).count(),
         }));
@@ -785,10 +797,15 @@ fn compare(
     let mut matched_deltas = Vec::new();
     let mut excluded_model_pairs = 0;
     let mut excluded_treatment_pairs = 0;
+    let mut excluded_harness_pairs = 0;
     for (rep, arms) in records {
         let (Some(a), Some(b)) = (arms.get(&reference), arms.get(&treatment)) else {
             continue;
         };
+        if a.outcome == HARNESS_ERROR || b.outcome == HARNESS_ERROR {
+            excluded_harness_pairs += 1;
+            continue;
+        }
         let treatment_mismatch = a.has_treatment_mismatch() || b.has_treatment_mismatch();
         let delta = if treatment_mismatch {
             excluded_treatment_pairs += 1;
@@ -815,6 +832,7 @@ fn compare(
     let summary = json!({"matched_model_pairs": matched_deltas.len(),
         "excluded_model_pairs": excluded_model_pairs,
         "excluded_treatment_pairs": excluded_treatment_pairs,
+        "excluded_harness_pairs": excluded_harness_pairs,
         "metrics": trace::summarize_deltas(&matched_deltas)});
     (pairs, summary)
 }
@@ -1063,5 +1081,42 @@ mod tests {
             assert_eq!(trajectory["tokensave_guided"]["tokensave_calls"], 2);
             assert_eq!(trajectory[name]["tokensave_calls"], 0);
         }
+    }
+
+    #[test]
+    fn harness_errors_count_against_no_arm() {
+        let work = TempDir::new().unwrap();
+        let path = work.path().join("results.jsonl");
+        let mut file = File::create(&path).unwrap();
+        write_record(&mut file, &json!({"schema": "tokensave-agent-pilot/1"})).unwrap();
+        for (repetition, arm, outcome) in [
+            (0, Arm::Baseline, "pass"),
+            (0, Arm::Tokensave, "pass"),
+            (1, Arm::Baseline, "pass"),
+            (1, Arm::Tokensave, HARNESS_ERROR),
+        ] {
+            let mut metrics = Trace::default();
+            metrics.cost_usd = Some(0.01);
+            write_record(
+                &mut file,
+                &Record {
+                    trial: Trial { arm, repetition },
+                    outcome: outcome.into(),
+                    index_ms: None,
+                    charged_cents: 1,
+                    answer_score: None,
+                    metrics,
+                },
+            )
+            .unwrap();
+        }
+        let summary = report(&path).unwrap();
+        let arm = &summary["arms"]["tokensave"];
+        assert_eq!(arm["trials"], 1);
+        assert_eq!(arm["successes"], 1);
+        assert_eq!(arm["harness_errors"], 1);
+        assert_eq!(arm["cost_per_success_usd"], 0.01);
+        assert_eq!(summary["complete_pairs"].as_array().unwrap().len(), 1);
+        assert_eq!(summary["paired_summary"]["excluded_harness_pairs"], 1);
     }
 }

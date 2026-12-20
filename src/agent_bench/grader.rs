@@ -266,6 +266,7 @@ pub(super) async fn grade(
     )
 }
 
+const GRADE_LIMIT: Duration = Duration::from_secs(600);
 const HELD_OUT: &str = "tokensave_agent_held_out";
 
 /// A checkout and build directory that grade patches with Cargo. Dependencies
@@ -332,12 +333,18 @@ impl CargoGrader {
             Ok(paths) => paths,
             Err(outcome) => return Ok(outcome),
         };
-        let repo = self.repo.path();
-        // Remove the previous trial's patch.
-        git_args(&self.env, repo, &["checkout", "-qf", "HEAD", "--", "src"])?;
-        git_args(&self.env, repo, &["clean", "-fdq", "--", "src"])?;
-        for path in &paths {
-            let target = repo.join(path);
+        let outcome = self.check(cwd, &paths).await?;
+        // A full disk or a broken toolchain must not count against the agent.
+        if outcome != "pass" && !self.unpatched_still_passes().await? {
+            return Ok(super::HARNESS_ERROR);
+        }
+        Ok(outcome)
+    }
+
+    async fn check(&self, cwd: &Path, paths: &[String]) -> PilotResult<&'static str> {
+        self.reset()?;
+        for path in paths {
+            let target = self.repo.path().join(path);
             if cwd.join(path).exists() {
                 if let Some(parent) = target.parent() {
                     fs::create_dir_all(parent)?;
@@ -347,31 +354,52 @@ impl CargoGrader {
                 fs::remove_file(target)?;
             }
         }
-        // Cargo compares timestamps. Force a rebuild so that no trial is graded
-        // with the previous trial's build.
-        let root = repo.join("src/lib.rs");
-        if root.is_file() {
-            fs::File::options()
-                .write(true)
-                .open(root)?
-                .set_modified(SystemTime::now())?;
-        }
-        let limit = Duration::from_secs(600);
+        self.force_rebuild()?;
         if self
-            .cargo_test(&["--offline", "--no-run"], limit)
+            .cargo_test(&["--offline", "--no-run"], GRADE_LIMIT)
             .await?
             .is_none()
         {
             return Ok("grader_compile_failed");
         }
         let passed = self
-            .cargo_test(&["--offline", "--no-fail-fast"], limit)
+            .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
             .await?;
         Ok(if passed == Some(self.tests.passes_after) {
             "pass"
         } else {
             "check_failed"
         })
+    }
+
+    async fn unpatched_still_passes(&self) -> PilotResult<bool> {
+        self.reset()?;
+        self.force_rebuild()?;
+        let passed = self
+            .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
+            .await?;
+        Ok(passed == Some(self.tests.passes_before))
+    }
+
+    /// Removes the previous trial's patch.
+    fn reset(&self) -> PilotResult<()> {
+        let repo = self.repo.path();
+        git_args(&self.env, repo, &["checkout", "-qf", "HEAD", "--", "src"])?;
+        git_args(&self.env, repo, &["clean", "-fdq", "--", "src"])?;
+        Ok(())
+    }
+
+    /// Cargo compares timestamps. Touch the crate root so that no trial is
+    /// graded with an earlier build.
+    fn force_rebuild(&self) -> PilotResult<()> {
+        let root = self.repo.path().join("src/lib.rs");
+        if root.is_file() {
+            fs::File::options()
+                .write(true)
+                .open(root)?
+                .set_modified(SystemTime::now())?;
+        }
+        Ok(())
     }
 
     /// Returns the number of passing tests, or `None` if Cargo timed out or

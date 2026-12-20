@@ -137,7 +137,9 @@ tools and none can run code. Before any agent call, the runner builds the
 unpatched revision and checks that the held-out tests fail there and the
 existing tests pass. This needs Cargo, the toolchain that the task repository
 pins, network access for crates that are not cached, and about 1.5 GB in the
-temporary directory. Set `TMPDIR` if that directory is small.
+temporary directory. Set `TMPDIR` if that directory is small. When a patch
+fails, the grader checks the unpatched revision again. If that fails too, the
+trial is a `harness_error`: the run stops, and reports count it against no arm.
 
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
 and 22 cents for the search task, and 40 turns and 45 cents for each bug task. Set `--max-turns` on `run` to change
