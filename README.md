@@ -111,8 +111,19 @@ and one isolation preflight. It reserves 105 cents. Set
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
 
+Select a pinned task with `--task` on `plan` and `run`:
+
+| Task | Repository | Agent must | Graded on |
+|---|---|---|---|
+| `build-lock-package-fields` (default) | `tokensave-benchmarks` | Patch a function that the prompt names | Held-out Rust tests |
+| `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
+
+The search task is read-only in both arms. A partial or extra answer is
+`wrong_answer`, and `answer_score` records the expected, correct and unexpected
+counts without the answer text. Use a separate output file for each task.
+
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
-before agent timing and records index time separately. The held-out task
+before agent timing and records index time separately. The default task
 patches the Rust build script at a pinned benchmark revision. A separate
 Rust test executable grades the changed file outside the agent checkout.
 Results include outcomes, per-pair metrics, and tool event names and
@@ -131,6 +142,24 @@ delta. Timing deltas require both arms to pass. Total input tokens
 combine uncached, cache-read and cache-write tokens when all three are
 available. Use the observed ranges to describe pilot variability. They are
 descriptive ranges for the sampled trials.
+
+Each trajectory includes `response_sizes`: the total, maximum, mean and
+nearest-rank p95 bytes of tool results, overall and per tool. Both arms use the
+same measurement.
+
+- **Boundary:** sizes are UTF-8 bytes of the tool-result content in Claude
+  Code's event stream. Non-text blocks count as serialized JSON. The stream
+  does not show how much of that content reaches the model, so compare these
+  sizes with the provider's input tokens and do not add the two.
+- **Structured copy:** Claude Code can attach a structured copy of a result.
+  `structured_copy_bytes` reports it separately and no total includes it.
+- **Unavailable values:** if any result has no size, the totals are null and
+  `unmeasured_results` counts the gaps. Records from before this measurement
+  still load and report null sizes.
+- **Tokens:** the runner does not estimate tokens from bytes.
+
+Each pair's `fewer_retrieval_calls_more_input` is true when the TokenSave arm
+made fewer native and TokenSave calls in total but used more input tokens.
 
 ## Benchmark Suites
 

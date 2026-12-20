@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::Write;
@@ -5,6 +6,7 @@ use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
 use tempfile::TempDir;
 
 use super::{git_args, isolated, IsolatedEnv, PilotResult};
@@ -68,12 +70,8 @@ source = "registry+https://example.invalid/index"
 }
 "##;
 
-pub(super) async fn grade(
-    cwd: &Path,
-    env: &IsolatedEnv,
-    revision: &str,
-    rustc: &Path,
-) -> PilotResult<&'static str> {
+/// NUL-separated tracked changes and untracked files.
+fn changes(cwd: &Path, env: &IsolatedEnv, revision: &str) -> PilotResult<(Vec<u8>, Vec<u8>)> {
     let tracked = git_args(
         env,
         cwd,
@@ -84,6 +82,78 @@ pub(super) async fn grade(
         cwd,
         &["ls-files", "-z", "--others", "--exclude-standard"],
     )?;
+    Ok((tracked, untracked))
+}
+
+/// Size of the overlap between the submitted and expected sets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct AnswerScore {
+    expected: usize,
+    correct: usize,
+    unexpected: usize,
+}
+
+pub(super) fn grade_answer(
+    cwd: &Path,
+    env: &IsolatedEnv,
+    revision: &str,
+    answer: &str,
+    expected: &[&str],
+) -> PilotResult<(&'static str, Option<AnswerScore>)> {
+    let score = score_answer(answer, expected);
+    let (tracked, untracked) = changes(cwd, env, revision)?;
+    let changed = !tracked.is_empty()
+        || untracked
+            .split(|byte| *byte == 0)
+            .any(|path| !path.is_empty() && !path.starts_with(b".tokensave/"));
+    let outcome = match score {
+        _ if changed => "modified_workspace",
+        None => "missing_answer",
+        Some(score) if score.correct == score.expected && score.unexpected == 0 => "pass",
+        Some(_) => "wrong_answer",
+    };
+    Ok((outcome, score))
+}
+
+/// Scores the last JSON string array in the answer. Accepts a leading `./`
+/// and type qualifiers before the function name.
+fn score_answer(answer: &str, expected: &[&str]) -> Option<AnswerScore> {
+    let entries = answer.rmatch_indices('[').find_map(|(start, _)| {
+        serde_json::Deserializer::from_str(&answer[start..])
+            .into_iter::<Vec<String>>()
+            .next()?
+            .ok()
+    })?;
+    let submitted: BTreeSet<String> = entries
+        .iter()
+        .map(|entry| {
+            let entry = entry.trim().trim_start_matches("./");
+            match (entry.split_once("::"), entry.rsplit_once("::")) {
+                (Some((path, _)), Some((_, function))) => {
+                    format!("{path}::{}", function.trim_end_matches("()"))
+                }
+                _ => entry.to_owned(),
+            }
+        })
+        .collect();
+    let correct = expected
+        .iter()
+        .filter(|entry| submitted.contains(**entry))
+        .count();
+    Some(AnswerScore {
+        expected: expected.len(),
+        correct,
+        unexpected: submitted.len() - correct,
+    })
+}
+
+pub(super) async fn grade(
+    cwd: &Path,
+    env: &IsolatedEnv,
+    revision: &str,
+    rustc: &Path,
+) -> PilotResult<&'static str> {
+    let (tracked, untracked) = changes(cwd, env, revision)?;
     if tracked
         .split(|byte| *byte == 0)
         .filter(|path| !path.is_empty())
@@ -150,4 +220,50 @@ async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
             }
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EXPECTED: &[&str] = &["src/a.rs::load", "src/b.rs::sync"];
+
+    fn score(answer: &str) -> Option<(usize, usize)> {
+        score_answer(answer, EXPECTED).map(|score| (score.correct, score.unexpected))
+    }
+
+    #[test]
+    fn scores_the_last_string_array_as_a_set() {
+        assert_eq!(
+            score("Draft [\"src/c.rs::old\"].\n```json\n[\"./src/b.rs::Store::sync()\",\n \"src/a.rs::load\", \"src/a.rs::load\"]\n```\nSee [1]."),
+            Some((2, 0))
+        );
+        assert_eq!(score(r#"["src/a.rs::load"]"#), Some((1, 0)));
+        assert_eq!(score(r#"["src/c.rs::load", "load"]"#), Some((0, 2)));
+        assert_eq!(score("[]"), Some((0, 0)));
+        assert_eq!(score("src/a.rs::load and src/b.rs::sync"), None);
+    }
+
+    #[test]
+    fn answer_tasks_reject_workspace_changes_and_ignore_the_index() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let repo = TempDir::new().unwrap();
+        let cwd = repo.path();
+        fs::write(cwd.join("kept.rs"), "fn kept() {}").unwrap();
+        git_args(&env, cwd, &["init", "-q"]).unwrap();
+        let revision = super::super::snapshot(&env, cwd).unwrap();
+        fs::create_dir(cwd.join(".tokensave")).unwrap();
+        fs::write(cwd.join(".tokensave/index.db"), "index").unwrap();
+        let outcome = |answer: &str| {
+            grade_answer(cwd, &env, &revision, answer, EXPECTED)
+                .unwrap()
+                .0
+        };
+        let right = r#"["src/a.rs::load", "src/b.rs::sync"]"#;
+        assert_eq!(outcome(right), "pass");
+        assert_eq!(outcome(r#"["src/a.rs::load"]"#), "wrong_answer");
+        assert_eq!(outcome("none"), "missing_answer");
+        fs::write(cwd.join("kept.rs"), "fn changed() {}").unwrap();
+        assert_eq!(outcome(right), "modified_workspace");
+    }
 }

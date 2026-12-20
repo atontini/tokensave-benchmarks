@@ -12,6 +12,66 @@ fn is_native_retrieval(name: &str) -> bool {
     matches!(name, "Read" | "Grep" | "Glob")
 }
 
+/// Bytes of text and of serialized non-text blocks in a tool result's content.
+fn content_bytes(content: &Value) -> Option<(u64, u64)> {
+    match content {
+        Value::String(text) => Some((text.len() as u64, 0)),
+        Value::Array(blocks) => Some(blocks.iter().fold((0, 0), |(text, other), block| {
+            match block["text"].as_str().filter(|_| block["type"] == "text") {
+                Some(value) => (text + value.len() as u64, other),
+                None => (text, other + block.to_string().len() as u64),
+            }
+        })),
+        _ => None,
+    }
+}
+
+#[derive(Default)]
+struct Sizes {
+    results: u64,
+    content: Vec<u64>,
+    text: u64,
+    structured: Option<u64>,
+    structured_results: u64,
+}
+
+impl Sizes {
+    fn add(&mut self, event: &Value) {
+        self.results += 1;
+        if let (Some(text), Some(other)) =
+            (event["text_bytes"].as_u64(), event["other_bytes"].as_u64())
+        {
+            self.content.push(text + other);
+            self.text += text;
+        }
+        if let Some(bytes) = event["structured_bytes"].as_u64() {
+            *self.structured.get_or_insert(0) += bytes;
+            self.structured_results += 1;
+        }
+    }
+
+    fn summary(mut self) -> Value {
+        self.content.sort_unstable();
+        let count = self.content.len();
+        let total: u64 = self.content.iter().sum();
+        // A partial sum would understate the run, so any gap leaves it unset.
+        let complete = count as u64 == self.results;
+        let sampled = complete && count > 0;
+        json!({
+            "results": self.results,
+            "unmeasured_results": self.results - count as u64,
+            "total_bytes": complete.then_some(total),
+            "text_bytes": complete.then_some(self.text),
+            "max_bytes": self.content.last().filter(|_| sampled),
+            "mean_bytes": sampled.then(|| total as f64 / count as f64),
+            // Nearest rank: the smallest size covering 95% of the results.
+            "p95_bytes": sampled.then(|| self.content[(count * 95).div_ceil(100) - 1]),
+            "structured_copy_bytes": self.structured,
+            "structured_copy_results": self.structured_results,
+        })
+    }
+}
+
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct Trace {
     pub(super) wall_ms: u128,
@@ -40,6 +100,8 @@ pub(super) struct Trace {
     #[serde(skip)]
     calls: HashMap<String, usize>,
     #[serde(skip)]
+    answered: HashSet<usize>,
+    #[serde(skip)]
     messages: HashSet<String>,
     #[serde(skip)]
     changes: u64,
@@ -64,15 +126,15 @@ impl Trace {
             }
             Some("user") => {
                 if let Some(blocks) = event["message"]["content"].as_array() {
-                    for block in blocks.iter().filter(|b| b["type"] == "tool_result") {
-                        if let Some(call) = block["tool_use_id"]
-                            .as_str()
-                            .and_then(|id| self.calls.get(id))
-                        {
-                            self.events
-                                .push(json!({"event": "tool_result", "call": call,
-                                "t_ms": t_ms, "error": block["is_error"] == true}));
-                        }
+                    let results = blocks.iter().filter(|b| b["type"] == "tool_result");
+                    // Claude Code attaches its own structured copy to the event.
+                    // It belongs to a call only when the event has one result.
+                    let structured_bytes = event
+                        .get("tool_use_result")
+                        .filter(|value| !value.is_null() && results.clone().count() == 1)
+                        .map(|value| value.to_string().len() as u64);
+                    for block in results {
+                        self.tool_result(block, structured_bytes, t_ms);
                     }
                 }
             }
@@ -151,6 +213,65 @@ impl Trace {
         );
     }
 
+    fn tool_result(&mut self, block: &Value, structured_bytes: Option<u64>, t_ms: u128) {
+        let Some(call) = block["tool_use_id"]
+            .as_str()
+            .and_then(|id| self.calls.get(id).copied())
+        else {
+            self.events
+                .push(json!({"event": "unmatched_tool_result", "t_ms": t_ms}));
+            return;
+        };
+        if !self.answered.insert(call) {
+            self.events
+                .push(json!({"event": "duplicate_tool_result", "call": call, "t_ms": t_ms}));
+            return;
+        }
+        let (text_bytes, other_bytes) = content_bytes(&block["content"]).unzip();
+        self.events
+            .push(json!({"event": "tool_result", "call": call, "t_ms": t_ms,
+            "error": block["is_error"] == true, "text_bytes": text_bytes,
+            "other_bytes": other_bytes, "structured_bytes": structured_bytes}));
+    }
+
+    /// Sizes of the tool results in the agent's event stream. `None` marks a
+    /// measurement the stream or an older record does not provide.
+    fn response_sizes(&self) -> Value {
+        let mut names = HashMap::new();
+        let mut all = Sizes::default();
+        let mut by_tool: BTreeMap<&str, Sizes> = BTreeMap::new();
+        let (mut unmatched, mut duplicates) = (0, 0);
+        for event in &self.events {
+            match event["event"].as_str() {
+                Some("tool_call") => {
+                    names.insert(event["call"].as_u64(), event["tool"].as_str());
+                }
+                Some("tool_result") => {
+                    let tool = names.get(&event["call"].as_u64()).copied().flatten();
+                    all.add(event);
+                    by_tool
+                        .entry(tool.unwrap_or("unknown"))
+                        .or_default()
+                        .add(event);
+                }
+                Some("unmatched_tool_result") => unmatched += 1,
+                Some("duplicate_tool_result") => duplicates += 1,
+                _ => {}
+            }
+        }
+        let results = all.results;
+        let mut summary = all.summary();
+        summary["calls_without_result"] = json!((names.len() as u64).saturating_sub(results));
+        summary["unmatched_results"] = json!(unmatched);
+        summary["duplicate_results"] = json!(duplicates);
+        summary["by_tool"] = by_tool
+            .into_iter()
+            .map(|(tool, sizes)| (tool.to_owned(), sizes.summary()))
+            .collect::<serde_json::Map<_, _>>()
+            .into();
+        summary
+    }
+
     pub(super) fn finished(&self) -> bool {
         self.exit_ok && !self.timed_out && self.success_result
     }
@@ -224,6 +345,7 @@ impl Trace {
             "native_after_tokensave": native_after_tokensave,
             "tool_errors": tool_errors,
             "tool_calls_by_name": self.tool_counts,
+            "response_sizes": self.response_sizes(),
         })
     }
 }
@@ -234,17 +356,27 @@ pub(super) fn delta(a: &Record, b: &Record) -> Value {
     let (a, b) = (&a.metrics, &b.metrics);
     let count =
         |a: Option<u64>, b: Option<u64>| a.zip(b).map(|(a, b)| i128::from(b) - i128::from(a));
+    let (size_a, size_b) = (a.response_sizes(), b.response_sizes());
+    let size = |key: &str| count(size_a[key].as_u64(), size_b[key].as_u64());
+    let retrieval_calls = i128::from(b.native_calls + b.tokensave_calls)
+        - i128::from(a.native_calls + a.tokensave_calls);
+    let total_input_tokens = count(a.total_input_tokens(), b.total_input_tokens());
     json!({
         "success": i8::from(pass_b) - i8::from(pass_a),
         "wall_ms": (pass_a && pass_b).then_some(b.wall_ms as i128 - a.wall_ms as i128),
         "cost_usd": a.cost_usd.zip(b.cost_usd).map(|(a, b)| b - a),
         "input_tokens": count(a.input_tokens, b.input_tokens),
-        "total_input_tokens": count(a.total_input_tokens(), b.total_input_tokens()),
+        "total_input_tokens": total_input_tokens,
         "output_tokens": count(a.output_tokens, b.output_tokens),
         "cache_read_tokens": count(a.cache_read_tokens, b.cache_read_tokens),
         "cache_creation_tokens": count(a.cache_creation_tokens, b.cache_creation_tokens),
         "native_retrieval_calls": count(Some(a.native_calls), Some(b.native_calls)),
         "native_retrieval_repeats": count(Some(a.native_repeats), Some(b.native_repeats)),
+        "retrieval_calls": retrieval_calls,
+        "response_total_bytes": size("total_bytes"),
+        "response_max_bytes": size("max_bytes"),
+        "fewer_retrieval_calls_more_input":
+            total_input_tokens.map(|tokens| retrieval_calls < 0 && tokens > 0),
         "reported_turns": count(a.reported_turns, b.reported_turns),
         "same_reported_model": a.model.is_some() && a.model == b.model,
     })
@@ -262,6 +394,9 @@ pub(super) fn summarize_deltas(deltas: &[Value]) -> BTreeMap<&'static str, Value
         "cache_creation_tokens",
         "native_retrieval_calls",
         "native_retrieval_repeats",
+        "retrieval_calls",
+        "response_total_bytes",
+        "response_max_bytes",
         "reported_turns",
     ]
     .into_iter()
@@ -401,5 +536,124 @@ mod tests {
                 assert_eq!(event["native_after_tokensave"], event["tool"] == "Grep");
             }
         }
+    }
+
+    fn call(trace: &mut Trace, id: &str, name: &str) {
+        trace.observe(
+            json!({"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": name, "id": id, "input": {}},
+            ]}}),
+            1,
+        );
+    }
+
+    fn result(trace: &mut Trace, id: &str, content: Value, structured: Value) {
+        trace.observe(
+            json!({"type": "user", "tool_use_result": structured, "message": {"content": [
+                {"type": "tool_result", "tool_use_id": id, "content": content},
+            ]}}),
+            2,
+        );
+    }
+
+    #[test]
+    fn response_sizes_cover_both_arms_without_double_counting_or_content() {
+        let mut trace = Trace::default();
+        let search = "mcp__tokensave__tokensave_search";
+        for (id, name) in [("a", "Read"), ("b", "Read"), ("c", search), ("d", "Grep")] {
+            call(&mut trace, id, name);
+        }
+        result(&mut trace, "a", json!("secret é"), Value::Null);
+        result(&mut trace, "b", json!(""), Value::Null);
+        let image = json!({"type": "image", "source": "secret"});
+        result(
+            &mut trace,
+            "c",
+            json!([{"type": "text", "text": "secret"}, image]),
+            json!({"secret": 1}),
+        );
+        result(&mut trace, "a", json!("secret again"), Value::Null);
+        result(&mut trace, "missing", json!("secret"), Value::Null);
+
+        let other = image.to_string().len() as u64;
+        let stored = serde_json::to_string(&trace).unwrap();
+        assert!(!stored.contains("secret"));
+        let sizes =
+            serde_json::from_str::<Trace>(&stored).unwrap().trajectory()["response_sizes"].clone();
+        assert_eq!(sizes["results"], 3);
+        assert_eq!(sizes["total_bytes"], 9 + 6 + other);
+        assert_eq!(sizes["text_bytes"], 15);
+        assert_eq!(sizes["max_bytes"], 6 + other);
+        assert_eq!(sizes["p95_bytes"], 6 + other);
+        assert_eq!(sizes["structured_copy_bytes"], 12);
+        assert_eq!(sizes["structured_copy_results"], 1);
+        assert_eq!(sizes["calls_without_result"], 1);
+        assert_eq!(sizes["unmatched_results"], 1);
+        assert_eq!(sizes["duplicate_results"], 1);
+        assert_eq!(sizes["by_tool"]["Read"]["total_bytes"], 9);
+        assert_eq!(sizes["by_tool"]["Read"]["mean_bytes"], 4.5);
+        assert_eq!(
+            sizes["by_tool"]["Read"]["structured_copy_bytes"],
+            Value::Null
+        );
+        assert_eq!(sizes["by_tool"][search]["total_bytes"], 6 + other);
+    }
+
+    #[test]
+    fn unavailable_response_sizes_are_null() {
+        let empty = Trace::default().response_sizes();
+        assert_eq!(empty["total_bytes"], 0);
+        assert!(empty["max_bytes"].is_null());
+
+        // Records written before response sizes were added.
+        let mut old = Trace::default();
+        call(&mut old, "a", "Read");
+        result(&mut old, "a", json!("text"), Value::Null);
+        let event = old.events.last_mut().unwrap().as_object_mut().unwrap();
+        event.retain(|key, _| !key.ends_with("_bytes"));
+        let sizes = old.response_sizes();
+        assert_eq!(sizes["unmeasured_results"], 1);
+        assert!(sizes["total_bytes"].is_null());
+        assert!(sizes["by_tool"]["Read"]["p95_bytes"].is_null());
+    }
+
+    #[test]
+    fn flags_fewer_retrieval_calls_with_more_input() {
+        let record = |arm, calls: &[&str], tokens: u64| {
+            let mut metrics = Trace::default();
+            for (index, name) in calls.iter().enumerate() {
+                let id = index.to_string();
+                call(&mut metrics, &id, name);
+                result(
+                    &mut metrics,
+                    &id,
+                    json!("x".repeat(10 * calls.len())),
+                    Value::Null,
+                );
+            }
+            metrics.input_tokens = Some(tokens);
+            metrics.cache_read_tokens = Some(0);
+            metrics.cache_creation_tokens = Some(0);
+            Record {
+                trial: super::super::Trial { repetition: 0, arm },
+                outcome: "pass".into(),
+                index_ms: None,
+                charged_cents: 0,
+                answer_score: None,
+                metrics,
+            }
+        };
+        let baseline = record(Arm::Baseline, &["Grep", "Read"], 100);
+        let search = ["mcp__tokensave__tokensave_search"];
+        let larger = delta(&baseline, &record(Arm::Tokensave, &search, 150));
+        assert_eq!(larger["retrieval_calls"], -1);
+        assert_eq!(larger["response_total_bytes"], -30);
+        assert_eq!(larger["response_max_bytes"], -10);
+        assert_eq!(larger["fewer_retrieval_calls_more_input"], true);
+        let smaller = delta(&baseline, &record(Arm::Tokensave, &search, 50));
+        assert_eq!(smaller["fewer_retrieval_calls_more_input"], false);
+        let mut unknown = record(Arm::Tokensave, &search, 50);
+        unknown.metrics.input_tokens = None;
+        assert!(delta(&baseline, &unknown)["fewer_retrieval_calls_more_input"].is_null());
     }
 }

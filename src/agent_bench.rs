@@ -2,6 +2,7 @@
 //! in separate temporary directories.
 
 mod grader;
+mod task;
 mod trace;
 
 use std::collections::BTreeMap;
@@ -21,19 +22,10 @@ use tokio::io::AsyncBufReadExt;
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest::{BuildInfo, HardwareInfo};
+use task::{Check, Task, TaskId};
 use trace::Trace;
 
-const REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-benchmarks.git";
-const REVISION: &str = "9074e37852f1a09d30a39d2ef88f1ac27f96c709";
 const MODEL: &str = "claude-haiku-4-5-20251001";
-const TASK: &str = "build-lock-package-fields";
-const PROMPT: &str = "Fix inspect_lock_package in build.rs. Cargo.lock entries with \
-    different whitespace around equals must yield the same package name, version and \
-    registry source as ordinary Cargo-generated entries. Match the exact requested name \
-    and only read top-level fields within its package table. Preserve the current return \
-    values for a missing package and for absent version/source fields, and keep the \
-    build script dependency-free. Change only build.rs.";
-const TOOLS: &str = "Read,Grep,Glob,Edit,Write,ToolSearch";
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 
 type PilotResult<T> = Result<T, Box<dyn std::error::Error>>;
@@ -47,8 +39,9 @@ pub enum AgentCommand {
         #[command(flatten)]
         plan: PlanOptions,
         /// Local Git mirror or URL for the pinned task repository.
-        #[arg(long, default_value = REPOSITORY)]
-        repo_source: String,
+        /// Defaults to the task's upstream repository.
+        #[arg(long)]
+        repo_source: Option<String>,
         #[arg(long, default_value = "tokensave")]
         tokensave: PathBuf,
         #[arg(long, default_value = "claude")]
@@ -72,6 +65,9 @@ pub enum AgentCommand {
 
 #[derive(Args, Serialize)]
 pub struct PlanOptions {
+    /// Pinned task to run in both arms.
+    #[arg(long, value_enum, default_value_t = TaskId::BuildLockPackageFields)]
+    task: TaskId,
     #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=1000))]
     repetitions: u32,
     #[arg(long, default_value_t = 948)]
@@ -136,11 +132,13 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
     match command {
         AgentCommand::Plan(options) => {
             let (schedule, reserved) = options.schedule()?;
+            let task = options.task.task();
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
-                    "model": MODEL, "task": TASK, "revision": REVISION,
-                    "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
+                    "model": MODEL, "task": task.id, "repository": task.repository,
+                    "revision": task.revision,
+                    "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
                     "options": options, "reserved_cents": reserved, "trials": schedule,
                 }))?
             );
@@ -155,9 +153,11 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             max_turns,
             out,
         } => {
+            let task = plan.task.task();
             run(Pilot {
                 plan,
-                repo_source,
+                task,
+                repo_source: repo_source.unwrap_or_else(|| task.repository.to_owned()),
                 tokensave,
                 claude,
                 rustc,
@@ -176,6 +176,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
 
 struct Pilot {
     plan: PlanOptions,
+    task: &'static Task,
     repo_source: String,
     tokensave: PathBuf,
     claude: PathBuf,
@@ -191,6 +192,9 @@ struct Record {
     outcome: String,
     index_ms: Option<u128>,
     charged_cents: u64,
+    /// Set for tasks graded on the final answer. Holds counts only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    answer_score: Option<grader::AnswerScore>,
     metrics: Trace,
 }
 
@@ -329,6 +333,7 @@ fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String>
 
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
+    let task = pilot.task;
     let api_key = std::env::var_os("ANTHROPIC_API_KEY")
         .filter(|key| !key.is_empty())
         .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
@@ -355,7 +360,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &setup,
         source.path(),
         OsStr::new(&pilot.repo_source),
-        REVISION,
+        task.revision,
     )?;
     let snapshot_revision = snapshot(&setup, source.path())?;
     let mut out = File::options()
@@ -365,9 +370,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     write_record(
         &mut out,
         &json!({
-            "schema": "tokensave-agent-pilot/1", "task": TASK, "revision": REVISION,
+            "schema": "tokensave-agent-pilot/1", "task": task.id,
+            "repository": task.repository, "revision": task.revision,
             "snapshot_revision": snapshot_revision, "requested_model": MODEL,
-            "prompt_sha256": hex::encode(Sha256::digest(PROMPT)),
+            "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
             "claude_version": claude_version, "tokensave_version": tokensave_version,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
@@ -431,12 +437,28 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         };
         let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
+        let mut answer_score = None;
         let outcome = if !metrics.finished() {
             "agent_failed"
         } else if metrics.treatment_matches(trial.arm) != Some(true) {
             TREATMENT_MISMATCH
         } else {
-            grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+            match task.check {
+                Check::Patch => {
+                    grader::grade(cwd, &setup, &snapshot_revision, &pilot.rustc).await?
+                }
+                Check::Answer(expected) => {
+                    let (outcome, score) = grader::grade_answer(
+                        cwd,
+                        &setup,
+                        &snapshot_revision,
+                        &metrics.answer,
+                        expected,
+                    )?;
+                    answer_score = score;
+                    outcome
+                }
+            }
         };
         write_record(
             &mut out,
@@ -445,6 +467,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 outcome: outcome.into(),
                 index_ms,
                 charged_cents: charged,
+                answer_score,
                 metrics,
             },
         )?;
@@ -479,9 +502,9 @@ async fn run_agent(
     let prompt = if preflight {
         "List the headings of any rules, CLAUDE.md, AGENTS.md or memory files loaded into your context. If there are none reply exactly NONE. Use no tools."
     } else {
-        PROMPT
+        pilot.task.prompt
     };
-    let tools = if preflight { "" } else { TOOLS };
+    let tools = if preflight { "" } else { pilot.task.tools };
     let budget = format!(
         "{}.{:02}",
         pilot.plan.trial_budget_cents / 100,
@@ -645,6 +668,7 @@ mod tests {
     #[test]
     fn plan_keeps_pairs_adjacent_and_reserves_preflight() {
         let mut options = PlanOptions {
+            task: TaskId::BuildLockPackageFields,
             repetitions: 3,
             seed: 948,
             trial_budget_cents: 15,
@@ -698,6 +722,7 @@ mod tests {
                     outcome: outcome.into(),
                     index_ms: None,
                     charged_cents: 1,
+                    answer_score: None,
                     metrics,
                 },
             )
@@ -770,6 +795,7 @@ mod tests {
                         outcome: if baseline { "pass" } else { "agent_failed" }.into(),
                         index_ms: None,
                         charged_cents: 2,
+                        answer_score: None,
                         metrics,
                     },
                 )

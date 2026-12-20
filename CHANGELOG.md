@@ -24,6 +24,13 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Code search task for the agent pilot.** `tokensave-bench agent` accepts
+  `--task`. `source-reader-callers` asks for a function described by behavior
+  and all of its production callers in `tokensave-core`, and grades the exact
+  set (Refs #3). The existing patch task stays the default.
+- **Tool response sizes.** Agent pilot trajectories report tool-result bytes
+  per run and per tool for both arms. Pairs report the differences and flag
+  fewer retrieval calls with more input tokens (Refs #32).
 - **Paired agent pilot summaries.** Report matched-model metric differences,
   sample counts, outcome totals and per-pair tool trajectory summaries (Refs #3).
   Exclude confirmed MCP treatment mismatches even when the agent fails.
