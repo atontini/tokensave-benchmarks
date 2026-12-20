@@ -11,6 +11,8 @@ pub(super) enum TaskId {
     BuildLockPackageFields,
     /// Find a function from its behavior, then every production caller.
     SourceReaderCallers,
+    /// The same kind of search in a repository unrelated to TokenSave.
+    HelixHomePathCallers,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -128,6 +130,39 @@ const SOURCE_READER_CALLERS: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// Helix 25.07.1. The function is `expand_tilde` in `helix-stdx/src/path.rs`,
+/// with one call site in each of seven functions across three crates. The
+/// compiler confirmed the set: marking the function deprecated in a workspace
+/// check reports exactly these uses. The only other call is in a test.
+const HELIX_HOME_PATH_CALLERS: Task = Task {
+    id: "helix-home-path-callers",
+    repository: "https://github.com/helix-editor/helix.git",
+    revision: "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b",
+    prompt: "Answer a question about this Rust workspace without changing any files. One \
+        shared function takes a path and returns it with a leading `~` component replaced by \
+        the user's home directory. It returns any other path unchanged and does not \
+        substitute environment variables. Find that function. Then find every function in the \
+        workspace that calls it directly, excluding test code. Attribute a call inside a \
+        closure to the enclosing named function. End your reply with a JSON array of strings, \
+        one per calling function, each written as path/from/repository/root.rs::function_name \
+        using the bare function name.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "helix-loader/src/lib.rs::prioritize_runtime_dirs",
+        "helix-stdx/src/path.rs::canonicalize",
+        "helix-stdx/src/path.rs::expand",
+        "helix-term/src/commands/typed.rs::change_current_directory",
+        "helix-term/src/commands/typed.rs::open",
+        "helix-term/src/commands/typed.rs::read",
+        "helix-term/src/ui/mod.rs::filename_impl",
+    ]),
+    // The limits of the other search task. No live trial has tested them here.
+    max_turns: 30,
+    trial_budget_cents: 22,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -220,6 +255,7 @@ impl TaskId {
         match self {
             Self::BuildLockPackageFields => &BUILD_LOCK_PACKAGE_FIELDS,
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
+            Self::HelixHomePathCallers => &HELIX_HOME_PATH_CALLERS,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
@@ -232,24 +268,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cli_names_match_task_ids_and_search_prompt_hides_the_answer() {
+    fn cli_names_match_task_ids_and_search_prompts_hide_the_answer() {
         for id in TaskId::value_variants() {
             assert_eq!(id.to_possible_value().unwrap().get_name(), id.task().id);
         }
-        let task = TaskId::SourceReaderCallers.task();
-        let Check::Answer(expected) = task.check else {
-            panic!("search task must grade the answer");
-        };
-        // A server-wide rule would also allow the edit tools.
-        for rule in task.mcp_allowed {
-            assert!(rule.starts_with("mcp__tokensave__tokensave_"));
-            assert!(!task.mcp_denied.contains(rule));
-        }
-        assert!(!task.prompt.contains("read_source_file"));
-        assert!(!task.prompt.contains("sync.rs"));
-        for entry in expected {
-            let (path, function) = entry.split_once("::").unwrap();
-            assert!(!task.prompt.contains(path) && !task.prompt.contains(function));
+        let cases = [
+            (
+                TaskId::SourceReaderCallers,
+                ["read_source_file", "sync.rs"],
+                8,
+            ),
+            (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7),
+        ];
+        for (id, hints, callers) in cases {
+            let task = id.task();
+            let Check::Answer(expected) = task.check else {
+                panic!("search task must grade the answer");
+            };
+            assert_eq!(expected.len(), callers);
+            // A server-wide rule would also allow the edit tools.
+            for rule in task.mcp_allowed {
+                assert!(rule.starts_with("mcp__tokensave__tokensave_"));
+                assert!(!task.mcp_denied.contains(rule));
+            }
+            for hint in hints {
+                assert!(!task.prompt.contains(hint), "{}: {hint}", task.id);
+            }
+            for entry in expected {
+                let (path, function) = entry.split_once("::").unwrap();
+                assert!(!task.prompt.contains(path) && !task.prompt.contains(function));
+            }
         }
     }
 

@@ -107,7 +107,7 @@ held-out grader. Set `ANTHROPIC_API_KEY` for live runs. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for the search task and 315 cents for each bug task. Set
+cents for each search task and 315 cents for each bug task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -118,13 +118,14 @@ Select a pinned task with `--task` on `plan` and `run`:
 |---|---|---|---|
 | `build-lock-package-fields` (default) | `tokensave-benchmarks` | Patch a function that the prompt names | Held-out Rust tests |
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
+| `helix-home-path-callers` | [`helix`](https://github.com/helix-editor/helix), a text editor unrelated to TokenSave | Same kind of search, across a workspace of several crates | Exact set of `path::function` entries in the final answer |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 
-For the search task and the three bug tasks, the TokenSave arms get only the
-server's nine core read-only tools. The search task is read-only in every arm.
-The grader reads the last JSON array in the search answer. A partial or extra
+For the search tasks and the bug tasks, the TokenSave arms get only the
+server's nine core read-only tools. The search tasks are read-only in every arm.
+The grader reads the last JSON array in a search answer. A partial or extra
 answer is `wrong_answer`. An answer with invalid JSON, or an entry that does not
 name a file in the checkout and a function, is `malformed_answer`, which does
 not count as a success. `answer_score` records the expected, correct,
@@ -143,7 +144,7 @@ fails, the grader checks the unpatched revision again. If that fails too, the
 trial is a `harness_error`: the run stops, and reports count it against no arm.
 
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
-and 22 cents for the search task, and 40 turns and 45 cents for each bug task. Set `--max-turns` on `run` to change
+and 22 cents for each search task, and 40 turns and 45 cents for each bug task. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
