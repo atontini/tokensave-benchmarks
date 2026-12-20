@@ -120,8 +120,11 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 
 The search task is read-only in both arms. A partial or extra answer is
-`wrong_answer`, and `answer_score` records the expected, correct and unexpected
-counts without the answer text. Use a separate output file for each task.
+`wrong_answer`. An answer with an entry that does not name a file in the
+checkout and a function is `malformed_answer`, which does not count as a
+success. `answer_score` records the expected, correct, unexpected and malformed
+counts, and how many expected function names appeared with any path. It omits
+the answer text. Use a separate output file for each task.
 Each agent call is limited to 12 turns and 15 cents for the patch task, and to
 30 turns and 22 cents for the search task. Set `--max-turns` on `run` to change
 the turn limit.

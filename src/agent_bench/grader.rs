@@ -85,12 +85,20 @@ fn changes(cwd: &Path, env: &IsolatedEnv, revision: &str) -> PilotResult<(Vec<u8
     Ok((tracked, untracked))
 }
 
-/// Size of the overlap between the submitted and expected sets.
+/// Counts that compare the submitted and expected sets without storing the
+/// answer. The last two are missing from records written before they existed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct AnswerScore {
     expected: usize,
     correct: usize,
+    /// Well-formed entries outside the expected set.
     unexpected: usize,
+    /// Entries that do not name a file in the checkout and a function.
+    #[serde(default)]
+    malformed: Option<usize>,
+    /// Expected function names submitted with any path or none.
+    #[serde(default)]
+    names_found: Option<usize>,
 }
 
 pub(super) fn grade_answer(
@@ -100,7 +108,7 @@ pub(super) fn grade_answer(
     answer: &str,
     expected: &[&str],
 ) -> PilotResult<(&'static str, Option<AnswerScore>)> {
-    let score = score_answer(answer, expected);
+    let score = score_answer(cwd, answer, expected);
     let (tracked, untracked) = changes(cwd, env, revision)?;
     let changed = !tracked.is_empty()
         || untracked
@@ -109,41 +117,74 @@ pub(super) fn grade_answer(
     let outcome = match score {
         _ if changed => "modified_workspace",
         None => "missing_answer",
+        // A format problem says nothing reliable about retrieval.
+        Some(score) if score.malformed > Some(0) => "malformed_answer",
         Some(score) if score.correct == score.expected && score.unexpected == 0 => "pass",
         Some(_) => "wrong_answer",
     };
     Ok((outcome, score))
 }
 
-/// Scores the last JSON string array in the answer. Accepts a leading `./`
-/// and type qualifiers before the function name.
-fn score_answer(answer: &str, expected: &[&str]) -> Option<AnswerScore> {
+/// Rewrites an entry as `path::function`, with the path relative to the
+/// checkout. Accepts absolute paths, `./`, type qualifiers and `()`.
+fn normalize(cwd: &Path, entry: &str) -> Option<String> {
+    let (path, _) = entry.split_once("::")?;
+    let (_, function) = entry.rsplit_once("::")?;
+    let path = path.trim().replace('\\', "/");
+    let path = Path::new(&path);
+    let path = match path.strip_prefix(cwd) {
+        Ok(relative) => relative.to_owned(),
+        Err(_) => match fs::canonicalize(cwd) {
+            Ok(root) => path.strip_prefix(root).unwrap_or(path).to_owned(),
+            Err(_) => path.to_owned(),
+        },
+    };
+    let path = path.strip_prefix(".").unwrap_or(&path);
+    let function = function.trim().trim_end_matches("()");
+    let valid = path.is_relative()
+        && cwd.join(path).is_file()
+        && !function.is_empty()
+        && function.chars().all(|c| c.is_alphanumeric() || c == '_');
+    valid.then(|| format!("{}::{function}", path.display()).replace('\\', "/"))
+}
+
+/// Scores the last JSON string array in the answer.
+fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerScore> {
     let entries = answer.rmatch_indices('[').find_map(|(start, _)| {
         serde_json::Deserializer::from_str(&answer[start..])
             .into_iter::<Vec<String>>()
             .next()?
             .ok()
     })?;
-    let submitted: BTreeSet<String> = entries
-        .iter()
-        .map(|entry| {
-            let entry = entry.trim().trim_start_matches("./");
-            match (entry.split_once("::"), entry.rsplit_once("::")) {
-                (Some((path, _)), Some((_, function))) => {
-                    format!("{path}::{}", function.trim_end_matches("()"))
-                }
-                _ => entry.to_owned(),
-            }
-        })
-        .collect();
+    let mut submitted = BTreeSet::new();
+    let mut malformed = BTreeSet::new();
+    for entry in entries.iter().map(|entry| entry.trim()) {
+        match normalize(cwd, entry) {
+            Some(entry) => submitted.insert(entry),
+            None => malformed.insert(entry),
+        };
+    }
     let correct = expected
         .iter()
         .filter(|entry| submitted.contains(**entry))
+        .count();
+    let names_found = expected
+        .iter()
+        .filter_map(|entry| entry.rsplit_once("::"))
+        .filter(|(_, name)| {
+            entries.iter().any(|entry| {
+                entry
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .any(|word| word == *name)
+            })
+        })
         .count();
     Some(AnswerScore {
         expected: expected.len(),
         correct,
         unexpected: submitted.len() - correct,
+        malformed: Some(malformed.len()),
+        names_found: Some(names_found),
     })
 }
 
@@ -224,24 +265,65 @@ async fn passes(mut command: std::process::Command) -> PilotResult<bool> {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     const EXPECTED: &[&str] = &["src/a.rs::load", "src/b.rs::sync"];
 
-    fn score(answer: &str) -> Option<(usize, usize)> {
-        score_answer(answer, EXPECTED).map(|score| (score.correct, score.unexpected))
+    /// (correct, unexpected, malformed, names found)
+    fn score(cwd: &Path, answer: &str) -> Option<(usize, usize, usize, usize)> {
+        score_answer(cwd, answer, EXPECTED).map(|score| {
+            (
+                score.correct,
+                score.unexpected,
+                score.malformed.unwrap(),
+                score.names_found.unwrap(),
+            )
+        })
+    }
+
+    fn write_sources(cwd: &Path) {
+        fs::create_dir(cwd.join("src")).unwrap();
+        for file in ["a.rs", "b.rs", "c.rs"] {
+            fs::write(cwd.join("src").join(file), "fn kept() {}").unwrap();
+        }
     }
 
     #[test]
-    fn scores_the_last_string_array_as_a_set() {
+    fn scores_the_last_string_array_and_separates_format_problems() {
+        let repo = TempDir::new().unwrap();
+        let cwd = repo.path();
+        write_sources(cwd);
         assert_eq!(
-            score("Draft [\"src/c.rs::old\"].\n```json\n[\"./src/b.rs::Store::sync()\",\n \"src/a.rs::load\", \"src/a.rs::load\"]\n```\nSee [1]."),
-            Some((2, 0))
+            score(cwd, "Draft [\"src/c.rs::old\"].\n```json\n[\"./src/b.rs::Store::sync()\",\n \"src/a.rs::load\", \"src/a.rs::load\"]\n```\nSee [1]."),
+            Some((2, 0, 0, 2))
         );
-        assert_eq!(score(r#"["src/a.rs::load"]"#), Some((1, 0)));
-        assert_eq!(score(r#"["src/c.rs::load", "load"]"#), Some((0, 2)));
-        assert_eq!(score("[]"), Some((0, 0)));
-        assert_eq!(score("src/a.rs::load and src/b.rs::sync"), None);
+        let absolute = json!([
+            format!("{}::load", cwd.join("src/a.rs").display()),
+            format!("{}::sync", cwd.join("src/b.rs").display()),
+        ]);
+        assert_eq!(score(cwd, &absolute.to_string()), Some((2, 0, 0, 2)));
+        assert_eq!(score(cwd, r#"["src/a.rs::load"]"#), Some((1, 0, 0, 1)));
+        // A real file with the wrong function location is a wrong answer.
+        assert_eq!(score(cwd, r#"["src/c.rs::load"]"#), Some((0, 1, 0, 1)));
+        // Bare names, missing files and other separators are format problems.
+        assert_eq!(
+            score(
+                cwd,
+                r#"["load", "b.rs::sync", "src/a.rs:load", "src/a.rs::"]"#
+            ),
+            Some((0, 0, 4, 2))
+        );
+        assert_eq!(score(cwd, "[]"), Some((0, 0, 0, 0)));
+        assert_eq!(score(cwd, "src/a.rs::load and src/b.rs::sync"), None);
+    }
+
+    #[test]
+    fn older_scores_load_without_format_counts() {
+        let old: AnswerScore =
+            serde_json::from_str(r#"{"expected":8,"correct":0,"unexpected":8}"#).unwrap();
+        assert_eq!((old.malformed, old.names_found), (None, None));
     }
 
     #[test]
@@ -249,7 +331,7 @@ mod tests {
         let env = IsolatedEnv::new("balanced").unwrap();
         let repo = TempDir::new().unwrap();
         let cwd = repo.path();
-        fs::write(cwd.join("kept.rs"), "fn kept() {}").unwrap();
+        write_sources(cwd);
         git_args(&env, cwd, &["init", "-q"]).unwrap();
         let revision = super::super::snapshot(&env, cwd).unwrap();
         fs::create_dir(cwd.join(".tokensave")).unwrap();
@@ -262,8 +344,9 @@ mod tests {
         let right = r#"["src/a.rs::load", "src/b.rs::sync"]"#;
         assert_eq!(outcome(right), "pass");
         assert_eq!(outcome(r#"["src/a.rs::load"]"#), "wrong_answer");
+        assert_eq!(outcome(r#"["load", "sync"]"#), "malformed_answer");
         assert_eq!(outcome("none"), "missing_answer");
-        fs::write(cwd.join("kept.rs"), "fn changed() {}").unwrap();
+        fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
         assert_eq!(outcome(right), "modified_workspace");
     }
 }
