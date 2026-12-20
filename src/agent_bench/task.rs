@@ -15,6 +15,8 @@ pub(super) enum TaskId {
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
     WorktreeConfig,
+    /// Fix stale call records after incremental updates and full rebuilds.
+    UndecidedCalls,
 }
 
 pub(super) enum Check {
@@ -183,6 +185,36 @@ const WORKTREE_CONFIG: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// The revision is the parent of the upstream fix, `662e133`. The two affected
+/// paths run through `src/db/queries/nodes.rs` for incremental updates and
+/// `src/db/queries/clear.rs` for a full rebuild.
+const UNDECIDED_CALLS: Task = Task {
+    id: "undecided-calls",
+    repository: "https://github.com/tokensave-dev/tokensave-core.git",
+    revision: "5b7945afc671f7196b757046e88e4d5b7ce87a55",
+    prompt: "Fix a bug in this Rust repository, which indexes source code into a local graph. \
+        When a call could refer to several definitions and the indexer cannot decide between \
+        them, it stores a record of the call and its possible targets. These records outlive the \
+        code they came from. After a source file is deleted or renamed, or the calling function \
+        is removed, the index still lists the old calls, and the integrity check reports errors. \
+        This happens both when the index is updated incrementally and when it is rebuilt in full. \
+        After either operation, the index must hold no records for callers that no longer exist \
+        and must keep the records for callers that do. Find the cause and fix it. Change only \
+        Rust files under src/. You cannot compile or run code, so check your edit against the \
+        surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        held_out: include_str!("held_out/undecided_calls_test.rs"),
+        regression: &["csharp_overload_partial_test", "qualified_name_test"],
+        passes_before: 7,
+        passes_after: 12,
+    }),
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -190,6 +222,7 @@ impl TaskId {
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
+            Self::UndecidedCalls => &UNDECIDED_CALLS,
         }
     }
 }
@@ -222,7 +255,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 2] = [
+        let cases: [(TaskId, &[&str]); 3] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -236,6 +269,10 @@ mod tests {
                     "save_config",
                     ".rs",
                 ],
+            ),
+            (
+                TaskId::UndecidedCalls,
+                &["mbigu", "ORPHAN", "clear", "delete_", "queries", ".rs"],
             ),
         ];
         for (id, hints) in cases {
