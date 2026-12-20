@@ -13,6 +13,8 @@ pub(super) enum TaskId {
     SourceReaderCallers,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
+    /// Find and fix a real bug whose symptom does not suggest the file.
+    WorktreeConfig,
 }
 
 pub(super) enum Check {
@@ -149,7 +151,36 @@ const JAVA_ENUM_MEMBERS: Task = Task {
         passes_after: 12,
     }),
     max_turns: 40,
-    trial_budget_cents: 30,
+    // One of three Haiku 4.5 calibration trials exceeded 30 cents.
+    trial_budget_cents: 45,
+};
+
+/// The revision is the parent of the upstream fix, `b831f43`, a few lines in
+/// `src/tokensave/lifecycle.rs`.
+const WORKTREE_CONFIG: Task = Task {
+    id: "worktree-config",
+    repository: "https://github.com/tokensave-dev/tokensave-core.git",
+    revision: "5b7945afc671f7196b757046e88e4d5b7ce87a55",
+    prompt: "Fix a bug in this Rust repository, which indexes source code into a local graph. \
+        A linked Git worktree can have its own TokenSave configuration before it has an index. \
+        When its index is then created automatically for the first time, and the main checkout \
+        is already indexed, the worktree's settings are lost: its exclude patterns and other \
+        options are replaced by those of the main checkout, so files that the worktree excludes \
+        are indexed. A worktree that already has a configuration must keep it. A worktree \
+        without one must still get the main checkout's settings. Find the cause and fix it. \
+        Change only Rust files under src/. You cannot compile or run code, so check your edit \
+        against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        held_out: include_str!("held_out/worktree_config_test.rs"),
+        regression: &["worktree_concurrency_test", "worktree_lifecycle_test"],
+        passes_before: 7,
+        passes_after: 8,
+    }),
+    max_turns: 40,
+    trial_budget_cents: 45,
 };
 
 impl TaskId {
@@ -158,6 +189,7 @@ impl TaskId {
             Self::BuildLockPackageFields => &BUILD_LOCK_PACKAGE_FIELDS,
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
+            Self::WorktreeConfig => &WORKTREE_CONFIG,
         }
     }
 }
@@ -189,20 +221,29 @@ mod tests {
     }
 
     #[test]
-    fn bug_prompt_describes_the_symptom_without_locating_it() {
-        let task = TaskId::JavaEnumMembers.task();
-        for hint in [
-            "java_extractor",
-            "extraction",
-            "extract",
-            "enum_body",
-            ".rs",
-        ] {
-            assert!(!task.prompt.contains(hint), "{hint}");
+    fn bug_prompts_describe_the_symptom_without_locating_it() {
+        let cases: [(TaskId, &[&str]); 2] = [
+            (
+                TaskId::JavaEnumMembers,
+                &["java_extractor", "extract", "enum_body", ".rs"],
+            ),
+            (
+                TaskId::WorktreeConfig,
+                &[
+                    "lifecycle",
+                    "seed",
+                    "ensure_initialized",
+                    "save_config",
+                    ".rs",
+                ],
+            ),
+        ];
+        for (id, hints) in cases {
+            let task = id.task();
+            for hint in hints {
+                assert!(!task.prompt.contains(hint), "{}: {hint}", task.id);
+            }
+            assert_eq!(task.mcp_allowed, READ_ONLY_TOOLS);
         }
-        assert_eq!(
-            task.mcp_allowed,
-            TaskId::SourceReaderCallers.task().mcp_allowed
-        );
     }
 }

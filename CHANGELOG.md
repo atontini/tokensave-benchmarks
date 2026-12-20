@@ -24,8 +24,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
-- **Bug task for the agent pilot.** `--task java-enum-members` asks the agent to
-  find and fix a real `tokensave-core` bug from its symptom. Held-out and
+- **Bug tasks for the agent pilot.** `--task java-enum-members` and
+  `--task worktree-config` ask the agent to find and fix a real `tokensave-core`
+  bug from its symptom. Only the first symptom suggests the file. Held-out and
   existing Cargo tests grade the patch (Refs #3).
 - **Guided arm for the agent pilot.** `tokensave-bench agent` accepts
   `--guided`, which adds a TokenSave arm with the rules text from
