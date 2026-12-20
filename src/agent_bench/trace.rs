@@ -100,7 +100,7 @@ pub(super) struct Trace {
     #[serde(skip)]
     calls: HashMap<String, usize>,
     #[serde(skip)]
-    answered: HashSet<usize>,
+    answered: HashSet<String>,
     #[serde(skip)]
     messages: HashSet<String>,
     #[serde(skip)]
@@ -214,22 +214,21 @@ impl Trace {
     }
 
     fn tool_result(&mut self, block: &Value, structured_bytes: Option<u64>, t_ms: u128) {
-        let Some(call) = block["tool_use_id"]
-            .as_str()
-            .and_then(|id| self.calls.get(id).copied())
-        else {
-            self.events
-                .push(json!({"event": "unmatched_tool_result", "t_ms": t_ms}));
-            return;
-        };
-        if !self.answered.insert(call) {
+        let id = block["tool_use_id"].as_str();
+        let call = id.and_then(|id| self.calls.get(id).copied());
+        if id.is_some_and(|id| !self.answered.insert(id.to_owned())) {
             self.events
                 .push(json!({"event": "duplicate_tool_result", "call": call, "t_ms": t_ms}));
             return;
         }
+        let kind = if call.is_some() {
+            "tool_result"
+        } else {
+            "unmatched_tool_result"
+        };
         let (text_bytes, other_bytes) = content_bytes(&block["content"]).unzip();
         self.events
-            .push(json!({"event": "tool_result", "call": call, "t_ms": t_ms,
+            .push(json!({"event": kind, "call": call, "t_ms": t_ms,
             "error": block["is_error"] == true, "text_bytes": text_bytes,
             "other_bytes": other_bytes, "structured_bytes": structured_bytes}));
     }
@@ -240,13 +239,18 @@ impl Trace {
         let mut names = HashMap::new();
         let mut all = Sizes::default();
         let mut by_tool: BTreeMap<&str, Sizes> = BTreeMap::new();
-        let (mut unmatched, mut duplicates) = (0, 0);
+        let (mut matched, mut unmatched, mut duplicates) = (0_u64, 0_u64, 0_u64);
         for event in &self.events {
             match event["event"].as_str() {
                 Some("tool_call") => {
                     names.insert(event["call"].as_u64(), event["tool"].as_str());
                 }
-                Some("tool_result") => {
+                Some(kind @ ("tool_result" | "unmatched_tool_result")) => {
+                    if kind == "tool_result" {
+                        matched += 1;
+                    } else {
+                        unmatched += 1;
+                    }
                     let tool = names.get(&event["call"].as_u64()).copied().flatten();
                     all.add(event);
                     by_tool
@@ -254,14 +258,12 @@ impl Trace {
                         .or_default()
                         .add(event);
                 }
-                Some("unmatched_tool_result") => unmatched += 1,
                 Some("duplicate_tool_result") => duplicates += 1,
                 _ => {}
             }
         }
-        let results = all.results;
         let mut summary = all.summary();
-        summary["calls_without_result"] = json!((names.len() as u64).saturating_sub(results));
+        summary["calls_without_result"] = json!((names.len() as u64).saturating_sub(matched));
         summary["unmatched_results"] = json!(unmatched);
         summary["duplicate_results"] = json!(duplicates);
         summary["by_tool"] = by_tool
@@ -574,22 +576,24 @@ mod tests {
         );
         result(&mut trace, "a", json!("secret again"), Value::Null);
         result(&mut trace, "missing", json!("secret"), Value::Null);
+        result(&mut trace, "missing", json!("secret"), Value::Null);
 
         let other = image.to_string().len() as u64;
         let stored = serde_json::to_string(&trace).unwrap();
         assert!(!stored.contains("secret"));
         let sizes =
             serde_json::from_str::<Trace>(&stored).unwrap().trajectory()["response_sizes"].clone();
-        assert_eq!(sizes["results"], 3);
-        assert_eq!(sizes["total_bytes"], 9 + 6 + other);
-        assert_eq!(sizes["text_bytes"], 15);
+        assert_eq!(sizes["results"], 4);
+        assert_eq!(sizes["total_bytes"], 9 + 6 + other + 6);
+        assert_eq!(sizes["text_bytes"], 21);
         assert_eq!(sizes["max_bytes"], 6 + other);
         assert_eq!(sizes["p95_bytes"], 6 + other);
         assert_eq!(sizes["structured_copy_bytes"], 12);
         assert_eq!(sizes["structured_copy_results"], 1);
         assert_eq!(sizes["calls_without_result"], 1);
         assert_eq!(sizes["unmatched_results"], 1);
-        assert_eq!(sizes["duplicate_results"], 1);
+        assert_eq!(sizes["duplicate_results"], 2);
+        assert_eq!(sizes["by_tool"]["unknown"]["total_bytes"], 6);
         assert_eq!(sizes["by_tool"]["Read"]["total_bytes"], 9);
         assert_eq!(sizes["by_tool"]["Read"]["mean_bytes"], 4.5);
         assert_eq!(

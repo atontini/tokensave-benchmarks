@@ -25,7 +25,12 @@ pub(super) struct Task {
     pub(super) repository: &'static str,
     pub(super) revision: &'static str,
     pub(super) prompt: &'static str,
+    /// Built-in tools available to the agent.
     pub(super) tools: &'static str,
+    /// Permission rules for TokenSave MCP tools. Headless runs deny the rest.
+    pub(super) mcp_allowed: &'static [&'static str],
+    /// TokenSave MCP tools removed from the agent's context.
+    pub(super) mcp_denied: &'static [&'static str],
     pub(super) check: Check,
     pub(super) max_turns: u64,
     pub(super) trial_budget_cents: u64,
@@ -42,6 +47,8 @@ const BUILD_LOCK_PACKAGE_FIELDS: Task = Task {
         values for a missing package and for absent version/source fields, and keep the \
         build script dependency-free. Change only build.rs.",
     tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: &["mcp__tokensave"],
+    mcp_denied: &[],
     check: Check::Patch,
     max_turns: 12,
     trial_budget_cents: 15,
@@ -63,6 +70,23 @@ const SOURCE_READER_CALLERS: Task = Task {
         function, each written as path/from/repository/root.rs::function_name using the bare \
         function name.",
     tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: &[
+        "mcp__tokensave__tokensave_body",
+        "mcp__tokensave__tokensave_callees",
+        "mcp__tokensave__tokensave_callers",
+        "mcp__tokensave__tokensave_context",
+        "mcp__tokensave__tokensave_files",
+        "mcp__tokensave__tokensave_impact",
+        "mcp__tokensave__tokensave_read",
+        "mcp__tokensave__tokensave_search",
+        "mcp__tokensave__tokensave_status",
+    ],
+    // `tokensave_more` only lists further tools, which include edit tools.
+    mcp_denied: &[
+        "mcp__tokensave__tokensave_more",
+        "mcp__tokensave__tokensave_multi_str_replace",
+        "mcp__tokensave__tokensave_str_replace",
+    ],
     check: Check::Answer(&[
         "src/context/builder.rs::find_exact_source_candidates",
         "src/extraction_worker.rs::process_request",
@@ -100,6 +124,11 @@ mod tests {
         let Check::Answer(expected) = task.check else {
             panic!("search task must grade the answer");
         };
+        // A server-wide rule would also allow the edit tools.
+        for rule in task.mcp_allowed {
+            assert!(rule.starts_with("mcp__tokensave__tokensave_"));
+            assert!(!task.mcp_denied.contains(rule));
+        }
         assert!(!task.prompt.contains("read_source_file"));
         assert!(!task.prompt.contains("sync.rs"));
         for entry in expected {

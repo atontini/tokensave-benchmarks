@@ -119,9 +119,11 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `build-lock-package-fields` (default) | `tokensave-benchmarks` | Patch a function that the prompt names | Held-out Rust tests |
 | `source-reader-callers` | `tokensave-core` | Find a function from its behavior, then every production caller | Exact set of `path::function` entries in the final answer |
 
-The search task is read-only in both arms. A partial or extra answer is
-`wrong_answer`. An answer with an entry that does not name a file in the
-checkout and a function is `malformed_answer`, which does not count as a
+The search task is read-only in both arms. The TokenSave arm gets only the
+server's nine core read-only tools, without its edit tools or `tokensave_more`.
+The last JSON array in the answer is graded. A partial or extra answer is
+`wrong_answer`. An answer with invalid JSON, or an entry that does not name a file in
+the checkout and a function, is `malformed_answer`, which does not count as a
 success. `answer_score` records the expected, correct, unexpected and malformed
 counts, and how many expected function names appeared with any path. It omits
 the answer text. Use a separate output file for each task.
@@ -160,6 +162,8 @@ same measurement.
   sizes with the provider's input tokens and do not add the two.
 - **Structured copy:** Claude Code can attach a structured copy of a result.
   `structured_copy_bytes` reports it separately and no total includes it.
+- **Unmatched results:** a result without a known tool call counts in the totals
+  and appears under `unknown`. A repeated result for the same call does not.
 - **Unavailable values:** if any result has no size, the totals are null and
   `unmeasured_results` counts the gaps. Records from before this measurement
   still load and report null sizes.

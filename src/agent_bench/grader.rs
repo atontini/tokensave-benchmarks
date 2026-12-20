@@ -7,6 +7,7 @@ use std::process::Stdio;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tempfile::TempDir;
 
 use super::{git_args, isolated, IsolatedEnv, PilotResult};
@@ -148,20 +149,37 @@ fn normalize(cwd: &Path, entry: &str) -> Option<String> {
     valid.then(|| format!("{}::{function}", path.display()).replace('\\', "/"))
 }
 
-/// Scores the last JSON string array in the answer.
+/// Entries of the last JSON array in the answer, whatever their types. Returns
+/// one null entry when a quoted array after it is not valid JSON, so that an
+/// earlier draft is never graded in place of a broken final answer.
+fn final_array(answer: &str) -> Option<Vec<Value>> {
+    let mut last = None;
+    let mut rest = answer;
+    while let Some(start) = rest.find('[') {
+        rest = &rest[start..];
+        let mut stream = serde_json::Deserializer::from_str(rest).into_iter::<Vec<Value>>();
+        if let Some(Ok(entries)) = stream.next() {
+            rest = &rest[stream.byte_offset()..];
+            last = Some(entries);
+        } else {
+            rest = &rest[1..];
+            if rest.trim_start().starts_with('"') {
+                last = Some(vec![Value::Null]);
+            }
+        }
+    }
+    last
+}
+
+/// Scores the last JSON array in the answer.
 fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerScore> {
-    let entries = answer.rmatch_indices('[').find_map(|(start, _)| {
-        serde_json::Deserializer::from_str(&answer[start..])
-            .into_iter::<Vec<String>>()
-            .next()?
-            .ok()
-    })?;
+    let entries = final_array(answer)?;
     let mut submitted = BTreeSet::new();
     let mut malformed = BTreeSet::new();
-    for entry in entries.iter().map(|entry| entry.trim()) {
-        match normalize(cwd, entry) {
+    for entry in &entries {
+        match entry.as_str().and_then(|text| normalize(cwd, text.trim())) {
             Some(entry) => submitted.insert(entry),
-            None => malformed.insert(entry),
+            None => malformed.insert(entry.to_string()),
         };
     }
     let correct = expected
@@ -172,7 +190,7 @@ fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerSco
         .iter()
         .filter_map(|entry| entry.rsplit_once("::"))
         .filter(|(_, name)| {
-            entries.iter().any(|entry| {
+            entries.iter().filter_map(Value::as_str).any(|entry| {
                 entry
                     .split(|c: char| !c.is_alphanumeric() && c != '_')
                     .any(|word| word == *name)
@@ -296,7 +314,7 @@ mod tests {
         let cwd = repo.path();
         write_sources(cwd);
         assert_eq!(
-            score(cwd, "Draft [\"src/c.rs::old\"].\n```json\n[\"./src/b.rs::Store::sync()\",\n \"src/a.rs::load\", \"src/a.rs::load\"]\n```\nSee [1]."),
+            score(cwd, "Draft [\"src/c.rs::old\"].\n```json\n[\"./src/b.rs::Store::sync()\",\n \"src/a.rs::load\", \"src/a.rs::load\"]\n```\nDone."),
             Some((2, 0, 0, 2))
         );
         let absolute = json!([
@@ -314,6 +332,25 @@ mod tests {
                 r#"["load", "b.rs::sync", "src/a.rs:load", "src/a.rs::"]"#
             ),
             Some((0, 0, 4, 2))
+        );
+        // The final array is graded even when it is broken or not a list of strings.
+        let right = r#"["src/a.rs::load", "src/b.rs::sync"]"#;
+        assert_eq!(
+            score(cwd, &format!(r#"{right} then ["src/a.rs::load", null]"#)),
+            Some((1, 0, 1, 1))
+        );
+        for last in [
+            r#"["src/a.rs::load",]"#,
+            r#"["src/a.rs::load""#,
+            "[1]",
+            "[[\"x\"]]",
+        ] {
+            let answer = format!("{right} then {last}");
+            assert_eq!(score(cwd, &answer), Some((0, 0, 1, 0)), "{last}");
+        }
+        assert_eq!(
+            score(cwd, &format!("[link](x) #[cfg] {right} [end")),
+            Some((2, 0, 0, 2))
         );
         assert_eq!(score(cwd, "[]"), Some((0, 0, 0, 0)));
         assert_eq!(score(cwd, "src/a.rs::load and src/b.rs::sync"), None);

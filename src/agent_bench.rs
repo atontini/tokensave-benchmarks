@@ -574,10 +574,12 @@ async fn run_agent(
             "Edit",
             "Write",
             "ToolSearch",
-            "mcp__tokensave",
         ])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
+        .args(pilot.task.mcp_allowed);
+    if !pilot.task.mcp_denied.is_empty() {
+        command.arg("--disallowedTools").args(pilot.task.mcp_denied);
+    }
+    command.stdout(Stdio::piped()).stderr(Stdio::null());
     let started = Instant::now();
     let mut child = tokio::process::Command::from(command)
         .kill_on_drop(true)
