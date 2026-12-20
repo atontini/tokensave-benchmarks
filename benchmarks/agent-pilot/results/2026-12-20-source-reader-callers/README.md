@@ -41,6 +41,11 @@ Rows follow run order. Wall time excludes 2.6 to 3.7 s of index preparation.
   Records omit answers, so it cannot be checked. The grader has since been
   changed to report format problems as `malformed_answer`. This result is
   published as it was graded.
+- **Earlier grader:** these runs predate two grading and permission fixes in #34.
+  The grader could fall back to an earlier draft if the final array was not a
+  list of strings, so a `pass` could in principle come from a draft. The
+  TokenSave arm also had edit tools available, but no trial called one. No trial
+  had an unmatched tool result, so the byte totals are complete.
 - **Response sizes:** pair 2 is flagged for fewer retrieval calls with more input
   tokens. Its TokenSave arm made six fewer calls and received 26,384 more bytes.
 
