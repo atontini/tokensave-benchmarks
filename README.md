@@ -177,6 +177,11 @@ difference, and against the baseline. This arm tests the rules text alone. It
 does not install TokenSave's hooks. In the search task, the rules also mention
 `tokensave_more`, which that task removes.
 
+Use `--arms` to run only some arms and spend less, for example
+`--arms baseline,tokensave_guided`. It accepts `baseline`, `tokensave` and
+`tokensave_guided`, needs at least two, and replaces `--guided`. The order in the
+list does not matter. Reports leave out the arms that were not selected.
+
 Use `--compare-rules FILE` instead of `--guided` to test a change to the rules.
 It runs two arms that differ only in the rules text: `tokensave_guided` uses the
 rules from the `--tokensave` binary, and `tokensave_candidate` uses the file.

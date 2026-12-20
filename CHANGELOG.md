@@ -24,6 +24,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Arm selection for the agent pilot.** `--arms` runs only the listed arms, such
+  as `baseline,tokensave_guided`, so a larger run does not pay for an arm it does
+  not need (Refs #3).
 - **Rules comparison for the agent pilot.** `--compare-rules FILE` runs the rules
   that `tokensave install` writes against the rules text in a file, without the
   other arms. The report adds `rules_comparison` (Refs #3).
