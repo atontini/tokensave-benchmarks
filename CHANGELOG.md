@@ -14,6 +14,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **Pinned ABAP corpus benchmark.** Measures file discovery, cold indexing,
   sampled call and type edges, and answer-checked stdio MCP retrieval against
   scoped Git grep across five public repositories.
+- **Rattle probe corpus.** Adds retrieval and MCP probes for declarations,
+  callers and callees in Anthropic's pinned Rattle examples.
 - **Standalone `tokensave-bench` runner.** Drives published `tokensave-core`
   (`0.1.5`) and `tokensave-mcp` (`0.2.1`) directly in-process with zero
   dependency on the `tokensave` CLI crate, or measures an external binary

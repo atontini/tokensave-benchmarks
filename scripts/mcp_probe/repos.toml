@@ -45,3 +45,10 @@ name = "scirs"
 path = "/Volumes/home_ext1/Src/scirs"
 languages = ["rust"]
 
+
+# Export anthropics/rattle at 3237c1496bb7566637d2bacf51c67d8c984d4e56,
+# using rattle/examples as the project root.
+[[repos]]
+name = "rattle-examples"
+path = "/tmp/tokensave-rattle-examples"
+languages = ["rattle"]
