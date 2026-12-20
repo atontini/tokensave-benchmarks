@@ -1,0 +1,842 @@
+{
+  "manifest": {
+    "schema": "tokensave-agent-pilot/1",
+    "task": "build-lock-package-fields",
+    "revision": "9074e37852f1a09d30a39d2ef88f1ac27f96c709",
+    "snapshot_revision": "77c01881bd3be049792e85701c6c3467ef225b66",
+    "requested_model": "claude-haiku-4-5-20251001",
+    "prompt_sha256": "0ab9707a3c38a2a76841c5cb51d5a4aefab89d27f8ec28d62890e4e9931ff98f",
+    "claude_version": "2.1.353 (Claude Code)",
+    "tokensave_version": "tokensave 8.0.0-rc.6",
+    "grader_rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "build": {
+      "bench_version": "0.1.0",
+      "core_version": "0.1.9",
+      "mcp_version": "0.2.6",
+      "host_version": "8.0.0",
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo_lock_sha256": "b2fbcc722f7d3d8698d82bb7f500fc7e9c3b1abf963b0f374cd8b9eb1a95e299",
+      "feature_tier": "lite",
+      "build_profile": "debug",
+      "opt_level": "0",
+      "target": "x86_64-unknown-linux-gnu",
+      "db_backend": "libsql-0.10.0-registry",
+      "db_backend_kind": "registry",
+      "libsql_version": "0.10.0",
+      "extraction_mode": "in-process",
+      "core_source": "registry",
+      "core_revision": "",
+      "mcp_source": "registry",
+      "mcp_revision": ""
+    },
+    "hardware": {
+      "os": "Linux 26.04 Ubuntu",
+      "kernel": "7.0.0-48-generic",
+      "arch": "x86_64",
+      "cpu_brand": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+      "logical_cpus": 8,
+      "total_memory_bytes": 32444485632
+    },
+    "plan": {
+      "repetitions": 3,
+      "seed": 948,
+      "trial_budget_cents": 15,
+      "total_budget_cents": 105
+    },
+    "reserved_cents": 105,
+    "trials": [
+      {
+        "repetition": 2,
+        "arm": "baseline"
+      },
+      {
+        "repetition": 2,
+        "arm": "tokensave"
+      },
+      {
+        "repetition": 1,
+        "arm": "tokensave"
+      },
+      {
+        "repetition": 1,
+        "arm": "baseline"
+      },
+      {
+        "repetition": 0,
+        "arm": "baseline"
+      },
+      {
+        "repetition": 0,
+        "arm": "tokensave"
+      }
+    ],
+    "index_condition": "fresh index before each treatment trial",
+    "auth": "claude.ai login",
+    "bare": false,
+    "max_turns": 12,
+    "timeout_seconds": 900
+  },
+  "preflight": {
+    "preflight_verified": true,
+    "charged_cents": 1
+  },
+  "arms": {
+    "baseline": {
+      "trials": 3,
+      "successes": 0,
+      "outcomes": {
+        "check_failed": 2,
+        "grader_compile_failed": 1
+      },
+      "cost_per_success_usd": null,
+      "tokensave_adoption": 0
+    },
+    "tokensave": {
+      "trials": 3,
+      "successes": 2,
+      "outcomes": {
+        "check_failed": 1,
+        "pass": 2
+      },
+      "cost_per_success_usd": 0.07706085,
+      "tokensave_adoption": 0
+    }
+  },
+  "complete_pairs": [
+    {
+      "repetition": 0,
+      "delta": {
+        "success": 0,
+        "wall_ms": null,
+        "cost_usd": -0.016178899999999996,
+        "input_tokens": 0,
+        "total_input_tokens": 4928,
+        "output_tokens": -2596,
+        "cache_read_tokens": 6871,
+        "cache_creation_tokens": -1943,
+        "native_retrieval_calls": 0,
+        "native_retrieval_repeats": 0,
+        "reported_turns": 0,
+        "same_reported_model": true
+      },
+      "treatment_mismatch": false,
+      "trajectory": {
+        "baseline": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        },
+        "tokensave": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        }
+      }
+    },
+    {
+      "repetition": 1,
+      "delta": {
+        "success": 1,
+        "wall_ms": null,
+        "cost_usd": -0.009671300000000015,
+        "input_tokens": 0,
+        "total_input_tokens": 5872,
+        "output_tokens": -1723,
+        "cache_read_tokens": 6737,
+        "cache_creation_tokens": -865,
+        "native_retrieval_calls": 0,
+        "native_retrieval_repeats": 0,
+        "reported_turns": 0,
+        "same_reported_model": true
+      },
+      "treatment_mismatch": false,
+      "trajectory": {
+        "baseline": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        },
+        "tokensave": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        }
+      }
+    },
+    {
+      "repetition": 2,
+      "delta": {
+        "success": 1,
+        "wall_ms": null,
+        "cost_usd": 0.001444700000000007,
+        "input_tokens": 0,
+        "total_input_tokens": 6919,
+        "output_tokens": -576,
+        "cache_read_tokens": 5007,
+        "cache_creation_tokens": 1912,
+        "native_retrieval_calls": 0,
+        "native_retrieval_repeats": 0,
+        "reported_turns": 0,
+        "same_reported_model": true
+      },
+      "treatment_mismatch": false,
+      "trajectory": {
+        "baseline": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        },
+        "tokensave": {
+          "assistant_messages": 3,
+          "reported_turns": 3,
+          "tokensave_calls": 0,
+          "native_retrieval_calls": 1,
+          "native_retrieval_repeats": 0,
+          "native_after_tokensave": 0,
+          "tool_errors": 0,
+          "tool_calls_by_name": {
+            "Edit": 1,
+            "Read": 1
+          }
+        }
+      }
+    }
+  ],
+  "records": {
+    "0": {
+      "baseline": {
+        "trial": {
+          "repetition": 0,
+          "arm": "baseline"
+        },
+        "outcome": "check_failed",
+        "index_ms": null,
+        "charged_cents": 31,
+        "metrics": {
+          "wall_ms": 45325,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.0634338,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": false,
+          "visible_tokensave_tools": 0,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 7559,
+          "cache_read_tokens": 24608,
+          "cache_creation_tokens": 11576,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 131,
+              "tokensave_connected": false,
+              "visible_tokensave_tools": 0,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1377
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2078,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2112,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 36928
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 40833,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 40849,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 43767
+            },
+            {
+              "event": "result",
+              "t_ms": 45295,
+              "success": true
+            }
+          ]
+        }
+      },
+      "tokensave": {
+        "trial": {
+          "repetition": 0,
+          "arm": "tokensave"
+        },
+        "outcome": "check_failed",
+        "index_ms": 786,
+        "charged_cents": 36,
+        "metrics": {
+          "wall_ms": 32885,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.0472549,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": true,
+          "visible_tokensave_tools": 12,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 4963,
+          "cache_read_tokens": 31479,
+          "cache_creation_tokens": 9633,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 227,
+              "tokensave_connected": true,
+              "visible_tokensave_tools": 12,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1792
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2294,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2321,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 24924
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 27802,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 27816,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 31187
+            },
+            {
+              "event": "result",
+              "t_ms": 32859,
+              "success": true
+            }
+          ]
+        }
+      }
+    },
+    "1": {
+      "baseline": {
+        "trial": {
+          "repetition": 1,
+          "arm": "baseline"
+        },
+        "outcome": "check_failed",
+        "index_ms": null,
+        "charged_cents": 24,
+        "metrics": {
+          "wall_ms": 35006,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.04679070000000001,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": false,
+          "visible_tokensave_tools": 0,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 5205,
+          "cache_read_tokens": 24677,
+          "cache_creation_tokens": 9136,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 124,
+              "tokensave_connected": false,
+              "visible_tokensave_tools": 0,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1674
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2365,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2384,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 24380
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 28583,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 28595,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 33711
+            },
+            {
+              "event": "result",
+              "t_ms": 34983,
+              "success": true
+            }
+          ]
+        }
+      },
+      "tokensave": {
+        "trial": {
+          "repetition": 1,
+          "arm": "tokensave"
+        },
+        "outcome": "pass",
+        "index_ms": 1013,
+        "charged_cents": 19,
+        "metrics": {
+          "wall_ms": 25348,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.0371194,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": true,
+          "visible_tokensave_tools": 12,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 3482,
+          "cache_read_tokens": 31414,
+          "cache_creation_tokens": 8271,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 231,
+              "tokensave_connected": true,
+              "visible_tokensave_tools": 12,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1426
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 1842,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 1861,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 16786
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 20790,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 20804,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 23856
+            },
+            {
+              "event": "result",
+              "t_ms": 25331,
+              "success": true
+            }
+          ]
+        }
+      }
+    },
+    "2": {
+      "baseline": {
+        "trial": {
+          "repetition": 2,
+          "arm": "baseline"
+        },
+        "outcome": "grader_compile_failed",
+        "index_ms": null,
+        "charged_cents": 8,
+        "metrics": {
+          "wall_ms": 42727,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.0683027,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": false,
+          "visible_tokensave_tools": 0,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 6552,
+          "cache_read_tokens": 18367,
+          "cache_creation_tokens": 16840,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 157,
+              "tokensave_connected": false,
+              "visible_tokensave_tools": 0,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1847
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2462,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2478,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 33286
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 37484,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 37504,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 41112
+            },
+            {
+              "event": "result",
+              "t_ms": 42710,
+              "success": true
+            }
+          ]
+        }
+      },
+      "tokensave": {
+        "trial": {
+          "repetition": 2,
+          "arm": "tokensave"
+        },
+        "outcome": "pass",
+        "index_ms": 1261,
+        "charged_cents": 15,
+        "metrics": {
+          "wall_ms": 37207,
+          "exit_ok": true,
+          "timed_out": false,
+          "cost_usd": 0.0697474,
+          "tokensave_calls": 0,
+          "model": "claude-haiku-4-5-20251001",
+          "success_result": true,
+          "connected": true,
+          "visible_tokensave_tools": 12,
+          "tool_search": true,
+          "input_tokens": 26,
+          "output_tokens": 5976,
+          "cache_read_tokens": 23374,
+          "cache_creation_tokens": 18752,
+          "reported_turns": 3,
+          "native_calls": 1,
+          "native_repeats": 0,
+          "tool_counts": {
+            "Edit": 1,
+            "Read": 1
+          },
+          "events": [
+            {
+              "event": "init",
+              "t_ms": 270,
+              "tokensave_connected": true,
+              "visible_tokensave_tools": 12,
+              "tool_search": true
+            },
+            {
+              "event": "assistant",
+              "t_ms": 1603
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 2244,
+              "call": 1,
+              "tool": "Read",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 1,
+              "t_ms": 2269,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 27266
+            },
+            {
+              "event": "tool_call",
+              "t_ms": 31554,
+              "call": 2,
+              "tool": "Edit",
+              "repeated": false,
+              "native_after_tokensave": false
+            },
+            {
+              "event": "tool_result",
+              "call": 2,
+              "t_ms": 31565,
+              "error": false
+            },
+            {
+              "event": "assistant",
+              "t_ms": 34970
+            },
+            {
+              "event": "result",
+              "t_ms": 37190,
+              "success": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "paired_summary": {
+    "matched_model_pairs": 3,
+    "excluded_model_pairs": 0,
+    "excluded_treatment_pairs": 0,
+    "metrics": {
+      "cache_creation_tokens": {
+        "samples": 3,
+        "mean": -298.6666666666667,
+        "min": -1943.0,
+        "max": 1912.0
+      },
+      "cache_read_tokens": {
+        "samples": 3,
+        "mean": 6205.0,
+        "min": 5007.0,
+        "max": 6871.0
+      },
+      "cost_usd": {
+        "samples": 3,
+        "mean": -0.008135166666666667,
+        "min": -0.016178899999999996,
+        "max": 0.001444700000000007
+      },
+      "input_tokens": {
+        "samples": 3,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "native_retrieval_calls": {
+        "samples": 3,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "native_retrieval_repeats": {
+        "samples": 3,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "output_tokens": {
+        "samples": 3,
+        "mean": -1631.6666666666667,
+        "min": -2596.0,
+        "max": -576.0
+      },
+      "reported_turns": {
+        "samples": 3,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "success": {
+        "samples": 3,
+        "mean": 0.6666666666666666,
+        "min": 0.0,
+        "max": 1.0
+      },
+      "total_input_tokens": {
+        "samples": 3,
+        "mean": 5906.333333333333,
+        "min": 4928.0,
+        "max": 6919.0
+      },
+      "wall_ms": {
+        "samples": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      }
+    }
+  }
+}
