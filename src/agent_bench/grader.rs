@@ -87,9 +87,9 @@ fn changes(cwd: &Path, env: &IsolatedEnv, revision: &str) -> PilotResult<(Vec<u8
     Ok((tracked, untracked))
 }
 
-/// Counts that compare the submitted and expected sets without storing the
-/// answer. The last two are missing from records written before they existed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// Compares the submitted and expected sets without storing the answer. The
+/// last three are absent from records written before they existed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct AnswerScore {
     expected: usize,
     correct: usize,
@@ -101,6 +101,10 @@ pub(super) struct AnswerScore {
     /// Expected function names submitted with any path or none.
     #[serde(default)]
     names_found: Option<usize>,
+    /// Expected entries that were not submitted. These come from the task
+    /// definition, so they hold no text from the answer.
+    #[serde(default)]
+    missing: Option<Vec<String>>,
 }
 
 pub(super) fn grade_answer(
@@ -116,7 +120,7 @@ pub(super) fn grade_answer(
         || untracked
             .split(|byte| *byte == 0)
             .any(|path| !path.is_empty() && !path.starts_with(b".tokensave/"));
-    let outcome = match score {
+    let outcome = match &score {
         _ if changed => "modified_workspace",
         None => "missing_answer",
         // A format problem says nothing reliable about retrieval.
@@ -183,10 +187,12 @@ fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerSco
             None => malformed.insert(entry.to_string()),
         };
     }
-    let correct = expected
+    let missing: Vec<String> = expected
         .iter()
-        .filter(|entry| submitted.contains(**entry))
-        .count();
+        .filter(|entry| !submitted.contains(**entry))
+        .map(|entry| (*entry).to_owned())
+        .collect();
+    let correct = expected.len() - missing.len();
     let names_found = expected
         .iter()
         .filter_map(|entry| entry.rsplit_once("::"))
@@ -204,6 +210,7 @@ fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerSco
         unexpected: submitted.len() - correct,
         malformed: Some(malformed.len()),
         names_found: Some(names_found),
+        missing: Some(missing),
     })
 }
 
@@ -579,10 +586,31 @@ mod tests {
     }
 
     #[test]
+    fn names_missing_expected_entries_without_answer_text() {
+        let repo = TempDir::new().unwrap();
+        let cwd = repo.path();
+        write_sources(cwd);
+        let missing = |answer: &str| {
+            score_answer(cwd, answer, EXPECTED)
+                .unwrap()
+                .missing
+                .unwrap()
+        };
+        assert!(missing(r#"["src/a.rs::load", "src/b.rs::sync"]"#).is_empty());
+        assert_eq!(
+            missing(r#"["src/a.rs::load", "src/c.rs::other"]"#),
+            ["src/b.rs::sync"]
+        );
+    }
+
+    #[test]
     fn older_scores_load_without_format_counts() {
         let old: AnswerScore =
             serde_json::from_str(r#"{"expected":8,"correct":0,"unexpected":8}"#).unwrap();
-        assert_eq!((old.malformed, old.names_found), (None, None));
+        assert_eq!(
+            (old.malformed, old.names_found, old.missing),
+            (None, None, None)
+        );
     }
 
     #[test]

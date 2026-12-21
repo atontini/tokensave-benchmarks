@@ -24,6 +24,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Missing entries in agent pilot search records.** `answer_score.missing` lists the
+  expected entries that an answer left out, so an incomplete answer can be traced to
+  a specific caller. It holds no answer text (Refs #3, #52).
 - **Search task in an unrelated repository.** `helix-home-path-callers` asks the
   agent pilot for every caller of a function in the Helix editor, so caller search
   is no longer measured only on TokenSave's own code (Refs #3).
