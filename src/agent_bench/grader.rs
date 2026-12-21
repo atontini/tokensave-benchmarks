@@ -317,10 +317,11 @@ impl CargoGrader {
             source.as_os_str(),
             revision,
         )?;
-        fs::write(
-            grader.repo.path().join(format!("tests/{HELD_OUT}.rs")),
-            tests.held_out,
-        )?;
+        let held_out = grader.held_out_path();
+        if let Some(directory) = held_out.parent() {
+            fs::create_dir_all(directory)?;
+        }
+        fs::write(held_out, tests.held_out)?;
         let build = grader.cargo_test(&["--no-run"], Duration::from_secs(3600));
         if build.await?.is_none() {
             return Err("grader could not build the unpatched revision".into());
@@ -345,7 +346,7 @@ impl CargoGrader {
         revision: &str,
     ) -> PilotResult<&'static str> {
         let (tracked, untracked) = changes(cwd, env, revision)?;
-        let paths = match patched_sources(cwd, &tracked, &untracked)? {
+        let paths = match patched_sources(cwd, &tracked, &untracked, self.tests.editable)? {
             Ok(paths) => paths,
             Err(outcome) => return Ok(outcome),
         };
@@ -397,23 +398,40 @@ impl CargoGrader {
         Ok(passed == Some(self.tests.passes_before))
     }
 
+    fn held_out_path(&self) -> PathBuf {
+        self.repo
+            .path()
+            .join(self.tests.crate_dir)
+            .join(format!("tests/{HELD_OUT}.rs"))
+    }
+
     /// Removes the previous trial's patch.
     fn reset(&self) -> PilotResult<()> {
         let repo = self.repo.path();
-        git_args(&self.env, repo, &["checkout", "-qf", "HEAD", "--", "src"])?;
-        git_args(&self.env, repo, &["clean", "-fdq", "--", "src"])?;
+        for directory in self.tests.editable {
+            git_args(
+                &self.env,
+                repo,
+                &["checkout", "-qf", "HEAD", "--", directory],
+            )?;
+            git_args(&self.env, repo, &["clean", "-fdq", "--", directory])?;
+        }
         Ok(())
     }
 
-    /// Cargo compares timestamps. Touch the crate root so that no trial is
-    /// graded with an earlier build.
+    /// Cargo compares timestamps. Touch each editable crate root so that no
+    /// trial is graded with an earlier build.
     fn force_rebuild(&self) -> PilotResult<()> {
-        let root = self.repo.path().join("src/lib.rs");
-        if root.is_file() {
-            fs::File::options()
-                .write(true)
-                .open(root)?
-                .set_modified(SystemTime::now())?;
+        for directory in self.tests.editable {
+            for root in ["lib.rs", "main.rs"] {
+                let root = self.repo.path().join(directory).join(root);
+                if root.is_file() {
+                    fs::File::options()
+                        .write(true)
+                        .open(root)?
+                        .set_modified(SystemTime::now())?;
+                }
+            }
         }
         Ok(())
     }
@@ -423,8 +441,9 @@ impl CargoGrader {
     async fn cargo_test(&self, args: &[&str], limit: Duration) -> PilotResult<Option<u64>> {
         let mut command = isolated(&self.cargo, &self.env, self.repo.path());
         command
-            .args(["test", "--locked", "--no-default-features"])
-            .args(["--features", "lite", "--test", HELD_OUT])
+            .args(["test", "--locked"])
+            .args(self.tests.cargo_args)
+            .args(["--test", HELD_OUT])
             .args(
                 self.tests
                     .regression
@@ -476,6 +495,7 @@ fn patched_sources(
     cwd: &Path,
     tracked: &[u8],
     untracked: &[u8],
+    editable: &[&str],
 ) -> PilotResult<Result<Vec<String>, &'static str>> {
     let mut paths = Vec::new();
     for path in tracked
@@ -491,7 +511,8 @@ fn patched_sources(
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
             Err(error) => return Err(error.into()),
         };
-        if !path.starts_with("src/") || !path.ends_with(".rs") || !regular {
+        let in_scope = editable.iter().any(|directory| path.starts_with(directory));
+        if !in_scope || !path.ends_with(".rs") || !regular {
             return Ok(Err("patch_out_of_scope"));
         }
         paths.push(path.to_owned());
@@ -674,6 +695,71 @@ mod tests {
         assert_eq!(passing_tests("error: could not compile"), 0);
     }
 
+    /// Grades patches to one member of a two-crate workspace with real Cargo.
+    #[tokio::test]
+    async fn cargo_grader_runs_in_a_workspace_member() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let source = TempDir::new().unwrap();
+        let root = source.path();
+        let write = |path: &str, text: &str| {
+            let path = root.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "Cargo.toml",
+            "[workspace]\nmembers = [\"core\", \"app\"]\nresolver = \"2\"\n",
+        );
+        for member in ["core", "app"] {
+            write(
+                &format!("{member}/Cargo.toml"),
+                &format!(
+                    "[package]\nname = \"{member}\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"
+                ),
+            );
+        }
+        write("core/src/lib.rs", "pub fn double(x: u32) -> u32 { x }\n");
+        write("app/src/lib.rs", "pub fn unused() {}\n");
+        git_args(&env, root, &["init", "-q"]).unwrap();
+        let generate = isolated("cargo", &env, root)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap();
+        assert!(generate.success());
+        let revision = super::super::snapshot(&env, root).unwrap();
+        let tests: &'static CargoTests = Box::leak(Box::new(CargoTests {
+            held_out: "#[test]\nfn zero() { assert_eq!(core::double(0), 0); }\n\
+                #[test]\nfn two() { assert_eq!(core::double(2), 4); }\n",
+            crate_dir: "core",
+            editable: &["core/src/"],
+            cargo_args: &["-p", "core"],
+            regression: &[],
+            passes_before: 1,
+            passes_after: 2,
+        }));
+        let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
+            .await
+            .unwrap();
+        let trial = TempDir::new().unwrap();
+        let cwd = trial.path();
+        super::super::checkout(&env, cwd, root.as_os_str(), &revision).unwrap();
+        let grade = |code: &str, path: &str| {
+            fs::write(cwd.join(path), code).unwrap();
+            grader.grade(cwd, &env, &revision)
+        };
+        let fixed = "pub fn double(x: u32) -> u32 { 2 * x }\n";
+        assert_eq!(grade(fixed, "core/src/lib.rs").await.unwrap(), "pass");
+        let wrong = "pub fn double(x: u32) -> u32 { x + 1 }\n";
+        assert_eq!(
+            grade(wrong, "core/src/lib.rs").await.unwrap(),
+            "check_failed"
+        );
+        // A later trial must not be graded with the earlier patch.
+        git_args(&env, cwd, &["checkout", "-q", "--", "core"]).unwrap();
+        let outside = grade("pub fn unused() { let _ = 1; }\n", "app/src/lib.rs");
+        assert_eq!(outside.await.unwrap(), "patch_out_of_scope");
+    }
+
     #[test]
     fn cargo_patches_may_only_change_rust_sources() {
         let env = IsolatedEnv::new("balanced").unwrap();
@@ -687,7 +773,7 @@ mod tests {
         fs::write(cwd.join(".tokensave/index.db"), "index").unwrap();
         let sources = || {
             let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
-            patched_sources(cwd, &tracked, &untracked).unwrap()
+            patched_sources(cwd, &tracked, &untracked, &["src/"]).unwrap()
         };
         assert_eq!(sources(), Err("missing_patch"));
         fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
@@ -703,5 +789,10 @@ mod tests {
         );
         fs::write(cwd.join("build.rs"), "fn changed() {}").unwrap();
         assert_eq!(sources(), Err("patch_out_of_scope"));
+
+        // A workspace task lists each crate whose sources may change.
+        let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
+        let outside = patched_sources(cwd, &tracked, &untracked, &["other/src/"]).unwrap();
+        assert_eq!(outside, Err("patch_out_of_scope"));
     }
 }
