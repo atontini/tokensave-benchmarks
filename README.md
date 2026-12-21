@@ -110,7 +110,7 @@ leaves that flag out and the manifest records it. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for each search task and 315 cents for each bug task. Set
+cents for each search task and 315 cents for each bug or feature task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -126,8 +126,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
+| `helix-short-hex` | `helix` | Implement shorthand hexadecimal theme colors, a real upstream feature that spans two files | Held-out Cargo tests |
 
-For the search tasks and the bug tasks, the TokenSave arms get only the
+For the search, bug and feature tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
 answer is `wrong_answer`. `helix-field-impact` counts as a search task. The places it
@@ -140,10 +141,10 @@ function names appeared with any path, out of `names_expected`. It also lists th
 It omits the answer text. Use a separate output file
 for each task.
 
-Each bug task starts from the parent of an upstream fix and uses held-out tests
-from or adapted from that fix, which the agent never sees. Every arm edits with the built-in
-tools and none can run code. Before any agent call, the runner builds the
-unpatched revision and checks that the held-out tests fail there and the
+Each bug task, and the feature task, starts from the parent of an upstream fix
+or feature and uses held-out tests from or adapted from that commit, which the
+agent never sees. Every arm edits with the built-in tools and none can run code.
+Before any agent call, the runner builds the unpatched revision and checks that the held-out tests fail there and the
 existing tests pass. This needs Cargo, the toolchain that the task repository
 pins, network access for crates that are not cached, and about 1.5 GB in the
 temporary directory. Set `TMPDIR` if that directory is small. When a patch
