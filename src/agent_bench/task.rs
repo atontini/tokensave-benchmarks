@@ -21,6 +21,9 @@ pub(super) enum TaskId {
     WorktreeConfig,
     /// Fix stale call records after incremental updates and full rebuilds.
     UndecidedCalls,
+    /// Implement a small feature across two files of a repository unrelated
+    /// to TokenSave.
+    HelixShortHex,
 }
 
 pub(super) enum Check {
@@ -310,6 +313,43 @@ const UNDECIDED_CALLS: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// The revision is the parent of the upstream feature, `e3fd0b17`, which
+/// changes `Color::from_hex` in `helix-view/src/graphics.rs` and
+/// `ThemePalette::string_to_rgb` in `helix-view/src/theme.rs`. The held-out
+/// tests are adapted from that commit's unit tests and use only the public API.
+/// Changing only the first file passes two of the four tests.
+const HELIX_SHORT_HEX: Task = Task {
+    id: "helix-short-hex",
+    repository: "https://github.com/helix-editor/helix.git",
+    revision: "0e4677bcafd587e33c6f9db1617a587a40dd5fb6",
+    prompt: "Implement a small feature in this Rust workspace, a text editor. Color themes \
+        accept hexadecimal colors written as #RRGGBB, and as #RRGGBBAA with the alpha digits \
+        ignored. Add the CSS shorthand forms: #RGB, where each digit is repeated, so that #abc \
+        means #aabbcc, and #RGBA, which is #RGB with an alpha digit that is also ignored. Both \
+        work wherever a theme accepts a hexadecimal color, including palette entries, in upper \
+        or lower case. The public function that turns a hexadecimal string into a color must \
+        accept #RGB as well as #RRGGBB, and still return nothing for every other length, \
+        including #RGBA, and for any character that is not a hexadecimal digit. A theme must \
+        keep ignoring a malformed color. Change only Rust files under helix-view/src/. You \
+        cannot compile or run code, so check your edit against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        crate_dir: "helix-view",
+        editable: &["helix-view/src/"],
+        cargo_args: &["-p", "helix-view"],
+        held_out: include_str!("held_out/helix_short_hex_test.rs"),
+        // `helix-view` has no integration tests of its own.
+        regression: &[],
+        passes_before: 1,
+        passes_after: 4,
+    }),
+    // The limits of the bug tasks. No live trial has tested them here.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -320,6 +360,7 @@ impl TaskId {
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
+            Self::HelixShortHex => &HELIX_SHORT_HEX,
         }
     }
 }
@@ -372,7 +413,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 3] = [
+        let cases: [(TaskId, &[&str]); 4] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -390,6 +431,17 @@ mod tests {
             (
                 TaskId::UndecidedCalls,
                 &["mbigu", "ORPHAN", "clear", "delete_", "queries", ".rs"],
+            ),
+            (
+                TaskId::HelixShortHex,
+                &[
+                    "graphics",
+                    "theme.rs",
+                    "from_hex",
+                    "string_to_rgb",
+                    "nibble",
+                    "Palette",
+                ],
             ),
         ];
         for (id, hints) in cases {

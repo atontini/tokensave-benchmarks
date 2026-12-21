@@ -24,6 +24,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Feature task for the agent pilot.** `helix-short-hex` asks the agent to add the
+  `#RGB` and `#RGBA` color forms to Helix themes. It starts from the parent of the
+  upstream commit `e3fd0b17`, and its held-out tests are adapted from that commit and use
+  only the public API. The tests fail at the pinned revision except one, pass with the
+  upstream change, and fail when only one of its two files is changed. No live trial has
+  run (Refs #52).
 - **Cargo grader for other repositories.** A task graded with Cargo tests now names the
   crate that holds its held-out tests, the directories that a patch may change, and the
   package and feature arguments. The grader commits the held-out tests in its own
