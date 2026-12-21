@@ -28,7 +28,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   write a regression test for a fixed bug in Helix's undo tree. It starts from the
   upstream fix `199fb1bd`. A new `TestGrader` runs the agent's new test files with the
   fix and with the fix reverted by a stored patch: a pass needs every test to pass with
-  the fix and one to fail without it. Before any trial it checks the same with the
+  the fix and libtest to report a failed test without it. A test process that exits
+  without one is `test_run_failed`, and a build or run past its limit is `timed_out`. Before any trial it checks the same with the
   upstream regression test. The Cargo graders now share one checkout and `cargo test`
   helper. No live trial has run (Refs #52).
 - **Feature task for the agent pilot.** `helix-short-hex` asks the agent to add the

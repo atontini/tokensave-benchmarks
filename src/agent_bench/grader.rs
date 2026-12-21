@@ -296,12 +296,31 @@ fn tests_dir(crate_dir: &str) -> String {
     }
 }
 
-/// What a `cargo test` run reported.
+/// What libtest reported in a `cargo test` run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct CargoRun {
-    /// Every selected test passed.
+    /// Cargo exited successfully.
     success: bool,
     passed: u64,
+    failed: u64,
+}
+
+/// The result of a `cargo test` call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CargoOutcome {
+    TimedOut,
+    /// A `--no-run` build failed.
+    BuildFailed,
+    Ran(CargoRun),
+}
+
+impl CargoOutcome {
+    fn passed(self) -> Option<u64> {
+        match self {
+            Self::Ran(run) => Some(run.passed),
+            Self::TimedOut | Self::BuildFailed => None,
+        }
+    }
 }
 
 /// A grader's own checkout of the task repository, with a build directory
@@ -343,15 +362,14 @@ impl CargoCheckout {
         Ok(())
     }
 
-    /// Runs `cargo test` on the given integration test targets. Returns
-    /// `None` if Cargo timed out or `--no-run` failed.
+    /// Runs `cargo test` on the given integration test targets.
     async fn test(
         &self,
         cargo_args: &[&str],
         targets: &[&str],
         args: &[&str],
         limit: Duration,
-    ) -> PilotResult<Option<CargoRun>> {
+    ) -> PilotResult<CargoOutcome> {
         let mut command = isolated(&self.cargo, &self.env, self.path());
         command
             .args(["test", "--locked"])
@@ -374,15 +392,17 @@ impl CargoCheckout {
         let mut command = tokio::process::Command::from(command);
         command.kill_on_drop(true);
         let Ok(output) = tokio::time::timeout(limit, command.output()).await else {
-            return Ok(None);
+            return Ok(CargoOutcome::TimedOut);
         };
         let output = output?;
         if args.contains(&"--no-run") && !output.status.success() {
-            return Ok(None);
+            return Ok(CargoOutcome::BuildFailed);
         }
-        Ok(Some(CargoRun {
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        Ok(CargoOutcome::Ran(CargoRun {
             success: output.status.success(),
-            passed: passing_tests(&String::from_utf8_lossy(&output.stdout)),
+            passed: test_count(&stdout, "passed"),
+            failed: test_count(&stdout, "failed"),
         }))
     }
 }
@@ -542,7 +562,7 @@ impl CargoGrader {
         let run = self
             .checkout
             .test(self.tests.cargo_args, &targets, args, limit);
-        Ok(run.await?.map(|run| run.passed))
+        Ok(run.await?.passed())
     }
 }
 
@@ -554,6 +574,8 @@ pub(super) struct TestGrader {
     checkout: CargoCheckout,
     /// The patch that reverts the fix, kept outside the checkout.
     bug: PathBuf,
+    /// The limit for each Cargo call while grading.
+    limit: Duration,
 }
 
 impl TestGrader {
@@ -572,12 +594,13 @@ impl TestGrader {
             spec,
             checkout,
             bug,
+            limit: GRADE_LIMIT,
         };
         grader.write_reference()?;
         let build = grader
             .checkout
             .test(spec.cargo_args, &[REFERENCE], &["--no-run"], BUILD_LIMIT);
-        if build.await?.is_none() {
+        if !matches!(build.await?, CargoOutcome::Ran(_)) {
             return Err("grader could not build the pinned revision".into());
         }
         if !grader.reference_detects_bug().await? {
@@ -639,39 +662,50 @@ impl TestGrader {
     }
 
     /// Runs the test targets at the pinned revision and then without the fix.
-    /// Leaves the fix reverted.
+    /// Leaves the fix reverted. Only a failure that libtest reports counts:
+    /// a test process that exits without one, for example because it was
+    /// killed, is `test_run_failed`.
     async fn verdict(&self, targets: &[&str]) -> PilotResult<&'static str> {
         let build = ["--offline", "--no-run"];
         let run = ["--offline", "--no-fail-fast"];
         let cargo_args = self.spec.cargo_args;
-        let test = |args| self.checkout.test(cargo_args, targets, args, GRADE_LIMIT);
-        if test(&build).await?.is_none() {
-            return Ok("grader_compile_failed");
+        let test = |args| self.checkout.test(cargo_args, targets, args, self.limit);
+        let built = |outcome| match outcome {
+            CargoOutcome::TimedOut => Some("timed_out"),
+            CargoOutcome::BuildFailed => Some("grader_compile_failed"),
+            CargoOutcome::Ran(_) => None,
+        };
+        if let Some(outcome) = built(test(&build).await?) {
+            return Ok(outcome);
         }
         match test(&run).await? {
-            None => return Ok("timed_out"),
-            Some(run) if !run.success || run.passed == 0 => return Ok("fails_on_fixed"),
-            Some(_) => {}
+            CargoOutcome::Ran(run) if run.failed > 0 => return Ok("fails_on_fixed"),
+            CargoOutcome::Ran(run) if !run.success => return Ok("test_run_failed"),
+            CargoOutcome::Ran(run) if run.passed == 0 => return Ok("fails_on_fixed"),
+            CargoOutcome::Ran(_) => {}
+            other => return Ok(built(other).unwrap_or("timed_out")),
         }
         let apply = [OsStr::new("apply"), self.bug.as_os_str()];
         super::git(&self.checkout.env, self.checkout.path(), &apply)?;
-        if test(&build).await?.is_none() {
-            return Ok("grader_compile_failed");
+        if let Some(outcome) = built(test(&build).await?) {
+            return Ok(outcome);
         }
         Ok(match test(&run).await? {
-            None => "timed_out",
-            Some(run) if run.success => "misses_bug",
-            Some(_) => "pass",
+            CargoOutcome::Ran(run) if run.failed > 0 => "pass",
+            CargoOutcome::Ran(run) if run.success => "misses_bug",
+            CargoOutcome::Ran(_) => "test_run_failed",
+            other => built(other).unwrap_or("timed_out"),
         })
     }
 }
 
-/// Sums the `N passed` counts of the test binaries.
-fn passing_tests(output: &str) -> u64 {
+/// Sums the `N passed` or `N failed` counts of the test binaries.
+fn test_count(output: &str, label: &str) -> u64 {
+    let label = format!(" {label}");
     output
         .lines()
         .filter(|line| line.starts_with("test result: "))
-        .filter_map(|line| line.split_once(" passed")?.0.rsplit(' ').next())
+        .filter_map(|line| line.split_once(&label)?.0.rsplit(' ').next())
         .filter_map(|count| count.parse::<u64>().ok())
         .sum()
 }
@@ -928,8 +962,9 @@ mod tests {
         let output = "running 2 tests\ntest a ... ok\n\
             test result: FAILED. 1 passed; 1 failed; 0 ignored\n\
             test result: ok. 10 passed; 0 failed; 0 ignored\n99 passed elsewhere\n";
-        assert_eq!(passing_tests(output), 11);
-        assert_eq!(passing_tests("error: could not compile"), 0);
+        assert_eq!(test_count(output, "passed"), 11);
+        assert_eq!(test_count(output, "failed"), 1);
+        assert_eq!(test_count("error: could not compile", "passed"), 0);
     }
 
     /// Grades patches to one member of a two-crate workspace with real Cargo.
@@ -1166,7 +1201,7 @@ mod tests {
             bug: DOUBLE_BUG,
             reference: CATCHES_BUG,
         }));
-        let grader = TestGrader::prepare(spec, Path::new("cargo"), root, &revision)
+        let mut grader = TestGrader::prepare(spec, Path::new("cargo"), root, &revision)
             .await
             .unwrap();
         let grade = async |files: &[(&str, &str)]| {
@@ -1225,6 +1260,20 @@ mod tests {
                 "{path}"
             );
         }
+
+        // A test process that dies without a reported failure does not catch
+        // the bug, even though Cargo fails.
+        let aborts = "#[test]\nfn two() { if core::double(2) != 4 { std::process::abort() } }\n";
+        assert_eq!(
+            grade(&[("core/tests/double.rs", aborts)]).await,
+            "test_run_failed"
+        );
+
+        // A build that runs out of time is not a compile failure.
+        grader.limit = Duration::from_millis(1);
+        assert_eq!(grader.verdict(&[REFERENCE]).await.unwrap(), "timed_out");
+        grader.limit = GRADE_LIMIT;
+        assert!(grader.reference_detects_bug().await.unwrap());
 
         // The grader refuses a bug that its reference test does not catch.
         let spec: &'static TestWriting = Box::leak(Box::new(TestWriting {

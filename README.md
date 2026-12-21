@@ -163,9 +163,13 @@ The test-writing task starts from an upstream fix instead of its parent. The
 agent adds new `.rs` files directly in the `tests/` directory of the crate and
 changes nothing else. The grader runs only those files, first at the pinned
 revision and then with the fix reverted by a stored patch. The trial is a `pass`
-when every test passes with the fix and at least one fails without it. Tests that
-fail with the fix, or where none runs, are `fails_on_fixed`. Tests that also pass
-without the fix are `misses_bug`. Before any agent call, the grader checks the same
+when every test passes with the fix and libtest reports at least one failed test
+without it. Tests that fail with the fix, or where none runs, are `fails_on_fixed`.
+Tests that also pass without the fix are `misses_bug`. A test process that exits
+without reporting a failure, for example because it was killed, is
+`test_run_failed`. A build that fails is `grader_compile_failed`, and a build or
+run that exceeds its time limit is `timed_out`. Every outcome except `pass` is
+checked again with the reference test, as for the other Cargo tasks. Before any agent call, the grader checks the same
 two conditions with the upstream regression test, which the agent never sees.
 Only the upstream bug is reverted, so a pass shows that the tests catch that bug,
 not that they cover the code. A test that inspected the source text instead of
