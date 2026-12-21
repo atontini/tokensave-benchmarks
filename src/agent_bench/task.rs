@@ -13,6 +13,8 @@ pub(super) enum TaskId {
     SourceReaderCallers,
     /// The same kind of search in a repository unrelated to TokenSave.
     HelixHomePathCallers,
+    /// Predict which functions a new struct field breaks. Not a call search.
+    HelixFieldImpact,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -163,6 +165,43 @@ const HELIX_HOME_PATH_CALLERS: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// The struct is `Wrap` in `helix-tui/src/widgets/paragraph.rs`. The compiler
+/// supplied the answer: with a second field added, a workspace check rejects
+/// nine sites in eight functions. Both sites in `helix-tui` are patterns, not
+/// initializers, and had to be repaired before `helix-term` was checked. No site
+/// is itself a call, but the six `helix-term` functions also call the method that
+/// takes the struct, so a call graph leads to them indirectly.
+const HELIX_FIELD_IMPACT: Task = Task {
+    id: "helix-field-impact",
+    repository: "https://github.com/helix-editor/helix.git",
+    revision: "a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b",
+    prompt: "Answer a question about this Rust workspace without changing any files. The \
+        terminal UI code has a small options struct that controls how long text is broken over \
+        several lines. Its only field says whether spaces at the start of a line are removed. \
+        Find that struct. Suppose a second public field without a default is added to it and \
+        nothing else is changed. Find every existing function, in any crate of the workspace, \
+        whose own body would have to be edited before the workspace compiles again. Exclude \
+        test code and documentation examples. Attribute code inside a closure to the enclosing \
+        named function. End your reply with a JSON array of strings, one per function, each \
+        written as path/from/repository/root.rs::function_name using the bare function name.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "helix-term/src/ui/editor.rs::render_diagnostics",
+        "helix-term/src/ui/lsp/hover.rs::render",
+        "helix-term/src/ui/lsp/signature_help.rs::render",
+        "helix-term/src/ui/lsp/signature_help.rs::required_size",
+        "helix-term/src/ui/markdown.rs::render",
+        "helix-term/src/ui/text.rs::render",
+        "helix-tui/src/widgets/paragraph.rs::render",
+        "helix-tui/src/widgets/paragraph.rs::required_size",
+    ]),
+    // The limits of the search tasks. No live trial has tested them here.
+    max_turns: 30,
+    trial_budget_cents: 22,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -256,6 +295,7 @@ impl TaskId {
             Self::BuildLockPackageFields => &BUILD_LOCK_PACKAGE_FIELDS,
             Self::SourceReaderCallers => &SOURCE_READER_CALLERS,
             Self::HelixHomePathCallers => &HELIX_HOME_PATH_CALLERS,
+            Self::HelixFieldImpact => &HELIX_FIELD_IMPACT,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
@@ -279,6 +319,7 @@ mod tests {
                 8,
             ),
             (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7),
+            (TaskId::HelixFieldImpact, ["rap", "trim"], 8),
         ];
         for (id, hints, callers) in cases {
             let task = id.task();

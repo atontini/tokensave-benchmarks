@@ -24,6 +24,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Impact analysis task for the agent pilot.** `helix-field-impact` asks which
+  functions in the Helix editor stop compiling when a struct gains a field. The Rust
+  compiler supplied the expected answer. The sites are uses of the struct, not calls
+  (Refs #52).
 - **Context overhead in agent pilot reports.** Trials record the input tokens of each
   model call, so reports separate an arm's fixed context from its tool results.
   Trajectories split response sizes and errors by native and TokenSave tools, and count
