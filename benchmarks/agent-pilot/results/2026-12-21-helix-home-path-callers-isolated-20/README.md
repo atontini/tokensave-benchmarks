@@ -27,11 +27,15 @@ that are missing, never the answer text.
 |---|---:|---:|---:|
 | Cost | **0.58** | 0.50 to 0.67 | 20 of 20 |
 | Wall time, both arms passed | 0.67 | 0.58 to 0.78 | 18 of 19 |
+| Wall time including index preparation, both arms passed | 0.81 | 0.70 to 0.94 | 14 of 19 |
 | Total input tokens | 0.43 | 0.33 to 0.58 | 18 of 20 |
 
 Ratios are geometric means, paired by repetition. Cost and input tokens cover all
 trials, including the failure. Wall time leaves out repetition 16, because a failed
-trial is not a timing sample. The intervals use a t distribution on log ratios. In the
+trial is not a timing sample. Each guided trial first built a fresh index, recorded
+as `index_ms`, a mean of 4.7 s (3.3 to 9.8 s) in those 19 pairs. The baseline built none.
+The first wall time row covers the agent call only, and the second adds that index
+preparation. The intervals use a t distribution on log ratios. In the
 19 repetitions where both arms passed, the cost ratio is 0.59 (0.52 to 0.68). By the rule
 set for the earlier runs, this counts as a saving: the whole cost interval is below 1.00,
 without clearly fewer passes (19 against 20, two-sided Fisher p = 1.0).
@@ -46,6 +50,7 @@ without clearly fewer passes (19 against 20, two-sided Fisher p = 1.0).
 | Cost per success | $0.085 | $0.051 |
 | Trial cost range | $0.064 to $0.131 | $0.034 to $0.063 |
 | Mean wall time, passed trials | 35.2 s (20) | 23.5 s (19) |
+| Mean index preparation, passed trials | n/a | 4.7 s (19) |
 | Mean total input tokens | 245,560 | 105,587 |
 | Native retrieval calls, all trials | 280 | 9 |
 | TokenSave calls, all trials | n/a | 120 |
@@ -172,4 +177,5 @@ The records hold no prompts, answers, tool arguments or credentials.
 | 3 | Guided | `pass` | 22.1 s | $0.048 | 120,883 | 0 | 7 |
 | 3 | Baseline | `pass` | 28.7 s | $0.072 | 226,257 | 12 | 0 |
 
-Rows follow run order. Wall time excludes index preparation.
+Rows follow run order. Wall time excludes index preparation, which is in
+`index_ms` in [`trials.jsonl`](trials.jsonl).
