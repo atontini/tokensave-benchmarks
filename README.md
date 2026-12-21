@@ -110,7 +110,8 @@ leaves that flag out and the manifest records it. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for each search task and 315 cents for each bug or feature task. Set
+cents for each search task and 315 cents for each bug, feature or test-writing
+task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -127,8 +128,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 | `helix-short-hex` | `helix` | Implement shorthand hexadecimal theme colors, a real upstream feature that spans two files | Held-out Cargo tests |
+| `helix-undo-branch-test` | `helix` | Write a regression test for a fixed bug in the undo tree | The agent's tests pass with the upstream fix and fail without it |
 
-For the search, bug and feature tasks, the TokenSave arms get only the
+For the search, bug, feature and test-writing tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
 answer is `wrong_answer`. `helix-field-impact` counts as a search task. The places it
@@ -157,8 +159,21 @@ arguments for `cargo test`. The `tokensave-core` tasks use the root crate, `src/
 the `lite` features. A task in another workspace can name a member crate and several
 source directories. A change anywhere else is `patch_out_of_scope`.
 
+The test-writing task starts from an upstream fix instead of its parent. The
+agent adds new `.rs` files directly in the `tests/` directory of the crate and
+changes nothing else. The grader runs only those files, first at the pinned
+revision and then with the fix reverted by a stored patch. The trial is a `pass`
+when every test passes with the fix and at least one fails without it. Tests that
+fail with the fix, or where none runs, are `fails_on_fixed`. Tests that also pass
+without the fix are `misses_bug`. Before any agent call, the grader checks the same
+two conditions with the upstream regression test, which the agent never sees.
+Only the upstream bug is reverted, so a pass shows that the tests catch that bug,
+not that they cover the code. A test that inspected the source text instead of
+its behavior could also pass.
+
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
-and 22 cents for each search task, and 40 turns and 45 cents for each bug task. Set `--max-turns` on `run` to change
+and 22 cents for each search task, and 40 turns and 45 cents for each bug,
+feature or test-writing task. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
