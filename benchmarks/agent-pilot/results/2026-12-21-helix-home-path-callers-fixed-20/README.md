@@ -26,11 +26,12 @@ stopped at the 30-turn limit without an answer.
 | Guided divided by baseline | Ratio | 95% interval | Repetitions below 1.00 |
 |---|---:|---:|---:|
 | Cost | 0.51 | 0.42 to 0.62 | 19 of 20 |
-| Wall time | 0.55 | 0.46 to 0.66 | 19 of 20 |
+| Wall time, both arms passed | 0.57 | 0.48 to 0.68 | 18 of 19 |
 | Total input tokens | 0.36 | 0.26 to 0.49 | 19 of 20 |
 
-Ratios are geometric means, paired by repetition, over all trials including failures.
-The intervals use a t distribution on log ratios. In the 19 repetitions where both arms
+Ratios are geometric means, paired by repetition. Cost and input tokens cover all
+trials, including the failure. Wall time leaves out repetition 13, because a failed
+trial is not a timing sample. The intervals use a t distribution on log ratios. In the 19 repetitions where both arms
 passed, the cost ratio is 0.53 (0.44 to 0.64). By the rule set for the earlier run, this
 counts as a saving: the whole cost interval is below 1.00, without fewer passes.
 
@@ -43,21 +44,23 @@ counts as a saving: the whole cost interval is below 1.00, without fewer passes.
 | Estimated cost, all trials | $1.919 | $0.973 |
 | Cost per success | $0.101 | $0.049 |
 | Trial cost range | $0.057 to $0.169 | $0.028 to $0.074 |
-| Mean wall time | 39.6 s | 21.9 s |
+| Mean wall time, passed trials | 38.2 s (19) | 21.9 s (20) |
 | Mean total input tokens | 309,607 | 106,277 |
 | Native retrieval calls, all trials | 319 | 6 |
 | TokenSave calls, all trials | n/a | 134 |
 
 ## Compared with the earlier run
 
-The runs are shown side by side and are not pooled.
+The runs are shown side by side and are not pooled. The earlier wall time ratio is
+recalculated here from its records over the 17 repetitions where both arms passed. Its
+own write-up gives 0.59, which includes failed trials.
 
 | | 2026-12-20, without the fix | 2026-12-21, with the fix |
 |---|---:|---:|
 | Guided, full answers | 17 of 20 | 20 of 20 |
 | Guided, cost per success | $0.062 | $0.049 |
 | Cost ratio, 95% interval | 0.53 (0.43 to 0.65) | 0.51 (0.42 to 0.62) |
-| Wall time ratio, 95% interval | 0.59 (0.48 to 0.74) | 0.55 (0.46 to 0.66) |
+| Wall time ratio where both arms passed, 95% interval | 0.66 (0.54 to 0.81) | 0.57 (0.48 to 0.68) |
 
 - **The wrong link is gone.** On the task's checkout, unmodified 8.0.0-rc.6 lists six
   callers of the real function as `confirmed` and `expand` as `other`. The fixed build
