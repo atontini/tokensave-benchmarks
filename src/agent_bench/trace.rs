@@ -6,10 +6,21 @@ use serde_json::{json, Value};
 
 use super::{Arm, Record};
 
-const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
+pub(super) const TOKENSAVE_TOOL_PREFIX: &str = "mcp__tokensave__";
 
 fn is_native_retrieval(name: &str) -> bool {
     matches!(name, "Read" | "Grep" | "Glob")
+}
+
+/// Where a tool result comes from, for comparing the arms.
+fn source(tool: &str) -> &'static str {
+    if is_native_retrieval(tool) {
+        "native_retrieval"
+    } else if tool.starts_with(TOKENSAVE_TOOL_PREFIX) {
+        "tokensave"
+    } else {
+        "other"
+    }
 }
 
 /// Bytes of text and of serialized non-text blocks in a tool result's content.
@@ -24,6 +35,14 @@ fn content_bytes(content: &Value) -> Option<(u64, u64)> {
         })),
         _ => None,
     }
+}
+
+/// Input tokens of one model call, whether cached or not.
+fn context_tokens(usage: &Value) -> Option<u64> {
+    usage["input_tokens"]
+        .as_u64()?
+        .checked_add(usage["cache_read_input_tokens"].as_u64()?)?
+        .checked_add(usage["cache_creation_input_tokens"].as_u64()?)
 }
 
 #[derive(Default)]
@@ -61,6 +80,8 @@ impl Sizes {
             "results": self.results,
             "unmeasured_results": self.results - count as u64,
             "total_bytes": complete.then_some(total),
+            // Four bytes per token is a rule of thumb, not a tokenizer count.
+            "estimated_tokens_at_4_bytes": complete.then_some(total.div_ceil(4)),
             "text_bytes": complete.then_some(self.text),
             "max_bytes": self.content.last().filter(|_| sampled),
             "mean_bytes": sampled.then(|| total as f64 / count as f64),
@@ -80,6 +101,9 @@ pub(super) struct Trace {
     pub(super) cost_usd: Option<f64>,
     pub(super) tokensave_calls: u64,
     model: Option<String>,
+    /// Version that the agent itself reports, so an update during a run shows.
+    #[serde(default)]
+    pub(super) claude_version: Option<String>,
     success_result: bool,
     connected: Option<bool>,
     visible_tokensave_tools: usize,
@@ -114,8 +138,9 @@ impl Trace {
             Some("assistant") => {
                 if let Some(id) = event["message"]["id"].as_str() {
                     if self.messages.insert(id.to_owned()) {
-                        self.events
-                            .push(json!({"event": "assistant", "t_ms": t_ms}));
+                        let usage = &event["message"]["usage"];
+                        self.events.push(json!({"event": "assistant", "t_ms": t_ms,
+                            "context_tokens": context_tokens(usage)}));
                     }
                 }
                 if let Some(blocks) = event["message"]["content"].as_array() {
@@ -158,6 +183,7 @@ impl Trace {
 
     fn init(&mut self, event: &Value, t_ms: u128) {
         self.model = event["model"].as_str().map(str::to_owned);
+        self.claude_version = event["claude_code_version"].as_str().map(str::to_owned);
         let tools = event["tools"]
             .as_array()
             .into_iter()
@@ -239,6 +265,9 @@ impl Trace {
         let mut names = HashMap::new();
         let mut all = Sizes::default();
         let mut by_tool: BTreeMap<&str, Sizes> = BTreeMap::new();
+        let mut by_source: BTreeMap<&str, Sizes> = ["native_retrieval", "tokensave", "other"]
+            .map(|name| (name, Sizes::default()))
+            .into();
         let (mut matched, mut unmatched, mut duplicates) = (0_u64, 0_u64, 0_u64);
         for event in &self.events {
             match event["event"].as_str() {
@@ -252,11 +281,10 @@ impl Trace {
                         unmatched += 1;
                     }
                     let tool = names.get(&event["call"].as_u64()).copied().flatten();
+                    let tool = tool.unwrap_or("unknown");
                     all.add(event);
-                    by_tool
-                        .entry(tool.unwrap_or("unknown"))
-                        .or_default()
-                        .add(event);
+                    by_source.entry(source(tool)).or_default().add(event);
+                    by_tool.entry(tool).or_default().add(event);
                 }
                 Some("duplicate_tool_result") => duplicates += 1,
                 _ => {}
@@ -266,12 +294,65 @@ impl Trace {
         summary["calls_without_result"] = json!((names.len() as u64).saturating_sub(matched));
         summary["unmatched_results"] = json!(unmatched);
         summary["duplicate_results"] = json!(duplicates);
-        summary["by_tool"] = by_tool
-            .into_iter()
-            .map(|(tool, sizes)| (tool.to_owned(), sizes.summary()))
-            .collect::<serde_json::Map<_, _>>()
-            .into();
+        let summaries = |groups: BTreeMap<&str, Sizes>| -> Value {
+            groups
+                .into_iter()
+                .map(|(name, sizes)| (name.to_owned(), sizes.summary()))
+                .collect::<serde_json::Map<_, _>>()
+                .into()
+        };
+        summary["by_source"] = summaries(by_source);
+        summary["by_tool"] = summaries(by_tool);
         summary
+    }
+
+    /// Context tokens of each model call. The first call holds the prompt,
+    /// instructions and loaded schemas, before any tool result.
+    fn context(&self) -> Value {
+        let calls: Vec<Option<u64>> = self
+            .events
+            .iter()
+            .filter(|event| event["event"] == "assistant")
+            .map(|event| event["context_tokens"].as_u64())
+            .collect();
+        let known: Option<Vec<u64>> = calls.iter().copied().collect();
+        let known = known.filter(|known| !known.is_empty());
+        json!({
+            "model_calls": calls.len(),
+            "unmeasured_model_calls": calls.iter().filter(|tokens| tokens.is_none()).count(),
+            "first_call_tokens": calls.first().copied().flatten(),
+            "max_call_tokens": known.as_ref().and_then(|known| known.iter().max()),
+            "mean_call_tokens": known.as_ref()
+                .map(|known| known.iter().sum::<u64>() as f64 / known.len() as f64),
+        })
+    }
+
+    /// Failed calls per source, and how often the agent's next call to the same
+    /// tool followed a failure.
+    fn failures(&self) -> Value {
+        let mut names = HashMap::new();
+        let mut errors: BTreeMap<&str, u64> = ["native_retrieval", "tokensave", "other"]
+            .map(|name| (name, 0))
+            .into();
+        let mut failed = HashSet::new();
+        let mut retries = 0_u64;
+        for event in &self.events {
+            match event["event"].as_str() {
+                Some("tool_call") => {
+                    let tool = event["tool"].as_str().unwrap_or("unknown");
+                    names.insert(event["call"].as_u64(), tool);
+                    retries += u64::from(failed.remove(tool));
+                }
+                Some("tool_result") if event["error"] == true => {
+                    let call = event["call"].as_u64();
+                    let tool = names.get(&call).copied().unwrap_or("unknown");
+                    *errors.entry(source(tool)).or_default() += 1;
+                    failed.insert(tool);
+                }
+                _ => {}
+            }
+        }
+        json!({"errors_by_source": errors, "retries_after_error": retries})
     }
 
     pub(super) fn finished(&self) -> bool {
@@ -349,6 +430,9 @@ impl Trace {
             "native_after_tokensave": native_after_tokensave,
             "tool_errors": tool_errors,
             "tool_calls_by_name": self.tool_counts,
+            "tool_search_calls": self.tool_counts.get("ToolSearch").copied().unwrap_or(0),
+            "failures": self.failures(),
+            "context": self.context(),
             "response_sizes": self.response_sizes(),
         })
     }
@@ -362,6 +446,8 @@ pub(super) fn delta(a: &Record, b: &Record) -> Value {
         |a: Option<u64>, b: Option<u64>| a.zip(b).map(|(a, b)| i128::from(b) - i128::from(a));
     let (size_a, size_b) = (a.response_sizes(), b.response_sizes());
     let size = |key: &str| count(size_a[key].as_u64(), size_b[key].as_u64());
+    let (context_a, context_b) = (a.context(), b.context());
+    let context = |key: &str| count(context_a[key].as_u64(), context_b[key].as_u64());
     let retrieval_calls = i128::from(b.native_calls + b.tokensave_calls)
         - i128::from(a.native_calls + a.tokensave_calls);
     let total_input_tokens = count(a.total_input_tokens(), b.total_input_tokens());
@@ -378,10 +464,15 @@ pub(super) fn delta(a: &Record, b: &Record) -> Value {
         "native_retrieval_repeats": count(Some(a.native_repeats), Some(b.native_repeats)),
         "retrieval_calls": retrieval_calls,
         "tokensave_calls": count(Some(a.tokensave_calls), Some(b.tokensave_calls)),
+        "model_calls": context("model_calls"),
+        "first_call_context_tokens": context("first_call_tokens"),
+        "max_call_context_tokens": context("max_call_tokens"),
         "response_total_bytes": size("total_bytes"),
         "response_max_bytes": size("max_bytes"),
         "fewer_retrieval_calls_more_input":
             total_input_tokens.map(|tokens| retrieval_calls < 0 && tokens > 0),
+        "fewer_retrieval_calls_not_cheaper":
+            a.cost_usd.zip(b.cost_usd).map(|(a, b)| retrieval_calls < 0 && b >= a),
         "reported_turns": count(a.reported_turns, b.reported_turns),
         "same_reported_model": a.model.is_some() && a.model == b.model,
     })
@@ -401,6 +492,9 @@ pub(super) fn summarize_deltas(deltas: &[Value]) -> BTreeMap<&'static str, Value
         "native_retrieval_repeats",
         "retrieval_calls",
         "tokensave_calls",
+        "model_calls",
+        "first_call_context_tokens",
+        "max_call_context_tokens",
         "response_total_bytes",
         "response_max_bytes",
         "reported_turns",
@@ -605,6 +699,64 @@ mod tests {
             Value::Null
         );
         assert_eq!(sizes["by_tool"][search]["total_bytes"], 6 + other);
+    }
+
+    #[test]
+    fn separates_fixed_context_sources_and_retries() {
+        let search = "mcp__tokensave__tokensave_search";
+        let mut trace = Trace::default();
+        trace.observe(
+            json!({"type": "system", "subtype": "init", "claude_code_version": "1.2.3"}),
+            0,
+        );
+        for (message, read) in [("m1", 100), ("m1", 999), ("m2", 300)] {
+            trace.observe(
+                json!({"type": "assistant", "message": {"id": message, "content": [],
+                    "usage": {"input_tokens": 1, "cache_read_input_tokens": read,
+                        "cache_creation_input_tokens": 9}}}),
+                1,
+            );
+        }
+        for (id, name, error) in [
+            ("a", search, true),
+            ("b", "Read", false),
+            ("c", search, true),
+            ("d", "ToolSearch", false),
+        ] {
+            call(&mut trace, id, name);
+            trace.observe(
+                json!({"type": "user", "message": {"content": [{"type": "tool_result",
+                    "tool_use_id": id, "is_error": error, "content": "12345"}]}}),
+                2,
+            );
+        }
+        assert_eq!(trace.claude_version.as_deref(), Some("1.2.3"));
+        let trajectory = trace.trajectory();
+        // Repeated chunks of one message are one model call.
+        assert_eq!(trajectory["context"]["model_calls"], 2);
+        assert_eq!(trajectory["context"]["first_call_tokens"], 110);
+        assert_eq!(trajectory["context"]["max_call_tokens"], 310);
+        assert_eq!(trajectory["context"]["mean_call_tokens"], 210.0);
+        assert_eq!(trajectory["tool_search_calls"], 1);
+        assert_eq!(trajectory["failures"]["errors_by_source"]["tokensave"], 2);
+        assert_eq!(
+            trajectory["failures"]["errors_by_source"]["native_retrieval"],
+            0
+        );
+        // The second failure had no later call to the same tool.
+        assert_eq!(trajectory["failures"]["retries_after_error"], 1);
+        let sources = &trajectory["response_sizes"]["by_source"];
+        assert_eq!(sources["tokensave"]["total_bytes"], 10);
+        assert_eq!(sources["tokensave"]["estimated_tokens_at_4_bytes"], 3);
+        assert_eq!(sources["native_retrieval"]["total_bytes"], 5);
+        assert_eq!(sources["other"]["results"], 1);
+
+        // A call without usage leaves the aggregates unset.
+        trace.observe(json!({"type": "assistant", "message": {"id": "m3"}}), 3);
+        let context = trace.context();
+        assert_eq!(context["unmeasured_model_calls"], 1);
+        assert_eq!(context["first_call_tokens"], 110);
+        assert!(context["max_call_tokens"].is_null());
     }
 
     #[test]

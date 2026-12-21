@@ -24,6 +24,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Context overhead in agent pilot reports.** Trials record the input tokens of each
+  model call, so reports separate an arm's fixed context from its tool results.
+  Trajectories split response sizes and errors by native and TokenSave tools, and count
+  tool searches and retries. The manifest records the size of the TokenSave server's
+  instructions and tool schemas (Refs #52).
+- **Claude Code version check for the agent pilot.** `--expect-claude-version` stops a
+  run before any agent call when another version is installed, and an update during a
+  run no longer changes the version under test (Refs #52).
 - **Missing entries in agent pilot search records.** `answer_score.missing` lists the
   expected entries that an answer left out, so an incomplete answer can be traced to
   a specific caller. It holds no answer text (Refs #3, #52).

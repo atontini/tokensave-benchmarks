@@ -207,10 +207,35 @@ same measurement.
 - **Unavailable values:** if any result has no size, the totals are null and
   `unmeasured_results` counts the gaps. Records from before this measurement
   still load and report null sizes.
-- **Tokens:** the runner does not estimate tokens from bytes.
+- **Sources:** `by_source` separates native retrieval (`Read`, `Grep`, `Glob`),
+  TokenSave, and other tools.
+- **Tokens:** `estimated_tokens_at_4_bytes` divides the total by four. It is a rule
+  of thumb for scale, not a tokenizer count, and no comparison uses it.
+
+`context` measures what reached the model, from the provider's usage for each model
+call: cached and uncached input tokens of the first, largest and mean call. The first
+call holds the prompt, instructions and loaded schemas, before any tool result. The
+paired difference in `first_call_context_tokens` is therefore the fixed cost of an arm,
+which every later call pays again, mostly at the cache-read price. Records from before
+this measurement report null. `failures` counts failed calls per source and how often
+the agent then called the same tool again.
+
+The manifest's `tokensave_footprint` measures the server on an indexed copy of the
+task: the bytes of its instructions and of the tool list it returns.
+`serialized_bytes` covers the whole definitions and `model_field_bytes` only the name,
+description and input schema. It separates the tools the task offers, those marked
+always loaded, and those left for tool search. These are sizes of what the server
+offers. Use `first_call_context_tokens` for what the model received.
+
+All costs are Claude Code's estimates. The runner does not see billed costs.
+
+Pass `--expect-claude-version 2.1.354` to stop before any agent call when another
+version is installed. The runner also resolves `claude` once, so an update during the
+run changes nothing, and each trial records the version that the agent reported.
 
 Each pair's `fewer_retrieval_calls_more_input` is true when the TokenSave arm
 made fewer native and TokenSave calls in total but used more input tokens.
+`fewer_retrieval_calls_not_cheaper` marks the same case for estimated cost.
 
 ## Benchmark Suites
 

@@ -1,6 +1,7 @@
 //! Held-out paired agent pilot. Trial worktrees, agent homes and graders live
 //! in separate temporary directories.
 
+mod footprint;
 mod grader;
 mod task;
 mod trace;
@@ -59,6 +60,9 @@ pub enum AgentCommand {
         /// Defaults to the task's turn limit.
         #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
         max_turns: Option<u64>,
+        /// Stop before any agent call unless Claude Code reports this version.
+        #[arg(long, value_name = "VERSION")]
+        expect_claude_version: Option<String>,
         /// New JSONL file for the manifest and trial records.
         #[arg(long)]
         out: PathBuf,
@@ -240,6 +244,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             cargo,
             timeout_seconds,
             max_turns,
+            expect_claude_version,
             out,
         } => {
             let plan = plan.resolve();
@@ -254,6 +259,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 cargo,
                 timeout_seconds,
                 max_turns: max_turns.unwrap_or(task.max_turns),
+                expect_claude_version,
                 out,
             })
             .await?;
@@ -275,6 +281,7 @@ struct Pilot {
     cargo: PathBuf,
     timeout_seconds: u64,
     max_turns: u64,
+    expect_claude_version: Option<String>,
     out: PathBuf,
 }
 
@@ -461,6 +468,64 @@ fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String>
     Ok(String::from_utf8(result.stdout)?.trim().to_owned())
 }
 
+/// Follows the link that a self-updating program is started through, so that an
+/// update during the run does not change the version under test.
+fn pinned(program: &Path) -> PathBuf {
+    let found = if program.components().count() > 1 {
+        Some(program.to_owned())
+    } else {
+        std::env::var_os("PATH").and_then(|path| {
+            std::env::split_paths(&path)
+                .map(|directory| directory.join(program))
+                .find(|candidate| candidate.is_file())
+        })
+    };
+    found
+        .and_then(|path| path.canonicalize().ok())
+        .unwrap_or_else(|| program.to_owned())
+}
+
+/// Compares `2.1.354` with output such as `2.1.354 (Claude Code)`.
+fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<()> {
+    match expected {
+        Some(expected) if reported.split_whitespace().next() != Some(expected) => {
+            Err(format!("expected Claude Code {expected}, found {reported}").into())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Measures the TokenSave server on an indexed copy of the task.
+async fn server_footprint(
+    pilot: &Pilot,
+    setup: &IsolatedEnv,
+    source: &Path,
+    revision: &str,
+) -> PilotResult<Value> {
+    let env = IsolatedEnv::new("balanced")?;
+    let directory = TempDir::with_prefix("tokensave-agent-footprint-")?;
+    let cwd = directory.path();
+    checkout(setup, cwd, source.as_os_str(), revision)?;
+    let status = isolated(&pilot.tokensave, &env, cwd)
+        .args(["init", "--no-git-hook"])
+        .stdout(Stdio::null())
+        .status()?;
+    if !status.success() {
+        return Err("TokenSave index preparation failed".into());
+    }
+    let mut server = isolated(&pilot.tokensave, &env, cwd);
+    server
+        .arg("serve")
+        .env("TOKENSAVE_CAVEMAN_COMPATIBILITY", "0");
+    footprint::measure(
+        server.into(),
+        Duration::from_secs(pilot.timeout_seconds),
+        pilot.task.mcp_allowed,
+        pilot.task.mcp_denied,
+    )
+    .await
+}
+
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
@@ -491,7 +556,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     }
     let source = TempDir::with_prefix("tokensave-agent-source-")?;
     let setup = IsolatedEnv::new("balanced")?;
+    pilot.claude = pinned(&pilot.claude);
     let claude_version = version(&pilot.claude, &setup, source.path())?;
+    check_claude_version(pilot.expect_claude_version.as_deref(), &claude_version)?;
     let tokensave_version = version(&pilot.tokensave, &setup, source.path())?;
     let grader_rustc = version(&pilot.rustc, &setup, source.path())?;
     if pilot.out.exists() {
@@ -525,6 +592,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     } else {
         None
     };
+    let footprint = if pilot.plan.arms().into_iter().any(Arm::indexed) {
+        Some(server_footprint(&pilot, &setup, source.path(), &snapshot_revision).await?)
+    } else {
+        None
+    };
     let mut out = File::options()
         .write(true)
         .create_new(true)
@@ -549,6 +621,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 "delivery": "--append-system-prompt",
                 "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
             })),
+            "tokensave_footprint": footprint,
             "index_condition": "fresh index before each treatment trial",
             "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
         }),
@@ -942,6 +1015,34 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "timed out installing TokenSave rules for Claude Code"
+        );
+    }
+
+    #[test]
+    fn claude_version_must_match_exactly_when_given() {
+        let reported = "2.1.354 (Claude Code)";
+        assert!(check_claude_version(None, reported).is_ok());
+        assert!(check_claude_version(Some("2.1.354"), reported).is_ok());
+        assert!(check_claude_version(Some("2.1.35"), reported).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn pinned_program_survives_a_relinked_update() {
+        let directory = TempDir::new().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        for version in ["1", "2"] {
+            fs::write(root.join(version), version).unwrap();
+        }
+        let link = root.join("claude");
+        std::os::unix::fs::symlink(root.join("1"), &link).unwrap();
+        let program = pinned(&link);
+        fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(root.join("2"), &link).unwrap();
+        assert_eq!(program, root.join("1"));
+        assert_eq!(
+            pinned(Path::new("no-such-program")),
+            Path::new("no-such-program")
         );
     }
 
