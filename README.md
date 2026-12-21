@@ -130,7 +130,8 @@ answer is `wrong_answer`. An answer with invalid JSON, or an entry that does not
 name a file in the checkout and a function, is `malformed_answer`, which does
 not count as a success. `answer_score` records the expected, correct,
 unexpected and malformed counts, and how many expected function names
-appeared with any path. It omits the answer text. Use a separate output file
+appeared with any path. It also lists the expected entries that are missing.
+It omits the answer text. Use a separate output file
 for each task.
 
 Each bug task starts from the parent of an upstream fix and uses held-out tests
