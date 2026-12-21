@@ -88,7 +88,7 @@ fn changes(cwd: &Path, env: &IsolatedEnv, revision: &str) -> PilotResult<(Vec<u8
 }
 
 /// Compares the submitted and expected sets without storing the answer. The
-/// last three are absent from records written before they existed.
+/// last four are absent from records written before they existed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct AnswerScore {
     expected: usize,
@@ -98,7 +98,11 @@ pub(super) struct AnswerScore {
     /// Entries that do not name a file in the checkout and a function.
     #[serde(default)]
     malformed: Option<usize>,
-    /// Expected function names submitted with any path or none.
+    /// Distinct function names in the expected set. Lower than `expected` when
+    /// functions in different files share a name.
+    #[serde(default)]
+    names_expected: Option<usize>,
+    /// How many of those names were submitted with any path or none.
     #[serde(default)]
     names_found: Option<usize>,
     /// Expected entries that were not submitted. These come from the task
@@ -193,14 +197,18 @@ fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerSco
         .map(|entry| (*entry).to_owned())
         .collect();
     let correct = expected.len() - missing.len();
-    let names_found = expected
+    let names: BTreeSet<&str> = expected
         .iter()
         .filter_map(|entry| entry.rsplit_once("::"))
-        .filter(|(_, name)| {
+        .map(|(_, name)| name)
+        .collect();
+    let names_found = names
+        .iter()
+        .filter(|name| {
             entries.iter().filter_map(Value::as_str).any(|entry| {
                 entry
                     .split(|c: char| !c.is_alphanumeric() && c != '_')
-                    .any(|word| word == *name)
+                    .any(|word| word == **name)
             })
         })
         .count();
@@ -209,6 +217,7 @@ fn score_answer(cwd: &Path, answer: &str, expected: &[&str]) -> Option<AnswerSco
         correct,
         unexpected: submitted.len() - correct,
         malformed: Some(malformed.len()),
+        names_expected: Some(names.len()),
         names_found: Some(names_found),
         missing: Some(missing),
     })
@@ -604,12 +613,31 @@ mod tests {
     }
 
     #[test]
+    fn repeated_function_names_count_once() {
+        let repo = TempDir::new().unwrap();
+        let cwd = repo.path();
+        write_sources(cwd);
+        let expected = ["src/a.rs::render", "src/b.rs::render", "src/c.rs::size"];
+        let score = score_answer(cwd, r#"["src/a.rs::render"]"#, &expected).unwrap();
+        assert_eq!((score.expected, score.correct), (3, 1));
+        assert_eq!(
+            (score.names_expected, score.names_found),
+            (Some(2), Some(1))
+        );
+    }
+
+    #[test]
     fn older_scores_load_without_format_counts() {
         let old: AnswerScore =
             serde_json::from_str(r#"{"expected":8,"correct":0,"unexpected":8}"#).unwrap();
         assert_eq!(
-            (old.malformed, old.names_found, old.missing),
-            (None, None, None)
+            (
+                old.malformed,
+                old.names_expected,
+                old.names_found,
+                old.missing
+            ),
+            (None, None, None, None)
         );
     }
 

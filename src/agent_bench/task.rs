@@ -317,16 +317,23 @@ mod tests {
                 TaskId::SourceReaderCallers,
                 ["read_source_file", "sync.rs"],
                 8,
+                8,
             ),
-            (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7),
-            (TaskId::HelixFieldImpact, ["rap", "trim"], 8),
+            (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7, 7),
+            (TaskId::HelixFieldImpact, ["rap", "trim"], 8, 3),
         ];
-        for (id, hints, callers) in cases {
+        for (id, hints, callers, distinct_names) in cases {
             let task = id.task();
             let Check::Answer(expected) = task.check else {
                 panic!("search task must grade the answer");
             };
             assert_eq!(expected.len(), callers);
+            let names: std::collections::BTreeSet<_> = expected
+                .iter()
+                .filter_map(|entry| entry.rsplit_once("::"))
+                .map(|(_, name)| name)
+                .collect();
+            assert_eq!(names.len(), distinct_names, "{}", task.id);
             // A server-wide rule would also allow the edit tools.
             for rule in task.mcp_allowed {
                 assert!(rule.starts_with("mcp__tokensave__tokensave_"));

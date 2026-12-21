@@ -135,8 +135,8 @@ asks for are uses of a struct, not calls, so a caller search does not answer it
 directly. An answer with invalid JSON, or an entry that does not
 name a file in the checkout and a function, is `malformed_answer`, which does
 not count as a success. `answer_score` records the expected, correct,
-unexpected and malformed counts, and how many expected function names
-appeared with any path. It also lists the expected entries that are missing.
+unexpected and malformed counts. `names_found` counts how many distinct expected
+function names appeared with any path, out of `names_expected`. It also lists the expected entries that are missing.
 It omits the answer text. Use a separate output file
 for each task.
 
