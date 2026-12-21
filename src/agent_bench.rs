@@ -1,12 +1,13 @@
 //! Held-out paired agent pilot. Trial worktrees, agent homes and graders live
 //! in separate temporary directories.
 
+mod footprint;
 mod grader;
 mod task;
 mod trace;
 
 use std::collections::BTreeMap;
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -59,6 +60,9 @@ pub enum AgentCommand {
         /// Defaults to the task's turn limit.
         #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
         max_turns: Option<u64>,
+        /// Stop before any agent call unless Claude Code reports this version.
+        #[arg(long, value_name = "VERSION")]
+        expect_claude_version: Option<String>,
         /// New JSONL file for the manifest and trial records.
         #[arg(long)]
         out: PathBuf,
@@ -240,6 +244,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             cargo,
             timeout_seconds,
             max_turns,
+            expect_claude_version,
             out,
         } => {
             let plan = plan.resolve();
@@ -254,6 +259,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
                 cargo,
                 timeout_seconds,
                 max_turns: max_turns.unwrap_or(task.max_turns),
+                expect_claude_version,
                 out,
             })
             .await?;
@@ -275,6 +281,7 @@ struct Pilot {
     cargo: PathBuf,
     timeout_seconds: u64,
     max_turns: u64,
+    expect_claude_version: Option<String>,
     out: PathBuf,
 }
 
@@ -461,12 +468,108 @@ fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String>
     Ok(String::from_utf8(result.stdout)?.trim().to_owned())
 }
 
+/// Follows the link that a self-updating program is started through, so that an
+/// update during the run does not change the version under test.
+fn pinned(program: &Path) -> PathBuf {
+    let found = if program.components().count() > 1 {
+        Some(program.to_owned())
+    } else {
+        std::env::var_os("PATH").and_then(|path| {
+            std::env::split_paths(&path)
+                .map(|directory| directory.join(program))
+                .find(|candidate| candidate.is_file())
+        })
+    };
+    found
+        .and_then(|path| path.canonicalize().ok())
+        .unwrap_or_else(|| program.to_owned())
+}
+
+/// Compares `2.1.354` with output such as `2.1.354 (Claude Code)`.
+fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<()> {
+    match expected {
+        Some(expected) if reported.split_whitespace().next() != Some(expected) => {
+            Err(format!("expected Claude Code {expected}, found {reported}").into())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Checks the version that a session itself reported, because an updater can
+/// replace the program after the check at startup.
+fn check_session_version(expected: Option<&str>, trace: &Trace) -> PilotResult<()> {
+    check_claude_version(
+        expected,
+        trace.claude_version.as_deref().unwrap_or("no version"),
+    )
+}
+
+/// Credential for the agent session. Either kind works with an isolated home.
+struct Login {
+    variable: &'static str,
+    value: OsString,
+}
+
+impl Login {
+    const API_KEY: &'static str = "ANTHROPIC_API_KEY";
+    const TOKEN: &'static str = "CLAUDE_CODE_OAUTH_TOKEN";
+
+    fn from_env() -> PilotResult<Self> {
+        [Self::API_KEY, Self::TOKEN]
+            .into_iter()
+            .find_map(|variable| {
+                std::env::var_os(variable)
+                    .filter(|value| !value.is_empty())
+                    .map(|value| Self { variable, value })
+            })
+            .ok_or_else(|| {
+                "set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`, \
+                 for the isolated agent session"
+                    .into()
+            })
+    }
+
+    /// `--bare` accepts only an API key.
+    fn bare(&self) -> bool {
+        self.variable == Self::API_KEY
+    }
+}
+
+/// Measures the TokenSave server on an indexed copy of the task.
+async fn server_footprint(
+    pilot: &Pilot,
+    setup: &IsolatedEnv,
+    source: &Path,
+    revision: &str,
+) -> PilotResult<Value> {
+    let env = IsolatedEnv::new("balanced")?;
+    let directory = TempDir::with_prefix("tokensave-agent-footprint-")?;
+    let cwd = directory.path();
+    checkout(setup, cwd, source.as_os_str(), revision)?;
+    let status = isolated(&pilot.tokensave, &env, cwd)
+        .args(["init", "--no-git-hook"])
+        .stdout(Stdio::null())
+        .status()?;
+    if !status.success() {
+        return Err("TokenSave index preparation failed".into());
+    }
+    let mut server = isolated(&pilot.tokensave, &env, cwd);
+    server
+        .arg("serve")
+        .env("TOKENSAVE_CAVEMAN_COMPATIBILITY", "0");
+    footprint::measure(
+        server.into(),
+        Duration::from_secs(pilot.timeout_seconds),
+        pilot.task.mcp_allowed,
+        pilot.task.mcp_denied,
+    )
+    .await
+}
+
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
-    let api_key = std::env::var_os("ANTHROPIC_API_KEY")
-        .filter(|key| !key.is_empty())
-        .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
+    let login = Login::from_env()?;
     let candidate_rules = pilot
         .plan
         .compare_rules
@@ -491,7 +594,9 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     }
     let source = TempDir::with_prefix("tokensave-agent-source-")?;
     let setup = IsolatedEnv::new("balanced")?;
+    pilot.claude = pinned(&pilot.claude);
     let claude_version = version(&pilot.claude, &setup, source.path())?;
+    check_claude_version(pilot.expect_claude_version.as_deref(), &claude_version)?;
     let tokensave_version = version(&pilot.tokensave, &setup, source.path())?;
     let grader_rustc = version(&pilot.rustc, &setup, source.path())?;
     if pilot.out.exists() {
@@ -525,6 +630,11 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     } else {
         None
     };
+    let footprint = if pilot.plan.arms().into_iter().any(Arm::indexed) {
+        Some(server_footprint(&pilot, &setup, source.path(), &snapshot_revision).await?)
+    } else {
+        None
+    };
     let mut out = File::options()
         .write(true)
         .create_new(true)
@@ -549,6 +659,8 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 "delivery": "--append-system-prompt",
                 "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
             })),
+            "tokensave_footprint": footprint,
+            "login": login.variable, "bare": login.bare(),
             "index_condition": "fresh index before each treatment trial",
             "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
         }),
@@ -566,7 +678,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &pilot,
         &preflight_env,
         preflight_checkout.path(),
-        &api_key,
+        &login,
         false,
         true,
         None,
@@ -583,6 +695,8 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     if !verified {
         return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
     }
+    let expected_version = pilot.expect_claude_version.as_deref();
+    check_session_version(expected_version, &preflight)?;
     for trial in schedule {
         if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
@@ -613,10 +727,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             Arm::TokensaveGuided => rules.as_deref(),
             Arm::TokensaveCandidate => candidate_rules.as_deref(),
         };
-        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false, arm_rules).await?;
+        let metrics = run_agent(&pilot, &env, cwd, &login, indexed, false, arm_rules).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
-        let outcome = if !metrics.finished() {
+        let version_check = check_session_version(expected_version, &metrics);
+        let outcome = if version_check.is_err() {
+            HARNESS_ERROR
+        } else if !metrics.finished() {
             "agent_failed"
         } else if metrics.treatment_matches(trial.arm) != Some(true) {
             TREATMENT_MISMATCH
@@ -654,6 +771,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             },
         )?;
         eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+        version_check?;
         if outcome == HARNESS_ERROR {
             return Err(
                 "grader failed on the unpatched revision; check free space in the temporary \
@@ -672,7 +790,7 @@ async fn run_agent(
     pilot: &Pilot,
     env: &IsolatedEnv,
     cwd: &Path,
-    api_key: &OsStr,
+    login: &Login,
     indexed: bool,
     preflight: bool,
     rules: Option<&str>,
@@ -680,7 +798,8 @@ async fn run_agent(
     let config = env.root().join("mcp.json");
     let servers = if indexed {
         json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
-            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": ""
+            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": "",
+            "CLAUDE_CODE_OAUTH_TOKEN": ""
         }}})
     } else {
         json!({})
@@ -703,14 +822,16 @@ async fn run_agent(
     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
     let mut command = isolated(&pilot.claude, env, cwd);
     command
-        .env("ANTHROPIC_API_KEY", api_key)
+        .env(login.variable, &login.value)
+        .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1")
+        .env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1")
+        .env("DISABLE_AUTOUPDATER", "1")
         .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
         .env("CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL", "1")
         .args([
             "-p",
             prompt,
-            "--bare",
             "--setting-sources",
             "",
             "--no-session-persistence",
@@ -742,6 +863,9 @@ async fn run_agent(
             "ToolSearch",
         ])
         .args(pilot.task.mcp_allowed);
+    if login.bare() {
+        command.arg("--bare");
+    }
     if !pilot.task.mcp_denied.is_empty() {
         command.arg("--disallowedTools").args(pilot.task.mcp_denied);
     }
@@ -942,6 +1066,42 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "timed out installing TokenSave rules for Claude Code"
+        );
+    }
+
+    #[test]
+    fn claude_version_must_match_exactly_when_given() {
+        let reported = "2.1.354 (Claude Code)";
+        assert!(check_claude_version(None, reported).is_ok());
+        assert!(check_claude_version(Some("2.1.354"), reported).is_ok());
+        assert!(check_claude_version(Some("2.1.35"), reported).is_err());
+
+        let mut trace = Trace::default();
+        assert!(check_session_version(None, &trace).is_ok());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
+        trace.claude_version = Some("2.1.354".into());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_ok());
+        trace.claude_version = Some("2.1.355".into());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn pinned_program_survives_a_relinked_update() {
+        let directory = TempDir::new().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        for version in ["1", "2"] {
+            fs::write(root.join(version), version).unwrap();
+        }
+        let link = root.join("claude");
+        std::os::unix::fs::symlink(root.join("1"), &link).unwrap();
+        let program = pinned(&link);
+        fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(root.join("2"), &link).unwrap();
+        assert_eq!(program, root.join("1"));
+        assert_eq!(
+            pinned(Path::new("no-such-program")),
+            Path::new("no-such-program")
         );
     }
 
