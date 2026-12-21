@@ -318,10 +318,31 @@ impl CargoGrader {
             revision,
         )?;
         let held_out = grader.held_out_path();
-        if let Some(directory) = held_out.parent() {
+        let path = grader.repo.path().join(&held_out);
+        if let Some(directory) = path.parent() {
             fs::create_dir_all(directory)?;
         }
-        fs::write(held_out, tests.held_out)?;
+        fs::write(path, tests.held_out)?;
+        // Commit the held-out tests so that each reset restores them, even
+        // when an editable directory contains them.
+        git_args(
+            &grader.env,
+            grader.repo.path(),
+            &["add", "-f", "--", &held_out],
+        )?;
+        git_args(
+            &grader.env,
+            grader.repo.path(),
+            &[
+                "-c",
+                "user.name=TokenSave Benchmark",
+                "-c",
+                "user.email=benchmark@example.invalid",
+                "commit",
+                "-qm",
+                "Held-out tests",
+            ],
+        )?;
         let build = grader.cargo_test(&["--no-run"], Duration::from_secs(3600));
         if build.await?.is_none() {
             return Err("grader could not build the unpatched revision".into());
@@ -346,7 +367,9 @@ impl CargoGrader {
         revision: &str,
     ) -> PilotResult<&'static str> {
         let (tracked, untracked) = changes(cwd, env, revision)?;
-        let paths = match patched_sources(cwd, &tracked, &untracked, self.tests.editable)? {
+        let editable = self.tests.editable;
+        let held_out = self.held_out_path();
+        let paths = match patched_sources(cwd, &tracked, &untracked, editable, &held_out)? {
             Ok(paths) => paths,
             Err(outcome) => return Ok(outcome),
         };
@@ -398,24 +421,22 @@ impl CargoGrader {
         Ok(passed == Some(self.tests.passes_before))
     }
 
-    fn held_out_path(&self) -> PathBuf {
-        self.repo
-            .path()
-            .join(self.tests.crate_dir)
-            .join(format!("tests/{HELD_OUT}.rs"))
+    /// The held-out test file, relative to the repository root.
+    fn held_out_path(&self) -> String {
+        let file = format!("tests/{HELD_OUT}.rs");
+        match self.tests.crate_dir.trim_end_matches('/') {
+            "" => file,
+            directory => format!("{directory}/{file}"),
+        }
     }
 
-    /// Removes the previous trial's patch.
+    /// Restores the baseline commit, which holds the held-out tests, and
+    /// removes files that the previous trial added. Unlike a checkout of each
+    /// editable directory, this works when a directory has no tracked files.
     fn reset(&self) -> PilotResult<()> {
         let repo = self.repo.path();
-        for directory in self.tests.editable {
-            git_args(
-                &self.env,
-                repo,
-                &["checkout", "-qf", "HEAD", "--", directory],
-            )?;
-            git_args(&self.env, repo, &["clean", "-fdq", "--", directory])?;
-        }
+        git_args(&self.env, repo, &["reset", "-q", "--hard", "HEAD"])?;
+        git_args(&self.env, repo, &["clean", "-fdq"])?;
         Ok(())
     }
 
@@ -489,13 +510,15 @@ fn passing_tests(output: &str) -> u64 {
         .sum()
 }
 
-/// Returns the changed Rust files under `src/`, or the outcome for a missing
-/// or out-of-scope patch.
+/// Returns the changed Rust files in the editable directories, or the outcome
+/// for a missing or out-of-scope patch. A patch may not write the held-out
+/// test file, which belongs to the grader.
 fn patched_sources(
     cwd: &Path,
     tracked: &[u8],
     untracked: &[u8],
     editable: &[&str],
+    held_out: &str,
 ) -> PilotResult<Result<Vec<String>, &'static str>> {
     let mut paths = Vec::new();
     for path in tracked
@@ -512,7 +535,7 @@ fn patched_sources(
             Err(error) => return Err(error.into()),
         };
         let in_scope = editable.iter().any(|directory| path.starts_with(directory));
-        if !in_scope || !path.ends_with(".rs") || !regular {
+        if !in_scope || !path.ends_with(".rs") || !regular || path == held_out {
             return Ok(Err("patch_out_of_scope"));
         }
         paths.push(path.to_owned());
@@ -718,7 +741,12 @@ mod tests {
                 ),
             );
         }
-        write("core/src/lib.rs", "pub fn double(x: u32) -> u32 { x }\n");
+        // `double` is wrong; `scale` is right at the baseline.
+        write(
+            "core/src/lib.rs",
+            "mod scale;\npub fn double(x: u32) -> u32 { x }\n",
+        );
+        write("core/src/scale.rs", "pub fn scale() -> u32 { 2 }\n");
         write("app/src/lib.rs", "pub fn unused() {}\n");
         git_args(&env, root, &["init", "-q"]).unwrap();
         let generate = isolated("cargo", &env, root)
@@ -727,11 +755,12 @@ mod tests {
             .unwrap();
         assert!(generate.success());
         let revision = super::super::snapshot(&env, root).unwrap();
+        // `core/tests/` has no tracked files and will hold the held-out tests.
         let tests: &'static CargoTests = Box::leak(Box::new(CargoTests {
             held_out: "#[test]\nfn zero() { assert_eq!(core::double(0), 0); }\n\
                 #[test]\nfn two() { assert_eq!(core::double(2), 4); }\n",
             crate_dir: "core",
-            editable: &["core/src/"],
+            editable: &["core/src/", "core/tests/"],
             cargo_args: &["-p", "core"],
             regression: &[],
             passes_before: 1,
@@ -740,25 +769,90 @@ mod tests {
         let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
             .await
             .unwrap();
-        let trial = TempDir::new().unwrap();
-        let cwd = trial.path();
-        super::super::checkout(&env, cwd, root.as_os_str(), &revision).unwrap();
-        let grade = |code: &str, path: &str| {
-            fs::write(cwd.join(path), code).unwrap();
-            grader.grade(cwd, &env, &revision)
+        let trial = || {
+            let trial = TempDir::new().unwrap();
+            super::super::checkout(&env, trial.path(), root.as_os_str(), &revision).unwrap();
+            trial
         };
-        let fixed = "pub fn double(x: u32) -> u32 { 2 * x }\n";
-        assert_eq!(grade(fixed, "core/src/lib.rs").await.unwrap(), "pass");
-        let wrong = "pub fn double(x: u32) -> u32 { x + 1 }\n";
+        let patch = |trial: &TempDir, files: &[(&str, &str)]| {
+            for (path, code) in files {
+                let path = trial.path().join(path);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, code).unwrap();
+            }
+        };
+        let lib = |body: &str| format!("mod scale;\npub fn double(x: u32) -> u32 {{ {body} }}\n");
+
+        // Changes two files and adds a test beside the held-out tests.
+        let first = trial();
+        let changed = [
+            ("core/src/lib.rs", lib("2 * x * scale::scale()")),
+            ("core/src/scale.rs", "pub fn scale() -> u32 { 1 }\n".into()),
+            ("core/tests/added.rs", "#[test]\nfn added() {}\n".into()),
+        ];
+        let changed = changed
+            .each_ref()
+            .map(|(path, code)| (*path, code.as_str()));
         assert_eq!(
-            grade(wrong, "core/src/lib.rs").await.unwrap(),
+            {
+                patch(&first, &changed);
+                grader.grade(first.path(), &env, &revision).await.unwrap()
+            },
+            "pass"
+        );
+
+        // Passes only if the grader restored the baseline `scale.rs`.
+        let second = trial();
+        let omits_scale = lib("x * scale::scale()");
+        let omits_scale = [("core/src/lib.rs", omits_scale.as_str())];
+        assert_eq!(
+            {
+                patch(&second, &omits_scale);
+                grader.grade(second.path(), &env, &revision).await.unwrap()
+            },
+            "pass"
+        );
+
+        let wrong = trial();
+        let wrong_fix = lib("x + 1");
+        let wrong_fix = [("core/src/lib.rs", wrong_fix.as_str())];
+        assert_eq!(
+            {
+                patch(&wrong, &wrong_fix);
+                grader.grade(wrong.path(), &env, &revision).await.unwrap()
+            },
             "check_failed"
         );
-        // A later trial must not be graded with the earlier patch.
-        git_args(&env, cwd, &["checkout", "-q", "--", "core"]).unwrap();
-        let outside = grade("pub fn unused() { let _ = 1; }\n", "app/src/lib.rs");
-        assert_eq!(outside.await.unwrap(), "patch_out_of_scope");
+
+        // The grader rejects patches that overwrite its tests or leave the
+        // editable directories.
+        let overwrite = trial();
+        let rigged = [(
+            "core/tests/tokensave_agent_held_out.rs",
+            "#[test] fn a() {}",
+        )];
+        assert_eq!(
+            {
+                patch(&overwrite, &rigged);
+                grader
+                    .grade(overwrite.path(), &env, &revision)
+                    .await
+                    .unwrap()
+            },
+            "patch_out_of_scope"
+        );
+        let outside = trial();
+        let other = [("app/src/lib.rs", "pub fn unused() { let _ = 1; }\n")];
+        assert_eq!(
+            {
+                patch(&outside, &other);
+                grader.grade(outside.path(), &env, &revision).await.unwrap()
+            },
+            "patch_out_of_scope"
+        );
     }
+
+    const HELD: &str = "tests/tokensave_agent_held_out.rs";
 
     #[test]
     fn cargo_patches_may_only_change_rust_sources() {
@@ -773,7 +867,7 @@ mod tests {
         fs::write(cwd.join(".tokensave/index.db"), "index").unwrap();
         let sources = || {
             let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
-            patched_sources(cwd, &tracked, &untracked, &["src/"]).unwrap()
+            patched_sources(cwd, &tracked, &untracked, &["src/", "tests/"], HELD).unwrap()
         };
         assert_eq!(sources(), Err("missing_patch"));
         fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
@@ -787,12 +881,20 @@ mod tests {
                 "src/new.rs".into()
             ])
         );
+        // The held-out test file belongs to the grader, even in an editable
+        // directory.
+        fs::create_dir(cwd.join("tests")).unwrap();
+        fs::write(cwd.join("tests/added.rs"), "#[test] fn added() {}").unwrap();
+        assert_eq!(sources().map(|paths| paths.len()), Ok(4));
+        fs::write(cwd.join(HELD), "#[test] fn overwrite() {}").unwrap();
+        assert_eq!(sources(), Err("patch_out_of_scope"));
+        fs::remove_file(cwd.join(HELD)).unwrap();
         fs::write(cwd.join("build.rs"), "fn changed() {}").unwrap();
         assert_eq!(sources(), Err("patch_out_of_scope"));
 
         // A workspace task lists each crate whose sources may change.
         let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
-        let outside = patched_sources(cwd, &tracked, &untracked, &["other/src/"]).unwrap();
+        let outside = patched_sources(cwd, &tracked, &untracked, &["other/src/"], HELD).unwrap();
         assert_eq!(outside, Err("patch_out_of_scope"));
     }
 }
