@@ -96,7 +96,10 @@ that change.
 The `tokensave-bench agent` commands run the paired evaluation for
 [#3](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3). The
 pilot uses Git, Claude Code, a TokenSave binary and `rustc` for the
-held-out grader. Set `ANTHROPIC_API_KEY` for live runs. Use
+held-out grader. For live runs, set `ANTHROPIC_API_KEY`, or set
+`CLAUDE_CODE_OAUTH_TOKEN` to a token from `claude setup-token`. Claude Code runs with
+an isolated home either way. The token does not work with `--bare`, so the runner
+leaves that flag out and the manifest records it. Use
 `--repo-source /path/to/clone` to fetch the pinned task from a local mirror.
 
 ```bash
@@ -230,8 +233,9 @@ offers. Use `first_call_context_tokens` for what the model received.
 All costs are Claude Code's estimates. The runner does not see billed costs.
 
 Pass `--expect-claude-version 2.1.354` to stop before any agent call when another
-version is installed. The runner also resolves `claude` once, so an update during the
-run changes nothing, and each trial records the version that the agent reported.
+version is installed. The runner resolves `claude` once and also checks the version
+that each session reports. A trial from another version is recorded as a
+`harness_error`, which counts against no arm, and the run stops.
 
 Each pair's `fewer_retrieval_calls_more_input` is true when the TokenSave arm
 made fewer native and TokenSave calls in total but used more input tokens.

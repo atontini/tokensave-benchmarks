@@ -7,7 +7,7 @@ mod task;
 mod trace;
 
 use std::collections::BTreeMap;
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File};
 use std::io::{self, BufRead, Write};
 use std::path::{Path, PathBuf};
@@ -495,6 +495,46 @@ fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<(
     }
 }
 
+/// Checks the version that a session itself reported, because an updater can
+/// replace the program after the check at startup.
+fn check_session_version(expected: Option<&str>, trace: &Trace) -> PilotResult<()> {
+    check_claude_version(
+        expected,
+        trace.claude_version.as_deref().unwrap_or("no version"),
+    )
+}
+
+/// Credential for the agent session. Either kind works with an isolated home.
+struct Login {
+    variable: &'static str,
+    value: OsString,
+}
+
+impl Login {
+    const API_KEY: &'static str = "ANTHROPIC_API_KEY";
+    const TOKEN: &'static str = "CLAUDE_CODE_OAUTH_TOKEN";
+
+    fn from_env() -> PilotResult<Self> {
+        [Self::API_KEY, Self::TOKEN]
+            .into_iter()
+            .find_map(|variable| {
+                std::env::var_os(variable)
+                    .filter(|value| !value.is_empty())
+                    .map(|value| Self { variable, value })
+            })
+            .ok_or_else(|| {
+                "set ANTHROPIC_API_KEY, or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`, \
+                 for the isolated agent session"
+                    .into()
+            })
+    }
+
+    /// `--bare` accepts only an API key.
+    fn bare(&self) -> bool {
+        self.variable == Self::API_KEY
+    }
+}
+
 /// Measures the TokenSave server on an indexed copy of the task.
 async fn server_footprint(
     pilot: &Pilot,
@@ -529,9 +569,7 @@ async fn server_footprint(
 async fn run(mut pilot: Pilot) -> PilotResult<()> {
     let (schedule, reserved) = pilot.plan.schedule()?;
     let task = pilot.task;
-    let api_key = std::env::var_os("ANTHROPIC_API_KEY")
-        .filter(|key| !key.is_empty())
-        .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
+    let login = Login::from_env()?;
     let candidate_rules = pilot
         .plan
         .compare_rules
@@ -622,6 +660,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 "bytes": text.len(), "sha256": hex::encode(Sha256::digest(text)),
             })),
             "tokensave_footprint": footprint,
+            "login": login.variable, "bare": login.bare(),
             "index_condition": "fresh index before each treatment trial",
             "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
         }),
@@ -639,7 +678,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &pilot,
         &preflight_env,
         preflight_checkout.path(),
-        &api_key,
+        &login,
         false,
         true,
         None,
@@ -656,6 +695,8 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
     if !verified {
         return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
     }
+    let expected_version = pilot.expect_claude_version.as_deref();
+    check_session_version(expected_version, &preflight)?;
     for trial in schedule {
         if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
@@ -686,10 +727,13 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             Arm::TokensaveGuided => rules.as_deref(),
             Arm::TokensaveCandidate => candidate_rules.as_deref(),
         };
-        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false, arm_rules).await?;
+        let metrics = run_agent(&pilot, &env, cwd, &login, indexed, false, arm_rules).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
-        let outcome = if !metrics.finished() {
+        let version_check = check_session_version(expected_version, &metrics);
+        let outcome = if version_check.is_err() {
+            HARNESS_ERROR
+        } else if !metrics.finished() {
             "agent_failed"
         } else if metrics.treatment_matches(trial.arm) != Some(true) {
             TREATMENT_MISMATCH
@@ -727,6 +771,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
             },
         )?;
         eprintln!("repetition {} {:?}: {outcome}", trial.repetition, trial.arm);
+        version_check?;
         if outcome == HARNESS_ERROR {
             return Err(
                 "grader failed on the unpatched revision; check free space in the temporary \
@@ -745,7 +790,7 @@ async fn run_agent(
     pilot: &Pilot,
     env: &IsolatedEnv,
     cwd: &Path,
-    api_key: &OsStr,
+    login: &Login,
     indexed: bool,
     preflight: bool,
     rules: Option<&str>,
@@ -753,7 +798,8 @@ async fn run_agent(
     let config = env.root().join("mcp.json");
     let servers = if indexed {
         json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
-            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": ""
+            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": "",
+            "CLAUDE_CODE_OAUTH_TOKEN": ""
         }}})
     } else {
         json!({})
@@ -776,14 +822,16 @@ async fn run_agent(
     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
     let mut command = isolated(&pilot.claude, env, cwd);
     command
-        .env("ANTHROPIC_API_KEY", api_key)
+        .env(login.variable, &login.value)
+        .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1")
+        .env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1")
+        .env("DISABLE_AUTOUPDATER", "1")
         .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
         .env("CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL", "1")
         .args([
             "-p",
             prompt,
-            "--bare",
             "--setting-sources",
             "",
             "--no-session-persistence",
@@ -815,6 +863,9 @@ async fn run_agent(
             "ToolSearch",
         ])
         .args(pilot.task.mcp_allowed);
+    if login.bare() {
+        command.arg("--bare");
+    }
     if !pilot.task.mcp_denied.is_empty() {
         command.arg("--disallowedTools").args(pilot.task.mcp_denied);
     }
@@ -1024,6 +1075,14 @@ mod tests {
         assert!(check_claude_version(None, reported).is_ok());
         assert!(check_claude_version(Some("2.1.354"), reported).is_ok());
         assert!(check_claude_version(Some("2.1.35"), reported).is_err());
+
+        let mut trace = Trace::default();
+        assert!(check_session_version(None, &trace).is_ok());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
+        trace.claude_version = Some("2.1.354".into());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_ok());
+        trace.claude_version = Some("2.1.355".into());
+        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
     }
 
     #[cfg(unix)]

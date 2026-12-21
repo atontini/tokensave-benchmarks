@@ -30,8 +30,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   tool searches and retries. The manifest records the size of the TokenSave server's
   instructions and tool schemas (Refs #52).
 - **Claude Code version check for the agent pilot.** `--expect-claude-version` stops a
-  run before any agent call when another version is installed, and an update during a
-  run no longer changes the version under test (Refs #52).
+  run before any agent call when another version is installed. The runner also checks
+  the version that each session reports (Refs #52).
+- **Subscription login for the agent pilot.** Live runs accept a token from
+  `claude setup-token` in `CLAUDE_CODE_OAUTH_TOKEN`, and keep Claude Code in an isolated
+  home (Refs #52).
 - **Missing entries in agent pilot search records.** `answer_score.missing` lists the
   expected entries that an answer left out, so an incomplete answer can be traced to
   a specific caller. It holds no answer text (Refs #3, #52).

@@ -71,7 +71,7 @@ planned run.
 - TokenSave: the same build as the
   [fixed Helix run](../2026-12-21-helix-home-path-callers-fixed-20), 8.0.0-rc.6 with core
   0.1.9 and a backport of tokensave-core#113. Its rules text has the same hash.
-- Runner: this branch plus [`runner.patch`](runner.patch), dev profile, `lite` features
+- Runner: `3a55d80` plus [`runner.patch`](runner.patch), dev profile, `lite` features
 - **Isolation exception:** the run used a claude.ai login, so Claude Code ran with the
   operator's real `HOME` and without `--bare`. This departs from isolation rule 1 in
   `AGENTS.md`, as in the earlier runs, and may add context to every arm equally.
