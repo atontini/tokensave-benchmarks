@@ -1,5 +1,6 @@
 //! Held-out tests for the `helix-short-hex` task, adapted from the tests of
-//! Helix commit `e3fd0b17` ("feat(view): shorthand hex color support").
+//! Helix commit `e3fd0b17` ("feat(view): shorthand hex color support"). The
+//! upstream commit itself fails `theme_colors_ignore_malformed_unicode`.
 
 use helix_view::graphics::Color;
 use helix_view::Theme;
@@ -47,6 +48,15 @@ fn theme_colors_accept_short_forms_and_ignore_alpha() {
         "#ggg",
         "#gggg",
     ] {
+        assert_eq!(text_color(invalid), None, "{invalid}");
+    }
+}
+
+/// A shorthand form must not slice a string inside a character. `"#abé"` and
+/// `"#a€"` are five bytes long, and byte 4 falls inside their last character.
+#[test]
+fn theme_colors_ignore_malformed_unicode() {
+    for invalid in ["#abé", "#a€", "#é", "#aé", "#éé", "#abcdeé"] {
         assert_eq!(text_color(invalid), None, "{invalid}");
     }
 }

@@ -317,7 +317,11 @@ const UNDECIDED_CALLS: Task = Task {
 /// changes `Color::from_hex` in `helix-view/src/graphics.rs` and
 /// `ThemePalette::string_to_rgb` in `helix-view/src/theme.rs`. The held-out
 /// tests are adapted from that commit's unit tests and use only the public API.
-/// Changing only the first file passes two of the four tests.
+/// Two of the five pass at the pinned revision, and three when only the first
+/// file is changed. The upstream commit passes four: it slices `#RGBA` at byte
+/// 4 before checking the digits, so a malformed color with a multibyte
+/// character there panics instead of being ignored. Slicing with `str::get`
+/// passes all five.
 const HELIX_SHORT_HEX: Task = Task {
     id: "helix-short-hex",
     repository: "https://github.com/helix-editor/helix.git",
@@ -342,8 +346,8 @@ const HELIX_SHORT_HEX: Task = Task {
         held_out: include_str!("held_out/helix_short_hex_test.rs"),
         // `helix-view` has no integration tests of its own.
         regression: &[],
-        passes_before: 1,
-        passes_after: 4,
+        passes_before: 2,
+        passes_after: 5,
     }),
     // The limits of the bug tasks. No live trial has tested them here.
     max_turns: 40,
