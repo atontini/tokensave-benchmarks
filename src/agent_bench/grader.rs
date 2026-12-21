@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tempfile::TempDir;
 
-use super::task::CargoTests;
+use super::task::{CargoTests, TestWriting};
 use super::{checkout, git_args, isolated, IsolatedEnv, PilotResult};
 
 const FILE: &str = "build.rs";
@@ -283,16 +283,134 @@ pub(super) async fn grade(
 }
 
 const GRADE_LIMIT: Duration = Duration::from_secs(600);
+/// The first build also compiles every dependency.
+const BUILD_LIMIT: Duration = Duration::from_secs(3600);
 const HELD_OUT: &str = "tokensave_agent_held_out";
+const REFERENCE: &str = "tokensave_agent_reference";
 
-/// A checkout and build directory that grade patches with Cargo. Dependencies
-/// are built once. The agent never sees this checkout.
-pub(super) struct CargoGrader {
-    tests: &'static CargoTests,
+/// The `tests/` directory of a crate, relative to the repository root.
+fn tests_dir(crate_dir: &str) -> String {
+    match crate_dir.trim_end_matches('/') {
+        "" => "tests/".to_owned(),
+        directory => format!("{directory}/tests/"),
+    }
+}
+
+/// What libtest reported in a `cargo test` run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct CargoRun {
+    /// Cargo exited successfully.
+    success: bool,
+    passed: u64,
+    failed: u64,
+}
+
+/// The result of a `cargo test` call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CargoOutcome {
+    TimedOut,
+    /// A `--no-run` build failed.
+    BuildFailed,
+    Ran(CargoRun),
+}
+
+impl CargoOutcome {
+    fn passed(self) -> Option<u64> {
+        match self {
+            Self::Ran(run) => Some(run.passed),
+            Self::TimedOut | Self::BuildFailed => None,
+        }
+    }
+}
+
+/// A grader's own checkout of the task repository, with a build directory
+/// that keeps the dependencies between trials. The agent never sees it.
+struct CargoCheckout {
     cargo: PathBuf,
     env: IsolatedEnv,
     repo: TempDir,
     target: TempDir,
+}
+
+impl CargoCheckout {
+    fn new(cargo: &Path, source: &Path, revision: &str) -> PilotResult<Self> {
+        let grader = Self {
+            cargo: cargo.to_owned(),
+            env: IsolatedEnv::new("balanced")?,
+            repo: TempDir::with_prefix("tokensave-agent-grader-")?,
+            target: TempDir::with_prefix("tokensave-agent-target-")?,
+        };
+        checkout(
+            &grader.env,
+            grader.repo.path(),
+            source.as_os_str(),
+            revision,
+        )?;
+        Ok(grader)
+    }
+
+    fn path(&self) -> &Path {
+        self.repo.path()
+    }
+
+    /// Restores `HEAD` and removes files that the previous trial added. Unlike
+    /// a checkout of each editable directory, this works when a directory has
+    /// no tracked files.
+    fn reset(&self) -> PilotResult<()> {
+        git_args(&self.env, self.path(), &["reset", "-q", "--hard", "HEAD"])?;
+        git_args(&self.env, self.path(), &["clean", "-fdq"])?;
+        Ok(())
+    }
+
+    /// Runs `cargo test` on the given integration test targets.
+    async fn test(
+        &self,
+        cargo_args: &[&str],
+        targets: &[&str],
+        args: &[&str],
+        limit: Duration,
+    ) -> PilotResult<CargoOutcome> {
+        let mut command = isolated(&self.cargo, &self.env, self.path());
+        command
+            .args(["test", "--locked"])
+            .args(cargo_args)
+            .args(targets.iter().flat_map(|target| ["--test", target]))
+            .args(args)
+            .env("CARGO_TARGET_DIR", self.target.path())
+            .env("CARGO_INCREMENTAL", "0")
+            .env("CARGO_PROFILE_DEV_DEBUG", "0")
+            .env("CARGO_PROFILE_TEST_DEBUG", "0")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        // Reuse the operator's crate downloads, as `isolated` does for Rustup.
+        let cargo_home = std::env::var_os("CARGO_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::home_dir().map(|home| home.join(".cargo")));
+        if let Some(cargo_home) = cargo_home {
+            command.env("CARGO_HOME", cargo_home);
+        }
+        let mut command = tokio::process::Command::from(command);
+        command.kill_on_drop(true);
+        let Ok(output) = tokio::time::timeout(limit, command.output()).await else {
+            return Ok(CargoOutcome::TimedOut);
+        };
+        let output = output?;
+        if args.contains(&"--no-run") && !output.status.success() {
+            return Ok(CargoOutcome::BuildFailed);
+        }
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        Ok(CargoOutcome::Ran(CargoRun {
+            success: output.status.success(),
+            passed: test_count(&stdout, "passed"),
+            failed: test_count(&stdout, "failed"),
+        }))
+    }
+}
+
+/// Grades patches with held-out Cargo tests. Dependencies are built once.
+pub(super) struct CargoGrader {
+    tests: &'static CargoTests,
+    checkout: CargoCheckout,
 }
 
 impl CargoGrader {
@@ -306,33 +424,22 @@ impl CargoGrader {
     ) -> PilotResult<Self> {
         let grader = Self {
             tests,
-            cargo: cargo.to_owned(),
-            env: IsolatedEnv::new("balanced")?,
-            repo: TempDir::with_prefix("tokensave-agent-grader-")?,
-            target: TempDir::with_prefix("tokensave-agent-target-")?,
+            checkout: CargoCheckout::new(cargo, source, revision)?,
         };
-        checkout(
-            &grader.env,
-            grader.repo.path(),
-            source.as_os_str(),
-            revision,
-        )?;
+        let repo = grader.checkout.path();
+        let env = &grader.checkout.env;
         let held_out = grader.held_out_path();
-        let path = grader.repo.path().join(&held_out);
+        let path = repo.join(&held_out);
         if let Some(directory) = path.parent() {
             fs::create_dir_all(directory)?;
         }
         fs::write(path, tests.held_out)?;
         // Commit the held-out tests so that each reset restores them, even
         // when an editable directory contains them.
+        git_args(env, repo, &["add", "-f", "--", &held_out])?;
         git_args(
-            &grader.env,
-            grader.repo.path(),
-            &["add", "-f", "--", &held_out],
-        )?;
-        git_args(
-            &grader.env,
-            grader.repo.path(),
+            env,
+            repo,
             &[
                 "-c",
                 "user.name=TokenSave Benchmark",
@@ -343,12 +450,15 @@ impl CargoGrader {
                 "Held-out tests",
             ],
         )?;
-        let build = grader.cargo_test(&["--no-run"], Duration::from_secs(3600));
-        if build.await?.is_none() {
+        if grader
+            .cargo_test(&["--no-run"], BUILD_LIMIT)
+            .await?
+            .is_none()
+        {
             return Err("grader could not build the unpatched revision".into());
         }
         let passed = grader
-            .cargo_test(&["--offline", "--no-fail-fast"], Duration::from_secs(600))
+            .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
             .await?;
         if passed != Some(tests.passes_before) {
             return Err(format!(
@@ -382,9 +492,9 @@ impl CargoGrader {
     }
 
     async fn check(&self, cwd: &Path, paths: &[String]) -> PilotResult<&'static str> {
-        self.reset()?;
+        self.checkout.reset()?;
         for path in paths {
-            let target = self.repo.path().join(path);
+            let target = self.checkout.path().join(path);
             if cwd.join(path).exists() {
                 if let Some(parent) = target.parent() {
                     fs::create_dir_all(parent)?;
@@ -413,7 +523,7 @@ impl CargoGrader {
     }
 
     async fn unpatched_still_passes(&self) -> PilotResult<bool> {
-        self.reset()?;
+        self.checkout.reset()?;
         self.force_rebuild()?;
         let passed = self
             .cargo_test(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
@@ -423,21 +533,7 @@ impl CargoGrader {
 
     /// The held-out test file, relative to the repository root.
     fn held_out_path(&self) -> String {
-        let file = format!("tests/{HELD_OUT}.rs");
-        match self.tests.crate_dir.trim_end_matches('/') {
-            "" => file,
-            directory => format!("{directory}/{file}"),
-        }
-    }
-
-    /// Restores the baseline commit, which holds the held-out tests, and
-    /// removes files that the previous trial added. Unlike a checkout of each
-    /// editable directory, this works when a directory has no tracked files.
-    fn reset(&self) -> PilotResult<()> {
-        let repo = self.repo.path();
-        git_args(&self.env, repo, &["reset", "-q", "--hard", "HEAD"])?;
-        git_args(&self.env, repo, &["clean", "-fdq"])?;
-        Ok(())
+        format!("{}{HELD_OUT}.rs", tests_dir(self.tests.crate_dir))
     }
 
     /// Cargo compares timestamps. Touch each editable crate root so that no
@@ -445,7 +541,7 @@ impl CargoGrader {
     fn force_rebuild(&self) -> PilotResult<()> {
         for directory in self.tests.editable {
             for root in ["lib.rs", "main.rs"] {
-                let root = self.repo.path().join(directory).join(root);
+                let root = self.checkout.path().join(directory).join(root);
                 if root.is_file() {
                     fs::File::options()
                         .write(true)
@@ -457,55 +553,159 @@ impl CargoGrader {
         Ok(())
     }
 
-    /// Returns the number of passing tests, or `None` if Cargo timed out or
-    /// `--no-run` failed.
+    /// Returns the number of passing held-out and regression tests, or `None`
+    /// if Cargo timed out or `--no-run` failed.
     async fn cargo_test(&self, args: &[&str], limit: Duration) -> PilotResult<Option<u64>> {
-        let mut command = isolated(&self.cargo, &self.env, self.repo.path());
-        command
-            .args(["test", "--locked"])
-            .args(self.tests.cargo_args)
-            .args(["--test", HELD_OUT])
-            .args(
-                self.tests
-                    .regression
-                    .iter()
-                    .flat_map(|test| ["--test", test]),
-            )
-            .args(args)
-            .env("CARGO_TARGET_DIR", self.target.path())
-            .env("CARGO_INCREMENTAL", "0")
-            .env("CARGO_PROFILE_DEV_DEBUG", "0")
-            .env("CARGO_PROFILE_TEST_DEBUG", "0")
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
-        // Reuse the operator's crate downloads, as `isolated` does for Rustup.
-        let cargo_home = std::env::var_os("CARGO_HOME")
-            .map(PathBuf::from)
-            .or_else(|| std::env::home_dir().map(|home| home.join(".cargo")));
-        if let Some(cargo_home) = cargo_home {
-            command.env("CARGO_HOME", cargo_home);
-        }
-        let mut command = tokio::process::Command::from(command);
-        command.kill_on_drop(true);
-        let Ok(output) = tokio::time::timeout(limit, command.output()).await else {
-            return Ok(None);
-        };
-        let output = output?;
-        if args.contains(&"--no-run") && !output.status.success() {
-            return Ok(None);
-        }
-        Ok(Some(passing_tests(&String::from_utf8_lossy(
-            &output.stdout,
-        ))))
+        let targets: Vec<&str> = std::iter::once(HELD_OUT)
+            .chain(self.tests.regression.iter().copied())
+            .collect();
+        let run = self
+            .checkout
+            .test(self.tests.cargo_args, &targets, args, limit);
+        Ok(run.await?.passed())
     }
 }
 
-/// Sums the `N passed` counts of the test binaries.
-fn passing_tests(output: &str) -> u64 {
+/// Grades tests that the agent writes. They must pass at the pinned revision,
+/// which has an upstream fix, and at least one must fail once the fix is
+/// reverted.
+pub(super) struct TestGrader {
+    spec: &'static TestWriting,
+    checkout: CargoCheckout,
+    /// The patch that reverts the fix, kept outside the checkout.
+    bug: PathBuf,
+    /// The limit for each Cargo call while grading.
+    limit: Duration,
+}
+
+impl TestGrader {
+    /// Builds the pinned revision and verifies, with the reference test from
+    /// the upstream fix, that reverting the fix makes a test fail.
+    pub(super) async fn prepare(
+        spec: &'static TestWriting,
+        cargo: &Path,
+        source: &Path,
+        revision: &str,
+    ) -> PilotResult<Self> {
+        let checkout = CargoCheckout::new(cargo, source, revision)?;
+        let bug = checkout.target.path().join("tokensave-agent-bug.patch");
+        fs::write(&bug, spec.bug)?;
+        let grader = Self {
+            spec,
+            checkout,
+            bug,
+            limit: GRADE_LIMIT,
+        };
+        grader.write_reference()?;
+        let build = grader
+            .checkout
+            .test(spec.cargo_args, &[REFERENCE], &["--no-run"], BUILD_LIMIT);
+        if !matches!(build.await?, CargoOutcome::Ran(_)) {
+            return Err("grader could not build the pinned revision".into());
+        }
+        if !grader.reference_detects_bug().await? {
+            return Err(
+                "the reference test must pass at the pinned revision and fail without the fix"
+                    .into(),
+            );
+        }
+        Ok(grader)
+    }
+
+    pub(super) async fn grade(
+        &self,
+        cwd: &Path,
+        env: &IsolatedEnv,
+        revision: &str,
+    ) -> PilotResult<&'static str> {
+        let (tracked, untracked) = changes(cwd, env, revision)?;
+        let paths = match new_tests(cwd, &tracked, &untracked, self.spec.crate_dir)? {
+            Ok(paths) => paths,
+            Err(outcome) => return Ok(outcome),
+        };
+        self.checkout.reset()?;
+        for path in &paths {
+            let target = self.checkout.path().join(path);
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::copy(cwd.join(path), target)?;
+        }
+        let targets: Vec<&str> = paths
+            .iter()
+            .filter_map(|path| Path::new(path).file_stem()?.to_str())
+            .collect();
+        let outcome = self.verdict(&targets).await?;
+        // A full disk or a broken toolchain must not count against the agent.
+        if outcome != "pass" && !self.reference_detects_bug().await? {
+            return Ok(super::HARNESS_ERROR);
+        }
+        Ok(outcome)
+    }
+
+    fn write_reference(&self) -> PilotResult<()> {
+        let path = self
+            .checkout
+            .path()
+            .join(format!("{}{REFERENCE}.rs", tests_dir(self.spec.crate_dir)));
+        if let Some(directory) = path.parent() {
+            fs::create_dir_all(directory)?;
+        }
+        fs::write(path, self.spec.reference)?;
+        Ok(())
+    }
+
+    async fn reference_detects_bug(&self) -> PilotResult<bool> {
+        self.checkout.reset()?;
+        self.write_reference()?;
+        Ok(self.verdict(&[REFERENCE]).await? == "pass")
+    }
+
+    /// Runs the test targets at the pinned revision and then without the fix.
+    /// Leaves the fix reverted. Only a failure that libtest reports counts:
+    /// a test process that exits without one, for example because it was
+    /// killed, is `test_run_failed`.
+    async fn verdict(&self, targets: &[&str]) -> PilotResult<&'static str> {
+        let build = ["--offline", "--no-run"];
+        let run = ["--offline", "--no-fail-fast"];
+        let cargo_args = self.spec.cargo_args;
+        let test = |args| self.checkout.test(cargo_args, targets, args, self.limit);
+        let built = |outcome| match outcome {
+            CargoOutcome::TimedOut => Some("timed_out"),
+            CargoOutcome::BuildFailed => Some("grader_compile_failed"),
+            CargoOutcome::Ran(_) => None,
+        };
+        if let Some(outcome) = built(test(&build).await?) {
+            return Ok(outcome);
+        }
+        match test(&run).await? {
+            CargoOutcome::Ran(run) if run.failed > 0 => return Ok("fails_on_fixed"),
+            CargoOutcome::Ran(run) if !run.success => return Ok("test_run_failed"),
+            CargoOutcome::Ran(run) if run.passed == 0 => return Ok("fails_on_fixed"),
+            CargoOutcome::Ran(_) => {}
+            other => return Ok(built(other).unwrap_or("timed_out")),
+        }
+        let apply = [OsStr::new("apply"), self.bug.as_os_str()];
+        super::git(&self.checkout.env, self.checkout.path(), &apply)?;
+        if let Some(outcome) = built(test(&build).await?) {
+            return Ok(outcome);
+        }
+        Ok(match test(&run).await? {
+            CargoOutcome::Ran(run) if run.failed > 0 => "pass",
+            CargoOutcome::Ran(run) if run.success => "misses_bug",
+            CargoOutcome::Ran(_) => "test_run_failed",
+            other => built(other).unwrap_or("timed_out"),
+        })
+    }
+}
+
+/// Sums the `N passed` or `N failed` counts of the test binaries.
+fn test_count(output: &str, label: &str) -> u64 {
+    let label = format!(" {label}");
     output
         .lines()
         .filter(|line| line.starts_with("test result: "))
-        .filter_map(|line| line.split_once(" passed")?.0.rsplit(' ').next())
+        .filter_map(|line| line.split_once(&label)?.0.rsplit(' ').next())
         .filter_map(|count| count.parse::<u64>().ok())
         .sum()
 }
@@ -539,6 +739,54 @@ fn patched_sources(
             return Ok(Err("patch_out_of_scope"));
         }
         paths.push(path.to_owned());
+    }
+    Ok(if paths.is_empty() {
+        Err("missing_patch")
+    } else {
+        Ok(paths)
+    })
+}
+
+/// Returns the agent's new test files, or the outcome for a missing or
+/// out-of-scope patch. Each must be a new `.rs` file directly in the `tests/`
+/// directory of the crate, so that Cargo builds it as its own target. The patch
+/// may change nothing else.
+fn new_tests(
+    cwd: &Path,
+    tracked: &[u8],
+    untracked: &[u8],
+    crate_dir: &str,
+) -> PilotResult<Result<Vec<String>, &'static str>> {
+    let entries = |list: &[u8]| -> Vec<Vec<u8>> {
+        list.split(|byte| *byte == 0)
+            .filter(|path| !path.is_empty() && !path.starts_with(b".tokensave/"))
+            .map(<[u8]>::to_vec)
+            .collect()
+    };
+    if !entries(tracked).is_empty() {
+        return Ok(Err("patch_out_of_scope"));
+    }
+    let directory = tests_dir(crate_dir);
+    let mut paths = Vec::new();
+    for path in entries(untracked) {
+        let Ok(path) = String::from_utf8(path) else {
+            return Ok(Err("patch_out_of_scope"));
+        };
+        let stem = path
+            .strip_prefix(&directory)
+            .and_then(|file| file.strip_suffix(".rs"))
+            .unwrap_or_default();
+        let valid = !stem.is_empty()
+            && stem
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+            && stem != REFERENCE
+            && stem != HELD_OUT
+            && fs::symlink_metadata(cwd.join(&path)).is_ok_and(|metadata| metadata.is_file());
+        if !valid {
+            return Ok(Err("patch_out_of_scope"));
+        }
+        paths.push(path);
     }
     Ok(if paths.is_empty() {
         Err("missing_patch")
@@ -714,8 +962,9 @@ mod tests {
         let output = "running 2 tests\ntest a ... ok\n\
             test result: FAILED. 1 passed; 1 failed; 0 ignored\n\
             test result: ok. 10 passed; 0 failed; 0 ignored\n99 passed elsewhere\n";
-        assert_eq!(passing_tests(output), 11);
-        assert_eq!(passing_tests("error: could not compile"), 0);
+        assert_eq!(test_count(output, "passed"), 11);
+        assert_eq!(test_count(output, "failed"), 1);
+        assert_eq!(test_count("error: could not compile", "passed"), 0);
     }
 
     /// Grades patches to one member of a two-crate workspace with real Cargo.
@@ -896,5 +1145,142 @@ mod tests {
         let (tracked, untracked) = changes(cwd, &env, &revision).unwrap();
         let outside = patched_sources(cwd, &tracked, &untracked, &["other/src/"], HELD).unwrap();
         assert_eq!(outside, Err("patch_out_of_scope"));
+    }
+
+    /// A workspace whose `core` crate has a fixed `double`. The bug patch
+    /// breaks it only for 2.
+    fn fixed_workspace(env: &IsolatedEnv, root: &Path) -> String {
+        let write = |path: &str, text: &str| {
+            let path = root.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "Cargo.toml",
+            "[workspace]\nmembers = [\"core\", \"app\"]\nresolver = \"2\"\n",
+        );
+        for member in ["core", "app"] {
+            write(
+                &format!("{member}/Cargo.toml"),
+                &format!(
+                    "[package]\nname = \"{member}\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"
+                ),
+            );
+        }
+        write(
+            "core/src/lib.rs",
+            "pub fn double(x: u32) -> u32 {\n    2 * x\n}\n",
+        );
+        write("core/tests/existing.rs", "#[test]\nfn existing() {}\n");
+        write("app/src/lib.rs", "pub fn unused() {}\n");
+        git_args(env, root, &["init", "-q"]).unwrap();
+        let generate = isolated("cargo", env, root)
+            .args(["generate-lockfile", "--offline"])
+            .status()
+            .unwrap();
+        assert!(generate.success());
+        super::super::snapshot(env, root).unwrap()
+    }
+
+    const DOUBLE_BUG: &str = "--- a/core/src/lib.rs\n+++ b/core/src/lib.rs\n\
+        @@ -1,3 +1,3 @@\n pub fn double(x: u32) -> u32 {\n-    2 * x\n\
+        +    x + x * u32::from(x != 2)\n }\n";
+    const CATCHES_BUG: &str = "#[test]\nfn two() { assert_eq!(core::double(2), 4); }\n";
+
+    /// Grades tests written for one member of a two-crate workspace with real
+    /// Cargo, with and without the fix.
+    #[tokio::test]
+    async fn test_grader_requires_tests_that_catch_the_bug() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        let source = TempDir::new().unwrap();
+        let root = source.path();
+        let revision = fixed_workspace(&env, root);
+        let spec: &'static TestWriting = Box::leak(Box::new(TestWriting {
+            crate_dir: "core",
+            cargo_args: &["-p", "core"],
+            bug: DOUBLE_BUG,
+            reference: CATCHES_BUG,
+        }));
+        let mut grader = TestGrader::prepare(spec, Path::new("cargo"), root, &revision)
+            .await
+            .unwrap();
+        let grade = async |files: &[(&str, &str)]| {
+            let trial = TempDir::new().unwrap();
+            let cwd = trial.path();
+            super::super::checkout(&env, cwd, root.as_os_str(), &revision).unwrap();
+            for (path, code) in files {
+                let path = cwd.join(path);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, code).unwrap();
+            }
+            grader.grade(cwd, &env, &revision).await.unwrap()
+        };
+        let misses = "#[test]\nfn three() { assert_eq!(core::double(3), 6); }\n";
+        let wrong = "#[test]\nfn two() { assert_eq!(core::double(2), 5); }\n";
+        let ignored = "#[test]\n#[ignore]\nfn two() { assert_eq!(core::double(2), 4); }\n";
+        let broken = "#[test]\nfn two() { assert_eq!(core::triple(2), 6); }\n";
+        assert_eq!(
+            grade(&[("core/tests/double.rs", CATCHES_BUG)]).await,
+            "pass"
+        );
+        // The same name in a later trial is graded with the later file.
+        assert_eq!(
+            grade(&[("core/tests/double.rs", misses)]).await,
+            "misses_bug"
+        );
+        // One test of several is enough.
+        let two_files = [
+            ("core/tests/double.rs", misses),
+            ("core/tests/double-two.rs", CATCHES_BUG),
+        ];
+        assert_eq!(grade(&two_files).await, "pass");
+        assert_eq!(
+            grade(&[("core/tests/double.rs", wrong)]).await,
+            "fails_on_fixed"
+        );
+        assert_eq!(
+            grade(&[("core/tests/double.rs", ignored)]).await,
+            "fails_on_fixed"
+        );
+        assert_eq!(
+            grade(&[("core/tests/double.rs", broken)]).await,
+            "grader_compile_failed"
+        );
+        assert_eq!(grade(&[]).await, "missing_patch");
+        for path in [
+            "core/tests/existing.rs",
+            "core/tests/nested/double.rs",
+            "core/src/double.rs",
+            "app/tests/double.rs",
+            "core/tests/tokensave_agent_reference.rs",
+        ] {
+            assert_eq!(
+                grade(&[(path, CATCHES_BUG)]).await,
+                "patch_out_of_scope",
+                "{path}"
+            );
+        }
+
+        // A test process that dies without a reported failure does not catch
+        // the bug, even though Cargo fails.
+        let aborts = "#[test]\nfn two() { if core::double(2) != 4 { std::process::abort() } }\n";
+        assert_eq!(
+            grade(&[("core/tests/double.rs", aborts)]).await,
+            "test_run_failed"
+        );
+
+        // A build that runs out of time is not a compile failure.
+        grader.limit = Duration::from_millis(1);
+        assert_eq!(grader.verdict(&[REFERENCE]).await.unwrap(), "timed_out");
+        grader.limit = GRADE_LIMIT;
+        assert!(grader.reference_detects_bug().await.unwrap());
+
+        // The grader refuses a bug that its reference test does not catch.
+        let spec: &'static TestWriting = Box::leak(Box::new(TestWriting {
+            reference: misses,
+            ..*spec
+        }));
+        let refused = TestGrader::prepare(spec, Path::new("cargo"), root, &revision).await;
+        assert!(refused.is_err());
     }
 }

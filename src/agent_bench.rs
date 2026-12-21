@@ -624,6 +624,18 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         }
         _ => None,
     };
+    let test_grader = match &task.check {
+        Check::TestWriting(spec) => {
+            eprintln!(
+                "building the grader and checking the reference test with and without the fix"
+            );
+            Some(
+                grader::TestGrader::prepare(spec, &pilot.cargo, source.path(), &snapshot_revision)
+                    .await?,
+            )
+        }
+        _ => None,
+    };
     let rules = if pilot.plan.arms().contains(&Arm::TokensaveGuided) {
         let timeout = Duration::from_secs(pilot.timeout_seconds);
         Some(install_rules(&pilot.tokensave, timeout).await?)
@@ -755,6 +767,10 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 }
                 Check::CargoTests(_) => {
                     let grader = cargo_grader.as_ref().ok_or("missing Cargo grader")?;
+                    grader.grade(cwd, &setup, &snapshot_revision).await?
+                }
+                Check::TestWriting(_) => {
+                    let grader = test_grader.as_ref().ok_or("missing test grader")?;
                     grader.grade(cwd, &setup, &snapshot_revision).await?
                 }
             }
