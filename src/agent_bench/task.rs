@@ -32,10 +32,18 @@ pub(super) enum Check {
     CargoTests(CargoTests),
 }
 
-/// Integration tests that grade a patch to `src/`.
+/// Integration tests that grade a patch to Rust sources.
 pub(super) struct CargoTests {
-    /// Held-out test source, written to `tests/` outside the trial checkout.
+    /// Held-out test source, written to the `tests/` directory of `crate_dir`
+    /// outside the trial checkout.
     pub(super) held_out: &'static str,
+    /// Directory of the crate that holds the held-out test, relative to the
+    /// repository root. Empty for the root crate.
+    pub(super) crate_dir: &'static str,
+    /// Directories, ending in `/`, whose `.rs` files a patch may change.
+    pub(super) editable: &'static [&'static str],
+    /// Arguments that select the package and features for every `cargo test`.
+    pub(super) cargo_args: &'static [&'static str],
     /// Existing integration tests that must keep passing.
     pub(super) regression: &'static [&'static str],
     /// Passing tests before any change. The grader verifies this first.
@@ -58,6 +66,10 @@ pub(super) struct Task {
     pub(super) max_turns: u64,
     pub(super) trial_budget_cents: u64,
 }
+
+/// Sources and features of a `tokensave-core` checkout for the Cargo grader.
+const TOKENSAVE_SOURCES: &[&str] = &["src/"];
+const TOKENSAVE_LITE: &[&str] = &["--no-default-features", "--features", "lite"];
 
 /// The server's core read-only tools. Both arms use the same built-in tools to
 /// edit, and neither can run code.
@@ -221,6 +233,9 @@ const JAVA_ENUM_MEMBERS: Task = Task {
     mcp_allowed: READ_ONLY_TOOLS,
     mcp_denied: OTHER_TOOLS,
     check: Check::CargoTests(CargoTests {
+        crate_dir: "",
+        editable: TOKENSAVE_SOURCES,
+        cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/java_enum_members_test.rs"),
         regression: &["java_nested_class_test", "qualified_name_test"],
         passes_before: 10,
@@ -250,6 +265,9 @@ const WORKTREE_CONFIG: Task = Task {
     mcp_allowed: READ_ONLY_TOOLS,
     mcp_denied: OTHER_TOOLS,
     check: Check::CargoTests(CargoTests {
+        crate_dir: "",
+        editable: TOKENSAVE_SOURCES,
+        cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/worktree_config_test.rs"),
         regression: &["worktree_concurrency_test", "worktree_lifecycle_test"],
         passes_before: 7,
@@ -280,6 +298,9 @@ const UNDECIDED_CALLS: Task = Task {
     mcp_allowed: READ_ONLY_TOOLS,
     mcp_denied: OTHER_TOOLS,
     check: Check::CargoTests(CargoTests {
+        crate_dir: "",
+        editable: TOKENSAVE_SOURCES,
+        cargo_args: TOKENSAVE_LITE,
         held_out: include_str!("held_out/undecided_calls_test.rs"),
         regression: &["csharp_overload_partial_test", "qualified_name_test"],
         passes_before: 7,

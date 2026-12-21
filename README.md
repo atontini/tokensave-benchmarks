@@ -150,6 +150,12 @@ temporary directory. Set `TMPDIR` if that directory is small. When a patch
 fails, the grader checks the unpatched revision again. If that fails too, the
 trial is a `harness_error`: the run stops, and reports count it against no arm.
 
+Each task graded with Cargo sets the crate that receives its held-out tests, the
+directories whose `.rs` files a patch may change, and the package and feature
+arguments for `cargo test`. The `tokensave-core` tasks use the root crate, `src/` and
+the `lite` features. A task in another workspace can name a member crate and several
+source directories. A change anywhere else is `patch_out_of_scope`.
+
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
 and 22 cents for each search task, and 40 turns and 45 cents for each bug task. Set `--max-turns` on `run` to change
 the turn limit.

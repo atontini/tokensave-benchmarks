@@ -24,6 +24,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Cargo grader for other repositories.** A task graded with Cargo tests now names the
+  crate that holds its held-out tests, the directories that a patch may change, and the
+  package and feature arguments. The grader commits the held-out tests in its own
+  checkout and resets to that commit between trials, so an editable directory may
+  contain them, and rejects a patch that writes them. The `tokensave-core` bug tasks
+  keep their settings, so their grading is unchanged (Refs #52).
 - **Impact analysis task for the agent pilot.** `helix-field-impact` asks which
   functions in the Helix editor stop compiling when a struct gains a field. The Rust
   compiler supplied the expected answer. The sites are uses of the struct, not calls
