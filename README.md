@@ -317,22 +317,55 @@ made fewer native and TokenSave calls in total but used more input tokens.
 ### Call-edge probes
 
 `tokensave-bench edge-probe` checks that a pinned upstream sample indexes with
-the call edges its spec lists. It verifies the full commit SHA, exports the
-spec's subdirectory with `git archive` into a fresh isolated project, indexes
-it in-process, and asks `tokensave_callers` and `tokensave_callees` about each
-edge. An edge passes only if both directions list the other endpoint with the
-same file and name. Any missing edge, tool error or unexpected response fails
-the run with exit code 1. A build without the `full` tier is refused.
+the call edges its spec lists.
+
+1. It verifies the full commit SHA.
+2. It exports the spec's subdirectory with `git archive` into a fresh isolated
+   project.
+3. It indexes the project in-process. A build without the `full` tier is
+   refused.
+4. It asks `tokensave_callers` and `tokensave_callees` about each edge, with
+   `resolve_dispatch: false`.
+
+An edge passes only if both directions list the other endpoint, with the same
+file and name, as a one-hop `calls` row. Rows marked `reference_only` (an
+unresolved or ambiguous source reference) do not count, and neither do rows
+reached through trait dispatch. Any missing edge, tool error or unexpected
+response fails the run with exit code 1.
+
+Without `--source`, the pinned commit is fetched into the scratch directory.
+`--source <clone>` exports from an existing clone after the same SHA check.
+
+#### Rattle
+
+The Rattle spec, `benchmarks/edges/rattle-examples.toml`, needs Rattle support
+from tokensave-core#111 (`9d52a569c02ea61e35606de66b9f6a07e0dbb3ef`). No
+published Core includes it yet. A plain build from this repository uses
+`tokensave-core = "=0.1.9"`, and the probe fails there, because neither
+endpoint is indexed.
+
+#111 declares version 0.1.10, while the pinned `tokensave-mcp` 0.2.6 requires
+`tokensave-core = "=0.1.9"`. A Cargo source override is used only if its
+version satisfies both pins. The tested positive run therefore relabels an
+exported copy of that Core as 0.1.9 and patches it in as a path dependency:
 
 ```sh
-cargo run --release -- edge-probe --spec benchmarks/edges/rattle-examples.toml \
-  --out-json edge.json --out-md edge.md
+CORE_REV=9d52a569c02ea61e35606de66b9f6a07e0dbb3ef
+CORE_DIR=$(mktemp -d)
+git -C <tokensave-core clone> rev-parse --verify "$CORE_REV^{commit}"
+git -C <tokensave-core clone> archive "$CORE_REV" | tar -x -C "$CORE_DIR"
+sed -i '0,/^version = "0.1.10"/s//version = "0.1.9"/' "$CORE_DIR/Cargo.toml"
+TOKENSAVE_BENCH_CORE_REVISION=$CORE_REV cargo build --bin tokensave-bench \
+  --config "patch.crates-io.tokensave-core.path=\"$CORE_DIR\""
+./target/debug/tokensave-bench edge-probe \
+  --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
+git checkout Cargo.lock
 ```
 
-Without `--source`, the pinned commit is fetched into the scratch directory;
-`--source <clone>` exports from an existing clone after the same SHA check.
-The Rattle spec needs a Core with Rattle support (tokensave-core#111). With an
-older Core it fails, because neither endpoint is indexed.
+The override rewrites `Cargo.lock`, which the last line restores. The result's
+`build` section records it: `core_source` is `path` and `core_revision` is the
+#111 commit. `core_version` reads `0.1.9` only because of the relabel. Once a
+Core release includes #111 and MCP accepts it, a pin bump replaces this recipe.
 
 ## Running Infrastructure Tests
 

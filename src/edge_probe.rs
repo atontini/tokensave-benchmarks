@@ -272,7 +272,8 @@ async fn check_edge(cg: &TokenSave, edge: &ExpectedEdge) -> EdgeCheck {
         ("tokensave_callees", &edge.caller, &edge.callee, "callees"),
     ];
     for (tool, subject, expected, key) in directions {
-        let args = json!({ "symbol": subject, "max_depth": 1 });
+        // Direct edges only: no trait-dispatch expansion.
+        let args = json!({ "symbol": subject, "max_depth": 1, "resolve_dispatch": false });
         let found = match handle_tool_call(cg, tool, args, None, None).await {
             Ok(result) => tool_payload(&result.value)
                 .and_then(|payload| lists_neighbor(&payload, subject, key, expected)),
@@ -314,8 +315,11 @@ fn tool_payload(value: &Value) -> Result<Value, String> {
     serde_json::from_str(text).map_err(|e| format!("tool text is not JSON: {e}"))
 }
 
-/// True when the match for `subject` lists `expected` under `key`, both
-/// compared by file and bare name.
+/// True when the match for `subject` lists `expected` under `key` as a
+/// direct graph edge, both compared by file and bare name. Rows that only
+/// report an unresolved or ambiguous source reference (`reference_only`),
+/// rows reached through trait dispatch, rows of another edge kind and rows
+/// deeper than one hop do not count.
 fn lists_neighbor(
     payload: &Value,
     subject: &str,
@@ -340,7 +344,15 @@ fn lists_neighbor(
         .ok_or_else(|| format!("match for {subject} has no {key} array"))?;
     Ok(neighbors
         .iter()
-        .any(|n| is_endpoint(n, expected_file, expected_name, "name")))
+        .any(|n| is_direct_call(n) && is_endpoint(n, expected_file, expected_name, "name")))
+}
+
+fn is_direct_call(row: &Value) -> bool {
+    let flag = |key: &str| row.get(key).and_then(Value::as_bool) == Some(true);
+    row.get("edge_kind").and_then(Value::as_str) == Some("calls")
+        && !flag("reference_only")
+        && !flag("dispatch_via_trait")
+        && row.get("depth").and_then(Value::as_u64).unwrap_or(1) == 1
 }
 
 fn is_endpoint(node: &Value, file: &str, name: &str, name_key: &str) -> bool {
@@ -397,7 +409,8 @@ mod tests {
             "matches": [{
                 "qualified_name": "evaluate",
                 "file": "exprc/src/evaluate.rt",
-                "callers": [{ "name": "compile", "file": caller_file }]
+                "callers": [{ "name": "compile", "file": caller_file, "edge_kind": "calls",
+                    "depth": 1, "dispatch_via_trait": false }]
             }]
         })
     }
@@ -435,7 +448,7 @@ mod tests {
         let empty = json!({ "symbol": "x", "matches": [] });
         assert!(lists_neighbor(&empty, "a.rt::f", "callers", "b.rt::g").is_err());
         let unrelated = json!({ "matches": [{ "qualified_name": "f", "file": "a.rt",
-            "callees": [{ "name": "h", "file": "b.rt" }] }] });
+            "callees": [{ "name": "h", "file": "b.rt", "edge_kind": "calls" }] }] });
         assert_eq!(
             lists_neighbor(&unrelated, "a.rt::f", "callees", "b.rt::g"),
             Ok(false)
@@ -445,6 +458,48 @@ mod tests {
                 .is_err()
         );
         assert!(tool_payload(&json!({ "isError": true, "content": [] })).is_err());
+    }
+
+    fn callers_with_row(row: Value) -> Value {
+        json!({ "matches": [{ "qualified_name": "evaluate", "file": "exprc/src/evaluate.rt",
+            "callers": [row] }] })
+    }
+
+    fn lists_compile(payload: &Value) -> Result<bool, String> {
+        lists_neighbor(
+            payload,
+            "exprc/src/evaluate.rt::evaluate",
+            "callers",
+            "exprc/src/lib.rt::compile",
+        )
+    }
+
+    #[test]
+    fn a_reference_only_row_is_not_an_edge() {
+        // MCP 0.2.6 emits unresolved or ambiguous references with
+        // `edge_kind: "calls"` and `reference_only: true`.
+        let row = json!({ "name": "compile", "file": "exprc/src/lib.rt", "edge_kind": "calls",
+            "dispatch_via_trait": false, "reference_only": true });
+        assert_eq!(lists_compile(&callers_with_row(row)), Ok(false));
+    }
+
+    #[test]
+    fn dispatch_other_kinds_and_deeper_rows_are_not_direct_edges() {
+        let base = json!({ "name": "compile", "file": "exprc/src/lib.rt", "edge_kind": "calls",
+            "depth": 1, "dispatch_via_trait": false });
+        assert_eq!(lists_compile(&callers_with_row(base.clone())), Ok(true));
+        for (key, value) in [
+            ("dispatch_via_trait", json!(true)),
+            ("edge_kind", json!("uses")),
+            ("depth", json!(2)),
+        ] {
+            let mut row = base.clone();
+            row[key] = value;
+            assert_eq!(lists_compile(&callers_with_row(row)), Ok(false), "{key}");
+        }
+        let mut no_kind = base;
+        no_kind.as_object_mut().unwrap().remove("edge_kind");
+        assert_eq!(lists_compile(&callers_with_row(no_kind)), Ok(false));
     }
 
     #[test]

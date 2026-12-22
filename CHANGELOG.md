@@ -160,9 +160,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   Anthropic's Rattle examples at `3237c14`, and `tokensave-bench edge-probe`,
   which verifies a pinned commit, exports the sample into a fresh isolated
   project, indexes it with the full-tier build and fails unless every expected
-  call edge appears in both `tokensave_callers` and `tokensave_callees`, matched
-  by file and name. `benchmarks/edges/rattle-examples.toml` expects
-  `compile` → `evaluate`. Rattle needs tokensave-core#111.
+  call edge appears in both `tokensave_callers` and `tokensave_callees` as a
+  direct one-hop `calls` row, matched by file and name. Reference-only and
+  trait-dispatch rows do not count. `benchmarks/edges/rattle-examples.toml`
+  expects `compile` → `evaluate`. Rattle needs tokensave-core#111, which no
+  published Core includes yet; the README gives the tested override.
 - **Standalone `tokensave-bench` runner.** Drives published `tokensave-core`
   (`0.1.5`) and `tokensave-mcp` (`0.2.1`) directly in-process with zero
   dependency on the `tokensave` CLI crate, or measures an external binary
