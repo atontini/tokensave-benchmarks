@@ -24,8 +24,6 @@ pub(super) enum TaskId {
     /// Implement a small feature across two files of a repository unrelated
     /// to TokenSave.
     HelixShortHex,
-    /// Write a regression test for a fixed bug. Graded by reverting the fix.
-    HelixUndoBranchTest,
 }
 
 pub(super) enum Check {
@@ -36,6 +34,9 @@ pub(super) enum Check {
     /// Run held-out and existing Cargo tests against the changed sources.
     CargoTests(CargoTests),
     /// Run the agent's new Cargo tests with and without an upstream fix.
+    /// No task uses it since `helix-undo-branch-test` was removed; the grader
+    /// and its tests stay for a future test-writing task.
+    #[allow(dead_code)]
     TestWriting(TestWriting),
 }
 
@@ -377,42 +378,6 @@ const HELIX_SHORT_HEX: Task = Task {
     trial_budget_cents: 45,
 };
 
-/// The revision is the upstream fix `199fb1bd`, four lines in
-/// `History::undo` in `helix-core/src/history.rs`. Its parent has the bug. The
-/// reference test is that commit's unit test, rewritten for the public API.
-const HELIX_UNDO_BRANCH_TEST: Task = Task {
-    id: "helix-undo-branch-test",
-    repository: "https://github.com/helix-editor/helix.git",
-    revision: "199fb1bd8a5dd5248989f6d3459cfcb8abcca71a",
-    prompt: "Write a regression test for a bug that is already fixed in this Rust workspace, a \
-        text editor. The editor keeps each document's undo history as a tree: undoing and then \
-        making a new edit starts a new branch, and the :earlier and :later commands move back \
-        and forward in time across branches. The bug was this: after :earlier moved the document \
-        back onto an older branch, an undo followed by a redo did not return to the state before \
-        the undo but jumped to the newest branch. One sequence that shows it: starting from a \
-        document, make an edit, make a second edit, undo it, and make a third edit, which starts \
-        a new branch. Going one step earlier now shows the document after the second edit. An \
-        undo followed by a redo must show that document again; with the bug, the redo showed the \
-        document after the third edit. Write tests in one or more new files directly \
-        in helix-core/tests/ that use only the public API of the helix-core crate. They must \
-        pass with the current code and at least one must fail if the bug came back. Do not \
-        change any existing file. You cannot compile or run code, so check your tests against \
-        the code they call.",
-    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
-    mcp_allowed: READ_ONLY_TOOLS,
-    mcp_denied: OTHER_TOOLS,
-    check: Check::TestWriting(TestWriting {
-        crate_dir: "helix-core",
-        cargo_args: &["-p", "helix-core"],
-        bug: include_str!("held_out/helix_undo_branch_bug.patch"),
-        reference: include_str!("held_out/helix_undo_branch_reference.rs"),
-    }),
-    // The limits of the bug tasks. No call in the calibrations of #60 and #62
-    // reached them.
-    max_turns: 40,
-    trial_budget_cents: 45,
-};
-
 impl TaskId {
     pub(super) fn task(self) -> &'static Task {
         match self {
@@ -424,7 +389,6 @@ impl TaskId {
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
-            Self::HelixUndoBranchTest => &HELIX_UNDO_BRANCH_TEST,
         }
     }
 }
@@ -477,7 +441,7 @@ mod tests {
 
     #[test]
     fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 5] = [
+        let cases: [(TaskId, &[&str]); 4] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -505,16 +469,6 @@ mod tests {
                     "string_to_rgb",
                     "nibble",
                     "Palette",
-                ],
-            ),
-            (
-                TaskId::HelixUndoBranchTest,
-                &[
-                    "history.rs",
-                    "last_child",
-                    "UndoKind",
-                    "commit_revision",
-                    "History",
                 ],
             ),
         ];
