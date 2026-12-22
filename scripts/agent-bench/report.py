@@ -60,18 +60,23 @@ def _p90(xs: list[float]) -> float | None:
     return s[min(len(s) - 1, int(round(0.9 * (len(s) - 1))))]
 
 
+def _bootstrap(values: list[float], statistic: Callable, seed: int = 948):
+    """95% percentile-bootstrap interval over the observations supplied."""
+    if len(values) < 2:
+        return None
+    rng = random.Random(seed)
+    samples = sorted(statistic(rng.choices(values, k=len(values))) for _ in range(BOOTSTRAP_ROUNDS))
+    return samples[int(0.025 * len(samples))], samples[int(0.975 * len(samples)) - 1]
+
+
 def _bootstrap_median_diff(a: list[float], b: list[float], seed: int = 948):
-    """95% percentile-bootstrap interval of median(b) - median(a)."""
+    """Unpaired interval for results from the historical harness."""
     if len(a) < 2 or len(b) < 2:
         return None
     rng = random.Random(seed)
-    diffs = []
-    for _ in range(BOOTSTRAP_ROUNDS):
-        ra = [rng.choice(a) for _ in a]
-        rb = [rng.choice(b) for _ in b]
-        diffs.append(statistics.median(rb) - statistics.median(ra))
-    diffs.sort()
-    return diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
+    samples = sorted(statistics.median(rng.choices(b, k=len(b))) -
+                     statistics.median(rng.choices(a, k=len(a))) for _ in range(BOOTSTRAP_ROUNDS))
+    return samples[int(0.025 * len(samples))], samples[int(0.975 * len(samples)) - 1]
 
 
 def _input_total(r: dict[str, Any]) -> int | None:
@@ -86,7 +91,8 @@ def _input_total(r: dict[str, Any]) -> int | None:
 def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
     m = lambda key: (lambda r: r["metrics"][key])  # noqa: E731
     p = lambda key: (lambda r: (r.get("tokensave_profile") or {})[key])  # noqa: E731
-    wall = _vals(records, m("wall_ms"))
+    completed = [r for r in records if r.get("success")]
+    wall = _vals(completed, m("wall_ms"))
     n = len(records)
     successes = sum(1 for r in records if r.get("success"))
     outcomes: dict[str, int] = defaultdict(int)
@@ -96,7 +102,8 @@ def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
     dupes = _vals(records, m("exact_duplicates"))
     near = _vals(records, m("near_duplicates"))
     reval = _vals(records, m("revalidations"))
-    profiled = [r for r in records if r.get("tokensave_profile")]
+    profiled = [r for r in completed if r.get("tokensave_profile")]
+    costs = _vals(records, m("cost_usd"))
 
     def total(xs: list[float]) -> float:
         return sum(xs)
@@ -108,6 +115,9 @@ def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
     out = {
         "trials": n,
         "success_rate": successes / n if n else None,
+        "timing_samples": len(wall),
+        "tokensave_adoption_rate": sum(c > 0 for c in ts_calls) / len(ts_calls) if ts_calls else None,
+        "turns_median": _median(_vals(records, m("reported_turns"))),
         "outcomes": dict(outcomes),
         "wall_ms_median": _median(wall),
         "wall_ms_p90": _p90(wall),
@@ -120,13 +130,15 @@ def summarize_group(records: list[dict[str, Any]]) -> dict[str, Any]:
         "input_total_tokens_median": _median(_vals(records, _input_total)),
         "output_tokens_median": _median(_vals(records, m("output_tokens"))),
         "cache_read_tokens_median": _median(_vals(records, m("cache_read_tokens"))),
-        "cost_usd_median": _median(_vals(records, m("cost_usd"))),
-        "cost_usd_total": total(_vals(records, m("cost_usd"))) if _vals(records, m("cost_usd")) else None,
+        "cost_usd_median": _median(costs),
+        "cost_usd_total": total(costs) if costs else None,
+        "cost_samples": len(costs),
+        "cost_per_success_usd": total(costs) / successes if successes and len(costs) == n else None,
         "tokensave_response_tokens_est_median": _median(_vals(records, m("tokensave_response_tokens_est"))),
-        "share_startup": share(_vals(records, m("startup_ms")), wall),
-        "share_model_wait": share(_vals(records, m("model_wait_ms")), wall),
-        "share_tool_wait": share(_vals(records, m("tool_wait_ms")), wall),
-        "share_tail": share(_vals(records, m("tail_ms")), wall),
+        "share_startup": share(_vals(completed, m("startup_ms")), wall),
+        "share_model_wait": share(_vals(completed, m("model_wait_ms")), wall),
+        "share_tool_wait": share(_vals(completed, m("tool_wait_ms")), wall),
+        "share_tail": share(_vals(completed, m("tail_ms")), wall),
         "exact_duplicates_total": total(dupes),
         "near_duplicates_total": total(near),
         "revalidations_total": total(reval),
@@ -180,6 +192,58 @@ def verdict(arm: dict[str, Any], baseline: dict[str, Any] | None) -> str:
     return "no single dominant bottleneck"
 
 
+def paired_comparisons(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    trials = defaultdict(lambda: defaultdict(list))
+    for r in records:
+        if r.get("schema", 1) >= 2:
+            trials[r["run_id"], r["task"], r["repetition"]][r["arm"]].append(r)
+    comparisons = defaultdict(list)
+    for (run, task, _), arms in trials.items():
+        for arm, candidates in arms.items():
+            ref = candidates[0]["reference_arm"]
+            if arm == ref:
+                continue
+            pairs = comparisons[run, task, arm, ref]
+            baseline = arms.get(ref, [])
+            if len(candidates) == len(baseline) == 1:
+                a, b = baseline[0], candidates[0]
+                models = [r["metrics"].get("model") for r in (a, b)]
+                if None in models or models[0] == models[1]:
+                    pairs.append((a, b))
+
+    def diff(a, b, field):
+        x, y = (r["metrics"].get(field) for r in (a, b))
+        return y - x if x is not None and y is not None else None
+
+    results = []
+    for (run, task, arm, ref), pairs in sorted(comparisons.items()):
+        deltas = {
+            "success": [int(b["success"]) - int(a["success"]) for a, b in pairs],
+            "wall_ms": [diff(a, b, "wall_ms") for a, b in pairs if a["success"] and b["success"]],
+        }
+        for field in ("cost_usd", "output_tokens", "input_tokens", "cache_read_tokens", "reported_turns"):
+            deltas[field] = [diff(a, b, field) for a, b in pairs]
+        stats = {}
+        for field, values in deltas.items():
+            values = [value for value in values if value is not None]
+            statistic = statistics.mean if field == "success" else statistics.median
+            stats[field] = {"n": len(values), "delta": statistic(values) if values else None,
+                            "ci95": _bootstrap(values, statistic)}
+        examples = []
+        if pairs:
+            a, b = max(pairs, key=lambda pair: (
+                pair[0]["success"] != pair[1]["success"],
+                sum(r["metrics"].get("tool_errors", 0) + r["metrics"].get("exact_duplicates", 0)
+                    for r in pair),
+            ))
+            for r in (a, b):
+                examples.append({k: r[k] for k in ("trial_id", "arm", "outcome")}
+                                | {"events": r["metrics"].get("trajectory", [])})
+        results.append({"run_id": run, "task": task, "arm": arm, "reference": ref, "metrics": stats,
+                        "representative_pair": examples})
+    return results
+
+
 def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
     by_task_arm: dict[tuple[str, str], list] = defaultdict(list)
     by_arm: dict[str, list] = defaultdict(list)
@@ -199,8 +263,10 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
         base = by_task_arm.get((task, ref))
         if arm in ("baseline", ref) or not base:
             continue
-        a = _vals(base, lambda r: r["metrics"]["wall_ms"])
-        b = _vals(rs, lambda r: r["metrics"]["wall_ms"])
+        if any(r.get("schema", 1) >= 2 for r in base + rs):
+            continue
+        a = _vals((r for r in base if r["success"]), lambda r: r["metrics"]["wall_ms"])
+        b = _vals((r for r in rs if r["success"]), lambda r: r["metrics"]["wall_ms"])
         a_cost = _vals(base, lambda r: r["metrics"].get("cost_usd"))
         b_cost = _vals(rs, lambda r: r["metrics"].get("cost_usd"))
         a_out = _vals(base, lambda r: r["metrics"].get("output_tokens"))
@@ -225,6 +291,7 @@ def aggregate(records: list[dict[str, Any]]) -> dict[str, Any]:
         "arms": arms,
         "groups": groups,
         "comparisons": comparisons,
+        "paired_comparisons": paired_comparisons(records),
         "references": {a: refs[a] for a in arms if a != "baseline"},
         "arm_verdicts": {a: verdict(s, arms.get(refs[a])) for a, s in arms.items() if a != "baseline"},
     }
@@ -266,6 +333,12 @@ def render_markdown(records: list[dict[str, Any]]) -> str:
             f"{_fmt(s.get('share_tokensave_internal'), '%')} | {_fmt(s.get('share_db'), '%')} | "
             f"{_fmt(s['exact_duplicates_total'])} | {_fmt(s['near_duplicates_total'])} | {_fmt(s['revalidations_total'])} |"
         )
+    lines += ["", "| Arm | Successful timings | TS adoption | Turns p50 | Known costs | Cost per success $ |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for arm, s in agg["arms"].items():
+        lines.append(f"| {arm} | {s['timing_samples']} | {_fmt(s['tokensave_adoption_rate'], '%')} | "
+                     f"{_fmt(s['turns_median'])} | {s['cost_samples']}/{s['trials']} | "
+                     f"{_fmt(s['cost_per_success_usd'], '$')} |")
 
     internals = [(a, s) for a, s in agg["arms"].items() if s.get("profiled_trials")]
     if internals:
@@ -297,6 +370,36 @@ def render_markdown(records: list[dict[str, Any]]) -> str:
             f"{_fmt(s['tokensave_response_tokens_est_median'])} | {_fmt(s.get('mcp_ms_median'))} | "
             f"{_fmt(s.get('db_ms_median'))} | {_fmt(s.get('db_ops_median'))} |"
         )
+
+    if agg["paired_comparisons"]:
+        lines += ["", "## Matched trials", "",
+                  "Differences are arm minus reference within the same invocation, task and repetition. "
+                  "Wall time requires two successes. Small-sample bootstrap intervals are descriptive.", "",
+                  "| Run | Task | Comparison | Metric | Pairs | Δ | 95% interval |",
+                  "|---|---|---|---|---:|---:|---|"]
+        for c in agg["paired_comparisons"]:
+            for name, result in c["metrics"].items():
+                ci = result["ci95"]
+                interval = f"{ci[0]:+.4g} … {ci[1]:+.4g}" if ci else "n/a"
+                delta = f"{result['delta']:+.4g}" if result["delta"] is not None else "n/a"
+                lines.append(f"| {c['run_id']} | {c['task']} | {c['arm']} − {c['reference']} | "
+                             f"{name} | {result['n']} | {delta} | {interval} |")
+        lines += ["", "## Representative trajectories", "",
+                  "Examples favor differing outcomes, then tool errors and repeated calls. "
+                  "Times are elapsed seconds at receipt. Native calls after TokenSave may indicate fallback."]
+        for c in agg["paired_comparisons"]:
+            for item in c["representative_pair"]:
+                calls = []
+                errors = {e["call"] for e in item["events"] if e["event"] == "tool_result" and e["error"]}
+                tools = [e for e in item["events"] if e["event"] == "tool_call"]
+                for e in tools[:20]:
+                    labels = [label for label in (e["repetition"], "error" if e["call"] in errors else None,
+                              "after TokenSave" if e["native_after_tokensave"] else None) if label]
+                    suffix = f" ({', '.join(labels)})" if labels else ""
+                    calls.append(f"{e['t_ms'] / 1000:.2f}s `{e['tool']}`{suffix}")
+                calls += [f"{len(tools) - 20} more in JSON"] if len(tools) > 20 else []
+                lines.append(f"- {c['task']} / {item['arm']} [{item['trial_id']}], {item['outcome']}. "
+                             + (" → ".join(calls) if calls else "No tool calls observed."))
 
     if agg["comparisons"]:
         lines += ["", "## Against reference arm", ""]

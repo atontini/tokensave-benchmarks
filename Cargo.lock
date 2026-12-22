@@ -2706,9 +2706,9 @@ dependencies = [
 
 [[package]]
 name = "tokensave-core"
-version = "0.1.5"
+version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f2087cd63562b0940d766a84004df771836506ffd706c14c5e441b6d839189f"
+checksum = "370524da210e972ee479ab87ee03e60d1e84d65ca3ee0f5a2eaeface982ad639"
 dependencies = [
  "bincode",
  "cc",
@@ -2801,11 +2801,12 @@ dependencies = [
 
 [[package]]
 name = "tokensave-mcp"
-version = "0.2.1"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ecff634c5fd7c2d73df848fb6c440b838511961e92cae9df12fe564d27bd1e7"
+checksum = "b5ca172eb1d7a778f41029deef55892a37ae1cc43bdb6e459b369d4cb8841fd9"
 dependencies = [
  "dekobon-tree-sitter-groovy",
+ "dunce",
  "gix",
  "glob",
  "hex",

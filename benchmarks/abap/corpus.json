@@ -9,7 +9,7 @@
         "args": {"query": "zapcmd_call_cmdline", "limit": 5},
         "grep": "^[[:space:]]*FUNCTION[[:space:]]+ZAPCMD_CALL_CMDLINE\\.",
         "grep_expected": ["src/zapcmd_fg_cmdline\\.fugr\\.zapcmd_call_cmdline\\.abap:1:"],
-        "mcp_expected": ["src/zapcmd_fg_cmdline\\.fugr\\.zapcmd_call_cmdline\\.abap", "\\bZAPCMD_CALL_CMDLINE\\b"]
+        "mcp_expected": ["^src/zapcmd_fg_cmdline\\.fugr\\.zapcmd_call_cmdline\\.abap:1(?:-\\d+)?: zapcmd_call_cmdline \\(function\\)"]
       },
       {
         "id": "function-module-callers",
@@ -17,15 +17,21 @@
         "args": {"symbol": "zapcmd_call_cmdline", "limit": 20},
         "grep": "CALL FUNCTION 'ZAPCMD_CALL_CMDLINE'",
         "grep_expected": ["src/zapcmd_cl_cmdline\\.clas\\.abap:190:"],
-        "mcp_expected": ["src/zapcmd_cl_cmdline\\.clas\\.abap", "\\b190\\b"]
+        "mcp_subject": {"file": "src/zapcmd_fg_cmdline.fugr.zapcmd_call_cmdline.abap", "qualified_name": "zapcmd_call_cmdline"},
+        "mcp_records": [
+          {"file": "src/zapcmd_cl_cmdline.clas.abap", "line": 190, "name": "execute", "kind": "method"}
+        ]
       },
       {
         "id": "form-and-perform",
         "tool": "tokensave_callers",
-        "args": {"symbol": "STATUS_0100"},
+        "args": {"symbol": "status_0100"},
         "grep": "^[[:space:]]*PERFORM[[:space:]]+status_0100\\.",
         "grep_expected": ["src/zapcmd_sapcommander\\.prog\\.abap:87:"],
-        "mcp_expected": ["src/zapcmd_sapcommander\\.prog\\.abap", "\\b87\\b"]
+        "mcp_subject": {"file": "src/zapcmd_sapcommander.prog.abap", "qualified_name": "status_0100"},
+        "mcp_records": [
+          {"file": "src/zapcmd_sapcommander.prog.abap", "line": 87}
+        ]
       }
     ],
     "edges": [
@@ -44,7 +50,7 @@
         "args": {"query": "LTCL_APACK_MANIFEST_READER", "limit": 10},
         "grep": "^[[:space:]]*CLASS[[:space:]]+ltcl_apack_manifest_reader[[:space:]]+DEFINITION",
         "grep_expected": ["src/apack/zcl_abapgit_apack_reader\\.clas\\.testclasses\\.abap:1:"],
-        "mcp_expected": ["src/apack/zcl_abapgit_apack_reader\\.clas\\.testclasses\\.abap", "\\bLTCL_APACK_MANIFEST_READER\\b"]
+        "mcp_expected": ["^src/apack/zcl_abapgit_apack_reader\\.clas\\.testclasses\\.abap:1(?:-\\d+)?: ltcl_apack_manifest_reader \\(class\\)"]
       },
       {
         "id": "superclass-implementations",
@@ -52,7 +58,7 @@
         "args": {"symbol": "zcl_abapgit_objects_super", "limit": 100, "max_depth": 1},
         "grep": "CLASS[[:space:]]+zcl_abapgit_object_acid[[:space:]]+DEFINITION.*INHERITING[[:space:]]+FROM[[:space:]]+zcl_abapgit_objects_super",
         "grep_expected": ["src/objects/zcl_abapgit_object_acid\\.clas\\.abap:1:"],
-        "mcp_expected": ["\\bzcl_abapgit_object_acid\\b"]
+        "mcp_expected": ["^\\|- extends zcl_abapgit_object_acid \\(class\\) -- src/objects/zcl_abapgit_object_acid\\.clas\\.abap:1(?:-\\d+)?$"]
       }
     ],
     "edges": [
@@ -71,7 +77,11 @@
         "args": {"symbol": "ZCL_PDF_DEMO::RUN", "max_depth": 1, "limit": 40},
         "grep": "lo_pdf\\s*->\\s*add_page\\(|zcl_open_abap_pdf\\s*=>\\s*create\\(",
         "grep_expected": ["test/zcl_pdf_demo\\.clas\\.abap:15:", "test/zcl_pdf_demo\\.clas\\.abap:18:"],
-        "mcp_expected": ["src/zcl_open_abap_pdf\\.clas\\.abap", "\\badd_page\\b", "\\bcreate\\b"]
+        "mcp_subject": {"file": "test/zcl_pdf_demo.clas.abap", "qualified_name": "zcl_pdf_demo::run"},
+        "mcp_records": [
+          {"file": "src/zcl_open_abap_pdf.clas.abap", "name": "create", "kind": "method"},
+          {"file": "src/zcl_open_abap_pdf.clas.abap", "name": "add_page", "kind": "method"}
+        ]
       }
     ],
     "edges": [
@@ -90,7 +100,7 @@
         "args": {"query": "LCX_NOT_FOUND", "limit": 10},
         "grep": "CLASS[[:space:]]+lcx_not_found[[:space:]]+DEFINITION",
         "grep_expected": ["src/zcl_excel_reader_huge_file\\.clas\\.locals_def\\.abap:6:"],
-        "mcp_expected": ["src/zcl_excel_reader_huge_file\\.clas\\.locals_def\\.abap", "\\bLCX_NOT_FOUND\\b"]
+        "mcp_expected": ["^src/zcl_excel_reader_huge_file\\.clas\\.locals_def\\.abap:6(?:-\\d+)?: lcx_not_found \\(class\\)"]
       },
       {
         "id": "get-file-path-form",
@@ -98,7 +108,7 @@
         "args": {"query": "GET_FILE_PATH", "limit": 5},
         "grep": "^[[:space:]]*FORM[[:space:]]+get_file_path[[:space:]]+CHANGING",
         "grep_expected": ["src/not_cloud/zexcel_template_get_types\\.prog\\.abap:64:"],
-        "mcp_expected": ["src/not_cloud/zexcel_template_get_types\\.prog\\.abap", "\\bGET_FILE_PATH\\b"]
+        "mcp_expected": ["^src/not_cloud/zexcel_template_get_types\\.prog\\.abap:64(?:-\\d+)?: get_file_path \\(function\\)"]
       }
     ],
     "edges": [
@@ -117,7 +127,7 @@
         "grep": "^[[:space:]]*INCLUDE[[:space:]]+zdemo_excel_outputopt_incl\\.",
         "grep_paths": ["src/demo001/*.abap"],
         "grep_expected": ["src/demo001/zdemo_excel1\\.prog\\.abap:6:"],
-        "mcp_expected": ["src/demo001/zdemo_excel1\\.prog\\.abap", "\\bzdemo_excel_outputopt_incl\\b", "\\b6\\b"]
+        "mcp_expected": ["^src/demo001/zdemo_excel1\\.prog\\.abap:6:\\s*INCLUDE\\s+zdemo_excel_outputopt_incl\\."]
       },
       {
         "id": "interface-method-extraction",
@@ -126,7 +136,7 @@
         "grep": "^[[:space:]]*METHOD[[:space:]]+zif_excel_demo_output~run\\.",
         "grep_paths": ["src/demo001/*.abap"],
         "grep_expected": ["src/demo001/zcl_excel_demo1\\.clas\\.abap:8:"],
-        "mcp_expected": ["src/demo001/zcl_excel_demo1\\.clas\\.abap", "\\bzif_excel_demo_output~run\\b"]
+        "mcp_expected": ["^src/demo001/zcl_excel_demo1\\.clas\\.abap:8(?:-\\d+)?: run \\(method\\)\\s+—\\s+METHOD\\s+zif_excel_demo_output~run\\."]
       }
     ],
     "edges": [

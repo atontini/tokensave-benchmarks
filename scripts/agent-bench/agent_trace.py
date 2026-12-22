@@ -34,6 +34,7 @@ MUTATING_TOOLS = frozenset(
 # Shell tools may or may not mutate; they are treated as mutating so a
 # repeat after them is never counted as redundant (conservative).
 SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
+NATIVE_RETRIEVAL = frozenset({"Read", "Grep", "Glob"})
 
 # Argument keys that carry the "question" of a retrieval call. Two calls of
 # the same tool with the same normalized question but other differing
@@ -81,9 +82,7 @@ def _normalize(value: Any) -> str:
 class _Call:
     name: str
     started_ms: float
-    exact_key: bytes
-    query_key: bytes | None
-    parent: str | None
+    number: int
 
 
 @dataclass
@@ -121,6 +120,7 @@ class TraceMetrics:
     model: str | None = None
     tokensave_connected: bool | None = None
     tokensave_tool_count: int = 0
+    trajectory: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def tokensave_response_tokens_est(self) -> int:
@@ -163,6 +163,9 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
         text = json.dumps(parts, sort_keys=True, default=str).encode("utf-8")
         return hmac.new(salt, text, hashlib.sha256).digest()
 
+    def observe(kind: str, **fields: Any) -> None:
+        m.trajectory.append({"t_ms": round(last_t, 3), "event": kind, **fields})
+
     for ev in events:
         obj = ev.obj
         kind = obj.get("type")
@@ -177,6 +180,7 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
             servers = obj.get("mcp_servers") or []
             status = [s.get("status") for s in servers if s.get("name") == "tokensave"]
             m.tokensave_connected = (status[0] == "connected") if status else False
+            observe("init", tokensave_tools=m.tokensave_tool_count, tokensave_connected=m.tokensave_connected)
         elif kind == "assistant":
             msg = obj.get("message") or {}
             parent = obj.get("parent_tool_use_id")
@@ -185,6 +189,7 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
                 message_ids.add(mid)
                 if parent is None:
                     m.model_calls += 1
+                observe("assistant_message", subagent=parent is not None)
             if mid and isinstance(msg.get("usage"), dict):
                 usage_by_message[mid] = msg["usage"]
             for block in msg.get("content") or []:
@@ -197,6 +202,7 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
                     m.subagent_tool_calls += 1
                 m.tool_calls_by_name[name] = m.tool_calls_by_name.get(name, 0) + 1
                 fam = tool_family(name)
+                after_tokensave = name in NATIVE_RETRIEVAL and bool(m.tool_calls_by_family.get("tokensave"))
                 m.tool_calls_by_family[fam] = m.tool_calls_by_family.get(fam, 0) + 1
                 exact = key(name, args)
                 query = None
@@ -205,20 +211,26 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
                         if k in args:
                             query = key(name, k, _normalize(args[k]))
                             break
+                repetition = None
                 if name not in MUTATING_TOOLS and name not in SHELL_TOOLS:
                     if exact in seen_exact:
                         if seen_exact[exact] == mutations:
                             m.exact_duplicates += 1
+                            repetition = "exact"
                         else:
                             m.revalidations += 1
+                            repetition = "revalidation"
                     elif query is not None and query in seen_query:
                         m.near_duplicates += 1
+                        repetition = "near"
                     seen_exact[exact] = mutations
                     if query is not None:
                         seen_query.add(query)
                 else:
                     mutations += 1
-                pending[str(block.get("id"))] = _Call(name, ev.t_ms, exact, query, parent)
+                observe("tool_call", tool=name, call=m.tool_calls, repetition=repetition,
+                        native_after_tokensave=after_tokensave)
+                pending[str(block.get("id"))] = _Call(name, ev.t_ms, m.tool_calls)
                 m.max_parallel_tools = max(m.max_parallel_tools, len(pending))
         elif kind == "user":
             msg = obj.get("message") or {}
@@ -235,6 +247,8 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
                     m.tool_errors += 1
                 if call is None:
                     continue
+                observe("tool_result", tool=call.name, call=call.number, size_bytes=size,
+                        error=bool(block.get("is_error")))
                 m.tool_wait_summed_ms += max(0.0, ev.t_ms - call.started_ms)
                 if tool_family(call.name) == "tokensave":
                     m.tokensave_response_bytes += size
@@ -246,6 +260,7 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
             m.reported_duration_ms = obj.get("duration_ms")
             m.reported_api_ms = obj.get("duration_api_ms")
             m.cost_usd = obj.get("total_cost_usd")
+            observe("result", error=m.is_error)
             usage = obj.get("usage")
             if isinstance(usage, dict):
                 _apply_usage(m, usage)
@@ -254,6 +269,7 @@ def parse(events: Iterable[Event], salt: bytes, process_end_ms: float | None = N
 
     if process_end_ms is not None:
         advance(process_end_ms)
+    observe("process_end")
     m.wall_ms = last_t
     if m.input_tokens is None and usage_by_message:
         total: dict[str, int] = {}

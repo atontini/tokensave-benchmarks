@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "description": "Held-out patch tasks on pinned repositories. Graders live in the harness, outside the agent checkout.",
+  "repos": {
+    "benchmarks": {
+      "source": "git",
+      "url": "https://github.com/tokensave-dev/tokensave-benchmarks.git",
+      "ref": "9074e37852f1a09d30a39d2ef88f1ac27f96c709",
+      "strip": ["AGENTS.md"]
+    }
+  },
+  "tasks": [
+    {
+      "id": "report-truncated-jsonl",
+      "repo": "benchmarks",
+      "category": "patch",
+      "prompt": "The report command fails if an interrupted append leaves a partial final JSON record in results.jsonl. Update the loader in scripts/agent-bench/report.py to preserve earlier complete records and ignore a malformed last record only when it has no terminating newline. Keep reporting malformed complete or interior records as errors. A valid final record must still be loaded without a newline. Preserve the existing warmup filter and missing-file behavior. Modify only scripts/agent-bench/report.py.",
+      "checks": {
+        "held_out": {
+          "script": "report_truncated_jsonl.py",
+          "files": ["scripts/agent-bench/report.py"]
+        }
+      }
+    }
+  ]
+}

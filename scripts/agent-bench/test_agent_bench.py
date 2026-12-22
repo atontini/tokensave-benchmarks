@@ -177,6 +177,28 @@ def record(task, arm, wall, success=True, run="r1", prof=None, ts_calls=0, dupes
 
 
 class ReportTest(unittest.TestCase):
+    def test_matched_deltas_use_complete_pairs_in_the_same_run(self):
+        recs = []
+        for arm, wall, rep, run, success in (
+            ("baseline", 10_000, 0, "r1", True),
+            ("tokensave", 8_000, 0, "r1", True),
+            ("baseline", 20_000, 1, "r1", True),
+            ("tokensave", 5_000, 1, "r1", False),
+            ("baseline", 99_000, 2, "r2", True),
+            ("tokensave", 100, 2, "r1", True),
+        ):
+            item = record("t", arm, wall, success=success, run=run)
+            item.update(schema=2, repetition=rep, trial_id=f"{run}-{rep}-{arm}", reference_arm="baseline")
+            recs.append(item)
+        agg = report.aggregate(recs)
+        self.assertEqual(agg["comparisons"], {})
+        [comparison] = agg["paired_comparisons"]
+        metrics = comparison["metrics"]
+        self.assertEqual(metrics["success"]["delta"], -0.5)
+        self.assertEqual(metrics["wall_ms"], {"n": 1, "delta": -2000, "ci95": None})
+        self.assertEqual(agg["arms"]["tokensave"]["timing_samples"], 2)
+        self.assertIn("Representative trajectories", report.render_markdown(recs))
+
     def test_comparison_verdict_and_unavailable_fields(self):
         recs = [record("t", "baseline", w) for w in (10_000, 12_000, 11_000)]
         prof = {"mcp_total_ms": 300.0, "db_ms_in_tools": 100.0, "sync_ms": 0.0,
@@ -287,6 +309,19 @@ class ConfigTest(unittest.TestCase):
 
 
 class EnvTest(unittest.TestCase):
+    def test_plan_rejects_spend_before_resolving_binaries(self):
+        with tempfile.TemporaryDirectory() as work:
+            cmd = [sys.executable, "-B", str(HERE / "agent_bench.py"), "run", "--work", work,
+                   "--claude", "agent-bench-missing-claude", "--plan", "--warmup"]
+            rejected = subprocess.run([*cmd, "--total-budget", "2.54"], capture_output=True, text=True)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertIn("plan reserves $2.55", rejected.stderr)
+            accepted = subprocess.run([*cmd, "--total-budget", "2.55"], capture_output=True, text=True,
+                                      check=True)
+            plan = json.loads(accepted.stdout)
+            self.assertEqual(plan["reserved_usd"], "2.55")
+            self.assertEqual(len(plan["trials"]), 16)
+
     def test_calling_session_does_not_leak_into_trials(self):
         saved = dict(agent_bench.os.environ)
         try:

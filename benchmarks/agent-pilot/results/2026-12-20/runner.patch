@@ -1,0 +1,84 @@
+diff --git a/src/agent_bench.rs b/src/agent_bench.rs
+index f8eb337..15249d8 100644
+--- a/src/agent_bench.rs
++++ b/src/agent_bench.rs
+@@ -329,9 +329,10 @@ fn version(program: &Path, env: &IsolatedEnv, cwd: &Path) -> PilotResult<String>
+ 
+ async fn run(mut pilot: Pilot) -> PilotResult<()> {
+     let (schedule, reserved) = pilot.plan.schedule()?;
+-    let api_key = std::env::var_os("ANTHROPIC_API_KEY")
+-        .filter(|key| !key.is_empty())
+-        .ok_or("set ANTHROPIC_API_KEY for the isolated agent session")?;
++    // Local variant: the agent uses Claude Code's own stored login.
++    let real_home = std::env::home_dir()
++        .ok_or("no home directory")?
++        .into_os_string();
+     for path in [&mut pilot.tokensave, &mut pilot.claude, &mut pilot.rustc] {
+         if path.components().count() > 1 {
+             *path = std::path::absolute(&*path)?;
+@@ -372,7 +373,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
+             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
+             "plan": pilot.plan, "reserved_cents": reserved, "trials": schedule,
+             "index_condition": "fresh index before each treatment trial",
+-            "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
++            "auth": "claude.ai login", "bare": false, "max_turns": pilot.max_turns, "timeout_seconds": pilot.timeout_seconds,
+         }),
+     )?;
+ 
+@@ -388,7 +389,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
+         &pilot,
+         &preflight_env,
+         preflight_checkout.path(),
+-        &api_key,
++        &real_home,
+         false,
+         true,
+     )
+@@ -429,7 +430,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
+         } else {
+             None
+         };
+-        let metrics = run_agent(&pilot, &env, cwd, &api_key, indexed, false).await?;
++        let metrics = run_agent(&pilot, &env, cwd, &real_home, indexed, false).await?;
+         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget_cents));
+         let outcome = if !metrics.finished() {
+             "agent_failed"
+@@ -460,15 +461,15 @@ async fn run_agent(
+     pilot: &Pilot,
+     env: &IsolatedEnv,
+     cwd: &Path,
+-    api_key: &OsStr,
++    real_home: &OsStr,
+     indexed: bool,
+     preflight: bool,
+ ) -> PilotResult<Trace> {
+     let config = env.root().join("mcp.json");
++    let mut server_env = env.env_vars();
++    server_env.insert("TOKENSAVE_CAVEMAN_COMPATIBILITY".into(), "0".into());
+     let servers = if indexed {
+-        json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": {
+-            "TOKENSAVE_CAVEMAN_COMPATIBILITY": "0", "ANTHROPIC_API_KEY": ""
+-        }}})
++        json!({"tokensave": {"type": "stdio", "command": pilot.tokensave, "args": ["serve"], "env": server_env}})
+     } else {
+         json!({})
+     };
+@@ -490,14 +491,15 @@ async fn run_agent(
+     let turns = if preflight { 1 } else { pilot.max_turns }.to_string();
+     let mut command = isolated(&pilot.claude, env, cwd);
+     command
+-        .env("ANTHROPIC_API_KEY", api_key)
+-        .env("CLAUDE_CONFIG_DIR", env.root().join("claude"))
++        .env("HOME", real_home)
++        .env("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "1")
++        .env("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "1")
++        .env("DISABLE_AUTOUPDATER", "1")
+         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
+         .env("CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL", "1")
+         .args([
+             "-p",
+             prompt,
+-            "--bare",
+             "--setting-sources",
+             "",
+             "--no-session-persistence",

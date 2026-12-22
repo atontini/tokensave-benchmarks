@@ -6,40 +6,58 @@ only when they change these numbers. The harness drives a real agent headless,
 runs each task with and without TokenSave, and checks every answer itself.
 
 TokenSave-internal time comes from the existing opt-in profiler (#754,
-[docs/PROFILING.md](../../docs/PROFILING.md)). The harness adds no
-instrumentation to TokenSave. Methodology, results and the decision report
-are in [docs/AGENT-WORKFLOW-BENCHMARK.md](../../docs/AGENT-WORKFLOW-BENCHMARK.md).
+described in the [historical methodology and results](../../historical/agent-bench/AGENT-WORKFLOW-BENCHMARK.md)).
+The [issue #3](https://github.com/tokensave-dev/tokensave-benchmarks/issues/3)
+pilot reuses this runner, task format, trace parser, and profiler. The
+[standardized coding-task proposal](https://github.com/tokensave-dev/tokensave-cli/issues/1101)
+informs the grading design. CodeSpeed release reporting follows pilot
+calibration. The archived runs predate this pilot and
+used a different TokenSave architecture and benchmark environment.
 
 ## Prerequisites
 
 - Python 3.9+, git, and a `tokensave` binary (the one under test).
-- [Claude Code](https://docs.claude.com/en/docs/claude-code) (`claude`),
-  authenticated. Every trial is a **paid, real-model run**. `--budget` caps
-  each trial's spend (default 2 USD), as enforced by the agent.
+- [Claude Code](https://code.claude.com/docs/en/cli-reference) (`claude`)
+  with `--bare` and an `ANTHROPIC_API_KEY` for paid runs. Record the Claude
+  Code version and the TokenSave binary used to prepare and run each pilot.
 - Network access to fetch the pinned repository once (or a local clone passed
   with `--repo-source`).
 
 ## Commands
 
 ```sh
-# 1. Pinned, disposable checkouts: <work>/ws/<repo>-plain and <repo>-indexed.
-python3 scripts/agent-bench/agent_bench.py prepare --work /private/bench \
-    --tokensave target/release/tokensave \
-    --repo-source tokensave="$PWD"          # optional: fetch the pinned commit locally
-
-# 2. Trials. Appends one record per trial to <work>/results.jsonl.
-python3 scripts/agent-bench/agent_bench.py run --work /private/bench \
-    --tokensave target/release/tokensave --model claude-haiku-5-5 \
-    --repetitions 3 --seed 948 --warmup
-
-# 3. Report.
-python3 scripts/agent-bench/agent_bench.py report --work /private/bench --out report.md
+bench_work=/path/to/private/disposable/agent-eval
+bench_runner=scripts/agent-bench/agent_bench.py
+python3 "$bench_runner" run --work "$bench_work" --plan
+python3 "$bench_runner" prepare --work "$bench_work" --repos tokensave
+python3 "$bench_runner" run --work "$bench_work" --budget 0.15 --total-budget 5
+python3 "$bench_runner" report --work "$bench_work" --out report.md
 ```
 
 Useful `run` options: `--only-tasks definition,bugfix`, `--only-arms
 baseline,tokensave`, `--effort low`, `--timeout 900`, `--no-profile`,
 `--keep-raw` (see Privacy). `report --json` prints the aggregates.
-`report --run <id>` limits it to some runs.
+`report --run <id>` selects an invocation. Pass the same `--tokensave` binary
+to `prepare` and `run` when testing a release other than the one on PATH.
+A local mirror can supply the source via `prepare --repo-source tokensave=/path/to/clone`.
+
+The default pilot runs `diagnostics-drivers` and `multi-hop` at the pinned
+TokenSave CLI commit. Both tasks use match criteria stored outside the trial
+checkout. Three repetitions in each of two arms give 12 trials. The seeded
+order controls scheduling. Claude Code exposes no model sampling seed for
+these trials. The model defaults to `claude-haiku-5-5`. The
+[provider pricing table](https://platform.claude.com/docs/en/about-claude/pricing)
+lists $0.10 input and $0.50 output per million tokens for Haiku 5.5 prompts
+up to 100,000 tokens. Use `--allow-expensive-model` to select a model outside
+the pilot allowlist.
+
+The runner reserves the full per-trial cap for each scheduled call, including
+preflight and any warmups, before launching the agent. It then accounts for
+Claude Code's reported cost, reserving the full trial cap for missing cost,
+and stops scheduling trials when the next cap exceeds the remaining budget.
+Claude Code checks its estimated cost after a model call, so provider billing
+can exceed the estimate. Set an appropriate provider-side spending limit for
+a hard billing ceiling. The default 12-trial plan plus preflight reserves $1.95.
 
 Unit tests (synthetic traces, no model calls):
 
@@ -49,9 +67,17 @@ python3 -m unittest discover -s scripts/agent-bench -v
 
 ## What is compared
 
+The opt-in held-out patch pilot uses the same arms and budget controls. Prepare
+and run it with `--tasks scripts/agent-bench/patch-tasks.json` in a separate
+`--work` directory. It pins the benchmarks repository before the grader was
+added. The harness independently checks the patch after each trial. The grader
+receives only copies of the allowed source files in a temporary directory, with
+no provider key in its environment. A missing patch or an out-of-scope change
+fails grading. The grader and its inputs stay outside the trial checkout.
+
 [`arms.json`](arms.json) defines agent configurations. All arms share the
 model, CLI arguments and permission allowlist; they differ only in the
-declared fields:
+declared fields. The default pilot selects `baseline` and `tokensave`.
 
 | Arm | MCP servers | Checkout | Extra prompt |
 |---|---|---|---|
@@ -88,10 +114,10 @@ alone (#971).
   not stock plugin activation: Claude Code's plugin, its hooks and its
   mode switching are not loaded (`--setting-sources ""` drops them), and
   the intensity is whatever the skill text defaults to.
-- For both TokenSave+Caveman arms the server gets `CLAUDE_CONFIG_DIR` set to
-  `<work>/caveman-agent-home`, which holds only the pinned skill, so
-  discovery finds that skill and not your own install. The agent keeps its
-  own configuration directory. The arms differ only in
+- For both TokenSave+Caveman arms the server gets a temporary
+  `CLAUDE_CONFIG_DIR` which holds only the pinned skill, so
+  discovery finds that skill. The agent uses a fresh configuration
+  directory per trial. The arms differ only in
   `TOKENSAVE_CAVEMAN_COMPATIBILITY` (`1` or `0`). Every other TokenSave arm
   gets `0`, so a `caveman_compatibility = true` in your config cannot leak
   into them.
@@ -106,18 +132,16 @@ alone (#971).
 
 Isolation keeps the arms comparable:
 
-- `--strict-mcp-config` drops the user's MCP servers.
-- `--setting-sources ""` drops user and project settings, hooks and
-  instruction files. `--setting-sources project` is not enough: it still
-  loads `~/.claude/rules/`, so a user with TokenSave installed would hand
-  its rules to every arm, including the baseline. `--safe-mode` is not
-  usable: it also drops the `--mcp-config` server.
+- `--bare`, empty setting sources, and `--strict-mcp-config` isolate
+  agent settings and load only the declared MCP configuration. Run on a
+  machine without organization-managed Claude Code settings or hooks.
 - Agent instruction files (`AGENTS.md`, `CLAUDE.md`, `.claude/`) are removed
   from the checkouts.
-- The agent gets the harness's environment minus every `CLAUDE*` and
-  `MCP_CONNECTION*` variable (except `CLAUDE_CONFIG_DIR` and
-  `CLAUDE_CODE_GIT_BASH_PATH`), so running the harness from inside an agent
-  session does not pass on that session's id, effort or messaging socket.
+- Each trial gets a fresh home, XDG directories, Claude config, and global
+  TokenSave state. The runner disables TokenSave telemetry, uploads, update
+  checks, auto-init and agent maintenance. Shell access runs with the
+  operator's OS permissions. Use a disposable machine or container when
+  running unfamiliar repositories or agent configurations.
 - Before the first trial, `run` asks the agent, with the arms' arguments and
   no MCP server, to list the instruction files it loaded. It stops unless
   the answer is `NONE` (one cheap model call; `--skip-preflight` skips it
@@ -149,8 +173,8 @@ arm with a beta `--tokensave` binary when that holds.
 
 Checks are independent of the agent: regular expressions over the final
 answer, a command run in the checkout after the trial, and `git status`.
-Every trial starts from `git reset --hard` to the snapshot plus the task's
-`setup_files`. Outcomes are `pass`, `wrong_answer`, `check_failed`,
+Every trial restores the prepared Git snapshot and its saved index, then
+creates the task's `setup_files`. Outcomes include `pass`, `wrong_answer`, `check_failed`,
 `modified_workspace`, `modified_protected_files`, `timeout`,
 `agent_<subtype>` (for example `agent_error_max_budget_usd`) or
 `agent_crash`, or `harness_error` when a check itself could not run.
@@ -181,18 +205,19 @@ Times are harness receipt times of each stream-json line.
   `symbol`, `path`, ...) with other arguments changed.
 - **TokenSave response size** is the byte size of TokenSave tool results;
   `tokens_est` divides it by 4.
-- **TokenSave internals** (#754): the MCP server runs with
+- **TokenSave internals** (#754): with `--profile`, the MCP server runs with
   `TOKENSAVE_PROFILE=light`. After each trial the harness merges the profile
   files created during it: MCP calls and time (`mcp.total`), freshness
   checks, database time and operations attributed to tools, repeated
   per-call database operations (N+1 candidates), and catch-up sync/index time.
   These are subsets of tool wait (sync on connect may also overlap startup).
 
-Each arm is compared with its reference arm: `reference` in `arms.json`,
-`baseline` by default and for records written before the field existed.
-The comparison table shows the differences in median wall time (with a
-bootstrap 95% interval), median cost and median output tokens, and in
-success rate.
+The report pairs the arm and its reference within each run, task and
+repetition. It reports pair counts and descriptive bootstrap intervals over
+paired differences. Wall-time samples require success in both arms. Cost per
+success includes failed trials and requires cost data for every trial in the
+group. Use the small pilot to check measurement and grading, then collect a
+larger sample before drawing release-level conclusions.
 
 The report's verdict per task and arm is a documented heuristic, applied in
 this order: lower success than the reference arm means **response/context quality**;
@@ -203,9 +228,10 @@ overhead**. Otherwise no single bottleneck dominates.
 
 ## Privacy
 
-By default `results.jsonl` holds numbers, tool names, outcome labels and
-check booleans only. It contains no prompts, answers, tool arguments, file
-paths, source code or tool output. Duplicate detection uses HMAC-SHA-256
+By default schema 2 records hold run metadata, metrics and observable
+trajectories with elapsed timestamps, tool names, call references, response
+sizes, duplicate markers and error flags. Prompts, answers, arguments,
+source and tool output stay out of these records. Duplicate detection uses HMAC-SHA-256
 with a random key that exists only for one run and is never written.
 Profile data is the profiler's own sanitized aggregates. Nothing is
 uploaded.
@@ -222,15 +248,17 @@ use.
 - Models are not deterministic. Report repetitions, ranges and confidence
   intervals, not single runs. The order of trials is shuffled with a seed;
   `--warmup` runs one discarded trial per task and arm first.
-- Every trial starts a new agent and MCP server process (cold process). The
-  index is prebuilt (warm index). OS file caches are warm after `--warmup`
-  and unknown otherwise.
-- Profile files are attributed by creation time. Another TokenSave process
-  started during a trial (a git hook, another agent) is merged into it. Run
-  the benchmark on an otherwise idle machine. If the server is killed rather
-  than exiting, its last minute of data may be missing.
-- On Windows, `~` for the profile directory is taken from `USERPROFILE`;
-  pass `--profile-dir` when TokenSave resolves the home folder elsewhere.
+- Each trial uses a new process and a prebuilt index. OS and provider
+  caches are uncontrolled. Cold indexing and controlled cache comparisons
+  remain follow-ups.
+- Claude Code reports estimated cost and available tool count. Billed cost
+  and incremental MCP schema and instruction token counts are unavailable
+  in this pilot. Prompt appendices have a recorded byte count.
+- Stream JSON shows assistant messages and tool results. Provider requests,
+  internal retries and hidden reasoning are outside its visibility.
+- The pinned real tasks are read-only and use keyword rubrics. Real patch
+  tasks with held-out tests, TokenSave skill discovery and ablation, measured
+  pilot results, and release regression thresholds are follow-up work.
 - Keep `--work` outside the system temp directory. Claude Code protects its
   own temp folder, so edits there are denied and the `bugfix` task fails
   with `check_failed`.

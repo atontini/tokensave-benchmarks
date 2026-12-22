@@ -1,0 +1,141 @@
+{
+  "kafka": {
+    "url": "https://github.com/apache/kafka.git",
+    "commit": "9d0410b774e04eec82bcb159b97581b17ffaf2c4",
+    "queries": [
+      {
+        "id": "enum-method-after-constants",
+        "tool": "tokensave_search",
+        "args": {"query": "isVersionSupported", "path_include": ["common/protocol/ApiKeys.java"], "limit": 5},
+        "grep": "public boolean isVersionSupported\\(short apiVersion\\)",
+        "grep_paths": ["clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java"],
+        "grep_expected": ["ApiKeys\\.java:243:"],
+        "mcp_expected": ["^clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys\\.java:243(?:-\\d+)?: isVersionSupported \\(method\\)"]
+      },
+      {
+        "id": "enum-constant-body-method",
+        "tool": "tokensave_search",
+        "args": {"query": "levelValidator", "path_include": ["record/internal/CompressionType.java"], "limit": 10},
+        "grep": "public ConfigDef\\.Validator levelValidator\\(\\)",
+        "grep_paths": ["clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType.java"],
+        "grep_expected": ["CompressionType\\.java:54:", "CompressionType\\.java:188:"],
+        "mcp_expected": [
+          "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:(?:53|54)-\\d+: levelValidator \\(method\\)",
+          "^clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType\\.java:188(?:-\\d+)?: levelValidator \\(method\\)"
+        ]
+      },
+      {
+        "id": "inherited-config-getter-callee",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "configureDeliveryTimeout", "max_depth": 1, "limit": 40, "max_matches": 20},
+        "grep": "config\\.getInt\\(ProducerConfig\\.(DELIVERY|REQUEST)_TIMEOUT_MS_CONFIG\\)",
+        "grep_paths": ["clients/src/main/java/org/apache/kafka/clients/producer/KafkaProducer.java"],
+        "grep_expected": ["KafkaProducer\\.java:638:", "KafkaProducer\\.java:640:"],
+        "mcp_subject": {"file": "clients/src/main/java/org/apache/kafka/clients/producer/KafkaProducer.java"},
+        "mcp_records": [
+          {"file": "clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java", "name": "getInt", "kind": "method"}
+        ],
+        "mcp_forbidden": [
+          {"file": "clients/src/main/java/org/apache/kafka/common/protocol/types/Struct.java", "name": "getInt"}
+        ]
+      },
+      {
+        "id": "anonymous-class-inherited-callee",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "makeNext", "max_depth": 1, "limit": 40, "max_matches": 20},
+        "grep": "return allDone\\(\\);",
+        "grep_paths": ["clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java"],
+        "grep_expected": ["ConsumerRecords\\.java:176:"],
+        "mcp_subject": {"file": "clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java"},
+        "mcp_records": [
+          {"file": "clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java", "name": "allDone"}
+        ],
+        "mcp_forbidden": [
+          {"file": "storage/src/main/java/org/apache/kafka/storage/internals/log/CleanerStats.java", "name": "allDone"}
+        ]
+      },
+      {
+        "id": "config-subclass-hierarchy",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "AbstractConfig", "limit": 200, "max_depth": 1},
+        "grep": "^public class ProducerConfig extends AbstractConfig",
+        "grep_paths": ["clients/src/main/java/org/apache/kafka/clients/producer/ProducerConfig.java"],
+        "grep_expected": ["ProducerConfig\\.java:57:"],
+        "mcp_expected": ["extends ProducerConfig \\(class\\) -- clients/src/main/java/org/apache/kafka/clients/producer/ProducerConfig\\.java:\\d+-\\d+$"]
+      }
+    ],
+    "symbols": [
+      {"id": "enum-overload-without-arguments", "name": "latestVersion", "kind": "method", "file": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "line": 223, "expected": true},
+      {"id": "enum-overload-with-flag", "name": "latestVersion", "kind": "method", "file": "clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "line": 227, "expected": true},
+      {"id": "enum-constant-body-override", "name": "defaultLevel", "kind": "method", "file": "clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType.java", "line": 39, "expected": true},
+      {"id": "anonymous-iterator-method", "name": "makeNext", "kind": "method", "file": "clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java", "line": 171, "expected": true},
+      {"id": "generated-message-class-absent", "name": "FetchRequestData", "kind": "class", "expected": false},
+      {"id": "generated-message-type-absent", "name": "ApiMessageType", "kind": "enum", "expected": false}
+    ],
+    "edges": [
+      {"id": "enum-calls-no-argument-overload", "source": ["clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "allVersions"], "target": ["clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "latestVersion"], "target_line": 223, "kind": "calls", "expected": true},
+      {"id": "enum-does-not-call-flag-overload", "source": ["clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "allVersions"], "target": ["clients/src/main/java/org/apache/kafka/common/protocol/ApiKeys.java", "latestVersion"], "target_line": 227, "kind": "calls", "expected": false},
+      {"id": "subclass-receiver-calls-inherited-getter", "source": ["clients/src/main/java/org/apache/kafka/clients/producer/KafkaProducer.java", "configureDeliveryTimeout"], "target": ["clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java", "getInt"], "kind": "calls", "expected": true},
+      {"id": "subclass-receiver-does-not-call-struct-getter", "source": ["clients/src/main/java/org/apache/kafka/clients/producer/KafkaProducer.java", "configureDeliveryTimeout"], "target": ["clients/src/main/java/org/apache/kafka/common/protocol/types/Struct.java", "getInt"], "kind": "calls", "expected": false},
+      {"id": "anonymous-class-calls-inherited-all-done", "source": ["clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java", "makeNext"], "source_line": 171, "target": ["clients/src/main/java/org/apache/kafka/common/utils/internals/AbstractIterator.java", "allDone"], "kind": "calls", "expected": true},
+      {"id": "anonymous-class-does-not-call-cleaner-all-done", "source": ["clients/src/main/java/org/apache/kafka/clients/consumer/ConsumerRecords.java", "makeNext"], "source_line": 171, "target": ["storage/src/main/java/org/apache/kafka/storage/internals/log/CleanerStats.java", "allDone"], "kind": "calls", "expected": false},
+      {"id": "enum-constant-body-calls-nested-factory", "source": ["clients/src/main/java/org/apache/kafka/common/record/internal/CompressionType.java", "levelValidator"], "source_line": 54, "target": ["clients/src/main/java/org/apache/kafka/common/config/ConfigDef.java", "with"], "target_line": 1182, "kind": "calls", "expected": true},
+      {"id": "producer-config-extends-abstract-config", "source": ["clients/src/main/java/org/apache/kafka/clients/producer/ProducerConfig.java", "ProducerConfig"], "target": ["clients/src/main/java/org/apache/kafka/common/config/AbstractConfig.java", "AbstractConfig"], "kind": "extends", "expected": true}
+    ]
+  },
+  "spring-framework": {
+    "url": "https://github.com/spring-projects/spring-framework.git",
+    "commit": "301377487bac66c8549065561c6571ad9446748b",
+    "queries": [
+      {
+        "id": "nested-enum-search",
+        "tool": "tokensave_search",
+        "args": {"query": "SearchStrategy", "path_include": ["core/annotation/MergedAnnotations.java"], "limit": 5},
+        "grep": "^\\s+enum SearchStrategy \\{",
+        "grep_paths": ["spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java"],
+        "grep_expected": ["MergedAnnotations\\.java:633:"],
+        "mcp_expected": ["^spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations\\.java:633(?:-\\d+)?: SearchStrategy \\(enum\\)"]
+      },
+      {
+        "id": "string-argument-selects-string-overload",
+        "tool": "tokensave_callees",
+        "args": {"symbol": "setStaticField", "max_depth": 1, "limit": 20, "max_matches": 20},
+        "grep": "StringUtils\\.trimAllWhitespace\\(staticField\\)",
+        "grep_paths": ["spring-beans/src/main/java/org/springframework/beans/factory/config/FieldRetrievingFactoryBean.java"],
+        "grep_expected": ["FieldRetrievingFactoryBean\\.java:129:"],
+        "mcp_subject": {"file": "spring-beans/src/main/java/org/springframework/beans/factory/config/FieldRetrievingFactoryBean.java"},
+        "mcp_records": [
+          {"file": "spring-core/src/main/java/org/springframework/util/StringUtils.java", "name": "trimAllWhitespace", "line": 279}
+        ],
+        "mcp_forbidden": [
+          {"file": "spring-core/src/main/java/org/springframework/util/StringUtils.java", "name": "trimAllWhitespace", "line": 255}
+        ]
+      },
+      {
+        "id": "context-subclass-hierarchy",
+        "tool": "tokensave_type_hierarchy",
+        "args": {"symbol": "AbstractApplicationContext", "limit": 100, "max_depth": 1},
+        "grep": "^public class GenericApplicationContext extends AbstractApplicationContext",
+        "grep_paths": ["spring-context/src/main/java/org/springframework/context/support/GenericApplicationContext.java"],
+        "grep_expected": ["GenericApplicationContext\\.java:97:"],
+        "mcp_expected": ["extends GenericApplicationContext \\(class\\) -- spring-context/src/main/java/org/springframework/context/support/GenericApplicationContext\\.java:\\d+-\\d+$"]
+      }
+    ],
+    "symbols": [
+      {"id": "nested-enum-declaration", "name": "SearchStrategy", "kind": "enum", "file": "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java", "line": 633, "expected": true},
+      {"id": "char-sequence-overload", "name": "hasLength", "kind": "method", "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java", "line": 123, "expected": true},
+      {"id": "string-overload", "name": "hasLength", "kind": "method", "file": "spring-core/src/main/java/org/springframework/util/StringUtils.java", "line": 137, "expected": true}
+    ],
+    "edges": [
+      {"id": "char-sequence-caller-selects-char-sequence-overload", "source": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "source_line": 255, "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "hasLength"], "target_line": 123, "kind": "calls", "expected": true},
+      {"id": "char-sequence-caller-skips-string-overload", "source": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "source_line": 255, "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "hasLength"], "target_line": 137, "kind": "calls", "expected": false},
+      {"id": "string-caller-selects-string-overload", "source": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "source_line": 279, "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "hasLength"], "target_line": 137, "kind": "calls", "expected": true},
+      {"id": "string-caller-skips-char-sequence-overload", "source": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "source_line": 279, "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "hasLength"], "target_line": 123, "kind": "calls", "expected": false},
+      {"id": "cross-file-string-overload", "source": ["spring-beans/src/main/java/org/springframework/beans/factory/config/FieldRetrievingFactoryBean.java", "setStaticField"], "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "target_line": 279, "kind": "calls", "expected": true},
+      {"id": "cross-file-skips-char-sequence-overload", "source": ["spring-beans/src/main/java/org/springframework/beans/factory/config/FieldRetrievingFactoryBean.java", "setStaticField"], "target": ["spring-core/src/main/java/org/springframework/util/StringUtils.java", "trimAllWhitespace"], "target_line": 255, "kind": "calls", "expected": false},
+      {"id": "generic-context-extends-abstract-context", "source": ["spring-context/src/main/java/org/springframework/context/support/GenericApplicationContext.java", "GenericApplicationContext"], "target": ["spring-context/src/main/java/org/springframework/context/support/AbstractApplicationContext.java", "AbstractApplicationContext"], "kind": "extends", "expected": true},
+      {"id": "generic-context-implements-registry", "source": ["spring-context/src/main/java/org/springframework/context/support/GenericApplicationContext.java", "GenericApplicationContext"], "target": ["spring-beans/src/main/java/org/springframework/beans/factory/support/BeanDefinitionRegistry.java", "BeanDefinitionRegistry"], "kind": "implements", "expected": true},
+      {"id": "generic-context-does-not-directly-extend-resource-loader", "source": ["spring-context/src/main/java/org/springframework/context/support/GenericApplicationContext.java", "GenericApplicationContext"], "target": ["spring-core/src/main/java/org/springframework/core/io/DefaultResourceLoader.java", "DefaultResourceLoader"], "kind": "extends", "expected": false}
+    ]
+  }
+}
