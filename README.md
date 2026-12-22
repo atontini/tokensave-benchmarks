@@ -347,25 +347,33 @@ endpoint is indexed.
 #111 declares version 0.1.10, while the pinned `tokensave-mcp` 0.2.6 requires
 `tokensave-core = "=0.1.9"`. A Cargo source override is used only if its
 version satisfies both pins. The tested positive run therefore relabels an
-exported copy of that Core as 0.1.9 and patches it in as a path dependency:
+exported copy of that Core as 0.1.9 and patches it in as a path dependency.
+The override rewrites `Cargo.lock`, so the build runs in a temporary clone of
+this repository. Your checkout and its lockfile are never touched:
 
 ```sh
 CORE_REV=9d52a569c02ea61e35606de66b9f6a07e0dbb3ef
-CORE_DIR=$(mktemp -d)
+CORE_DIR=$(mktemp -d)   # exported Core #111, relabelled
+BENCH_DIR=$(mktemp -d)  # throwaway clone of this repository
 git -C <tokensave-core clone> rev-parse --verify "$CORE_REV^{commit}"
 git -C <tokensave-core clone> archive "$CORE_REV" | tar -x -C "$CORE_DIR"
 sed -i '0,/^version = "0.1.10"/s//version = "0.1.9"/' "$CORE_DIR/Cargo.toml"
+git clone -q <this repository> "$BENCH_DIR"
+cd "$BENCH_DIR"
 TOKENSAVE_BENCH_CORE_REVISION=$CORE_REV cargo build --bin tokensave-bench \
   --config "patch.crates-io.tokensave-core.path=\"$CORE_DIR\""
 ./target/debug/tokensave-bench edge-probe \
   --spec benchmarks/edges/rattle-examples.toml --out-json edge.json --out-md edge.md
-git checkout Cargo.lock
 ```
 
-The override rewrites `Cargo.lock`, which the last line restores. The result's
-`build` section records it: `core_source` is `path` and `core_revision` is the
-#111 commit. `core_version` reads `0.1.9` only because of the relabel. Once a
-Core release includes #111 and MCP accepts it, a pin bump replaces this recipe.
+`git clone` copies only committed files, so commit the revision you want to
+test first. Delete both directories afterwards. Set `CARGO_TARGET_DIR` to an
+existing target directory to reuse compiled dependencies.
+
+The result's `build` section records the override: `core_source` is `path`
+and `core_revision` is the #111 commit. `core_version` reads `0.1.9` only
+because of the relabel. Once a Core release includes #111 and MCP accepts it,
+a pin bump replaces this recipe.
 
 ## Running Infrastructure Tests
 

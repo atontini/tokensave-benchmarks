@@ -103,6 +103,8 @@ pub async fn run_edge_probe(
     spec: &EdgeSpec,
     source: Option<&Path>,
 ) -> Result<EdgeProbeResult, String> {
+    // Library callers can build an `EdgeSpec` without `load_spec`.
+    validate_spec(spec)?;
     let build = BuildInfo::current();
     if build.feature_tier != "full" {
         return Err(format!(
@@ -141,7 +143,7 @@ pub async fn run_edge_probe(
     for edge in &spec.edges {
         edges.push(check_edge(&cg, edge).await);
     }
-    let passed = edges.iter().all(EdgeCheck::passed);
+    let passed = !edges.is_empty() && edges.iter().all(EdgeCheck::passed);
     Ok(EdgeProbeResult {
         schema: "tokensave-edge-probe/1",
         repository: spec.repository.clone(),
@@ -514,6 +516,22 @@ mod tests {
         assert!(!check.passed());
         check.found_by_callees = true;
         assert!(check.passed());
+    }
+
+    #[test]
+    fn the_runner_rejects_a_spec_without_edges_before_any_work() {
+        let spec = EdgeSpec {
+            repository: "https://example.invalid/none.git".into(),
+            revision: "3237c1496bb7566637d2bacf51c67d8c984d4e56".into(),
+            subdir: "s".into(),
+            edges: vec![],
+        };
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let err = rt.block_on(run_edge_probe(&spec, None)).unwrap_err();
+        assert!(err.contains("no [[edge]]"), "{err}");
     }
 
     #[test]
