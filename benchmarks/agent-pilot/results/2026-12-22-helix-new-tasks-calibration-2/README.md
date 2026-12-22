@@ -6,8 +6,8 @@ many of the agent's tests passed, so each failure can be traced. The tasks, limi
 model and TokenSave binary are unchanged. The two runs are not pooled.
 
 **No trial passed. In `helix-short-hex`, the multibyte held-out test failed in three of
-four trials and was the only failure in two. In `helix-undo-branch-test`, three of four
-trials wrote tests that already fail with the fix in place.**
+four trials and was the only failure in two. In `helix-undo-branch-test`, each of the
+three trials that compiled had at least one test fail on the fixed revision.**
 
 ## Result
 
@@ -46,9 +46,9 @@ trials wrote tests that already fail with the fix in place.**
 | 1 | Guided | `fails_on_fixed` | 5 | 4 |
 | 1 | Baseline | `grader_compile_failed` | n/a | n/a |
 
-Every trial that compiled wrote at least one test whose expectation does not match the
-fixed code. The records do not say which assertion was wrong, because the tests are the
-agent's own and their names are not kept. The tests were not run without the fix,
+Each trial that compiled had at least one test fail on the fixed revision. The records
+hold counts only, so they do not say whether an assertion was wrong or a test panicked
+during setup, and the agent's test names are not kept. The tests were not run without the fix,
 because the grader stops at the first failure.
 
 ## Limits
@@ -84,9 +84,10 @@ writes are not included. Total input tokens include cache reads and cache writes
 | `helix-short-hex` passed | 0 of 4 | 0 of 4 |
 | `helix-undo-branch-test` passed | 1 of 4 | 0 of 4 |
 
-Neither task can show a difference between the arms in its current form. Any change to
-a task, such as dropping or announcing the multibyte requirement, needs a new
-calibration.
+These calibrations provide too few passing trials to assess a difference between the
+arms. The one pass, a guided `helix-undo-branch-test` trial in the first calibration,
+made no TokenSave call. Any change to a task, such as dropping or announcing the
+multibyte requirement, needs a new calibration.
 
 ## How the run was planned
 
