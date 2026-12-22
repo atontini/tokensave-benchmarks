@@ -355,7 +355,8 @@ const HELIX_SHORT_HEX: Task = Task {
         or lower case. The public function that turns a hexadecimal string into a color must \
         accept #RGB as well as #RRGGBB, and still return nothing for every other length, \
         including #RGBA, and for any character that is not a hexadecimal digit. A theme must \
-        keep ignoring a malformed color. Change only Rust files under helix-view/src/. You \
+        keep ignoring a malformed color and must never panic on one, including a color that \
+        contains non-ASCII characters. Change only Rust files under helix-view/src/. You \
         cannot compile or run code, so check your edit against the surrounding code.",
     tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
     mcp_allowed: READ_ONLY_TOOLS,
@@ -370,7 +371,8 @@ const HELIX_SHORT_HEX: Task = Task {
         passes_before: 2,
         passes_after: 5,
     }),
-    // The limits of the bug tasks. No live trial has tested them here.
+    // The limits of the bug tasks. No call in the calibrations of #60 and #62
+    // reached them.
     max_turns: 40,
     trial_budget_cents: 45,
 };
@@ -387,7 +389,11 @@ const HELIX_UNDO_BRANCH_TEST: Task = Task {
         making a new edit starts a new branch, and the :earlier and :later commands move back \
         and forward in time across branches. The bug was this: after :earlier moved the document \
         back onto an older branch, an undo followed by a redo did not return to the state before \
-        the undo but jumped to the newest branch. Write tests in one or more new files directly \
+        the undo but jumped to the newest branch. One sequence that shows it: starting from a \
+        document, make an edit, make a second edit, undo it, and make a third edit, which starts \
+        a new branch. Going one step earlier now shows the document after the second edit. An \
+        undo followed by a redo must show that document again; with the bug, the redo showed the \
+        document after the third edit. Write tests in one or more new files directly \
         in helix-core/tests/ that use only the public API of the helix-core crate. They must \
         pass with the current code and at least one must fail if the bug came back. Do not \
         change any existing file. You cannot compile or run code, so check your tests against \
@@ -401,7 +407,8 @@ const HELIX_UNDO_BRANCH_TEST: Task = Task {
         bug: include_str!("held_out/helix_undo_branch_bug.patch"),
         reference: include_str!("held_out/helix_undo_branch_reference.rs"),
     }),
-    // The limits of the bug tasks. No live trial has tested them here.
+    // The limits of the bug tasks. No call in the calibrations of #60 and #62
+    // reached them.
     max_turns: 40,
     trial_budget_cents: 45,
 };

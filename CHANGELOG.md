@@ -11,6 +11,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Clearer prompts for the new Helix tasks.** After two calibrations (#60, #62) in
+  which 1 of 16 trials passed, `helix-short-hex` now states that a theme must never
+  panic on a malformed color, including one with non-ASCII characters, which a
+  held-out test checks. `helix-undo-branch-test` now describes an edit sequence
+  that shows the bug. Results from the earlier prompts are not comparable (Refs #52).
 - **Core and MCP pins.** `tokensave-core` moves from `=0.1.5` to `=0.1.9` and
   `tokensave-mcp` from `=0.2.1` to `=0.2.6`, so local overrides of current
   core and MCP checkouts resolve (Refs #15).
