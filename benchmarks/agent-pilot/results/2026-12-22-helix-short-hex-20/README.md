@@ -6,8 +6,8 @@ grade the patch. One of them, the multibyte test, checks that a theme ignores a 
 color such as `#abé` without panicking.
 
 **No difference between the arms was shown. Guided passed 6 of 20 and baseline 4 of 20
-(two-sided Fisher p = 0.72), and the two cost the same. Of the 30 failures, 29 failed only
-the multibyte test.**
+(two-sided Fisher p = 0.72), and the run detected no cost difference. Of the 30 failures,
+29 failed only the multibyte test.**
 
 ## Result
 
@@ -28,8 +28,8 @@ none is given. Failed trials are not timing samples.
 
 - **Passes:** the difference of two passes is well within chance. The run cannot tell
   whether the rules help on this task.
-- **Cost:** the interval includes 1.00 on both sides, so there is no saving and no
-  added cost.
+- **Cost:** the run detected no cost difference. The ratio is 1.01, and its interval,
+  0.88 to 1.17, allows anything from a 12% saving to a 17% increase.
 - **The multibyte test decides the task.** In 39 of 40 trials, the patch passed the four
   tests of the shorthand feature itself. The upstream Helix commit fails the multibyte
   test too.
