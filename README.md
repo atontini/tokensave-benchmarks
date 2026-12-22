@@ -161,11 +161,15 @@ source directories. A change anywhere else is `patch_out_of_scope`.
 
 When the tests of a Cargo task run, `test_score` records what they reported. For a
 patch, `patched` holds the passed and failed counts of the held-out and regression
-tests, and `failed_held_out` names the held-out tests that failed. A name is kept
+tests, and `failed_held_out` names the held-out tests that failed. The held-out tests
+run separately from the regression tests, so a regression test with the same name is
+never counted as a held-out failure. A name is kept
 only if every part of it is a function or module in the task's held-out file, so
 the records hold no names chosen by the agent. For the test-writing task, `fixed`
 and `reverted` hold the counts of the agent's tests with and without the fix, and
-no test names. Records written before this field existed have no `test_score`.
+no test names. When a test binary exits without a libtest summary, for example
+after an abort, that run has no counts, which is different from a reported zero.
+Records written before this field existed have no `test_score`.
 
 The test-writing task starts from an upstream fix instead of its parent. The
 agent adds new `.rs` files directly in the `tests/` directory of the crate and

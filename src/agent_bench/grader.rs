@@ -305,14 +305,18 @@ struct CargoRun {
     failed: u64,
     /// The names libtest reported as `FAILED`.
     failed_names: Vec<String>,
+    /// Every test binary that started printed a libtest summary.
+    reported: bool,
 }
 
 impl CargoRun {
-    fn counts(&self) -> TestCounts {
-        TestCounts {
+    /// The counts, or `None` if a test binary exited without a summary, so
+    /// that a missing summary is not recorded as zero tests.
+    fn counts(&self) -> Option<TestCounts> {
+        self.reported.then_some(TestCounts {
             passed: self.passed,
             failed: self.failed,
-        }
+        })
     }
 }
 
@@ -440,6 +444,7 @@ impl CargoCheckout {
             passed: test_count(&stdout, "passed"),
             failed: test_count(&stdout, "failed"),
             failed_names: failed_tests(&stdout),
+            reported: reported(&stdout),
         }))
     }
 }
@@ -554,24 +559,44 @@ impl CargoGrader {
         {
             return Ok(("grader_compile_failed", None));
         }
-        let run = self
-            .run(&["--offline", "--no-fail-fast"], GRADE_LIMIT)
-            .await?;
-        let CargoOutcome::Ran(run) = run else {
+        // The held-out tests run alone, so that a failed name is attributed
+        // to them and not to a regression test of the same name.
+        let args = ["--offline", "--no-fail-fast"];
+        let cargo_args = self.tests.cargo_args;
+        let run = |targets| self.checkout.test(cargo_args, targets, &args, GRADE_LIMIT);
+        let CargoOutcome::Ran(held_out) = run(&[HELD_OUT]).await? else {
             return Ok(("check_failed", None));
         };
-        let outcome = if run.passed == self.tests.passes_after {
+        let regression = match self.tests.regression {
+            [] => None,
+            targets => match run(targets).await? {
+                CargoOutcome::Ran(regression) => Some(regression),
+                _ => return Ok(("check_failed", None)),
+            },
+        };
+        let passed = held_out.passed + regression.as_ref().map_or(0, |run| run.passed);
+        let outcome = if passed == self.tests.passes_after {
             "pass"
         } else {
             "check_failed"
         };
-        let held_out = held_out_names(self.tests.held_out, &run.failed_names);
+        let patched = match (held_out.counts(), regression.as_ref().map(CargoRun::counts)) {
+            (Some(counts), None) => Some(counts),
+            (Some(held), Some(Some(other))) => Some(TestCounts {
+                passed: held.passed + other.passed,
+                failed: held.failed + other.failed,
+            }),
+            _ => None,
+        };
+        let failed_held_out = held_out
+            .reported
+            .then(|| held_out_names(self.tests.held_out, &held_out.failed_names));
         let score = TestScore {
-            patched: Some(run.counts()),
-            failed_held_out: Some(held_out),
+            patched,
+            failed_held_out,
             ..TestScore::default()
         };
-        Ok((outcome, Some(score)))
+        Ok((outcome, (score != TestScore::default()).then_some(score)))
     }
 
     async fn unpatched_still_passes(&self) -> PilotResult<bool> {
@@ -740,7 +765,7 @@ impl TestGrader {
         }
         let fixed = test(&run).await?;
         if let CargoOutcome::Ran(run) = &fixed {
-            score.fixed = Some(run.counts());
+            score.fixed = run.counts();
         }
         let early = match fixed {
             CargoOutcome::Ran(run) if run.failed > 0 => Some("fails_on_fixed"),
@@ -759,7 +784,7 @@ impl TestGrader {
         }
         let reverted = test(&run).await?;
         if let CargoOutcome::Ran(run) = &reverted {
-            score.reverted = Some(run.counts());
+            score.reverted = run.counts();
         }
         let outcome = match reverted {
             CargoOutcome::Ran(run) if run.failed > 0 => "pass",
@@ -780,6 +805,24 @@ fn test_count(output: &str, label: &str) -> u64 {
         .filter_map(|line| line.split_once(&label)?.0.rsplit(' ').next())
         .filter_map(|count| count.parse::<u64>().ok())
         .sum()
+}
+
+/// Whether every test binary that printed `running N tests` also printed its
+/// `test result:` summary. A binary that is killed or aborts prints none.
+fn reported(output: &str) -> bool {
+    let started = output
+        .lines()
+        .filter(|line| {
+            line.strip_prefix("running ")
+                .and_then(|rest| rest.strip_suffix(" tests").or(rest.strip_suffix(" test")))
+                .is_some_and(|count| count.parse::<u64>().is_ok())
+        })
+        .count();
+    let finished = output
+        .lines()
+        .filter(|line| line.starts_with("test result: "))
+        .count();
+    finished > 0 && finished == started
 }
 
 /// The tests that libtest reported as `FAILED`, in output order.
@@ -1081,6 +1124,32 @@ mod tests {
         assert_eq!(held_out_names(held_out, &failed), ["two", "unit::half"]);
     }
 
+    #[test]
+    fn counts_need_a_summary_from_every_test_binary() {
+        let run = |stdout: &str| CargoRun {
+            success: false,
+            passed: test_count(stdout, "passed"),
+            failed: test_count(stdout, "failed"),
+            failed_names: failed_tests(stdout),
+            reported: reported(stdout),
+        };
+        // The binary aborted after starting its only test.
+        assert_eq!(run("\nrunning 1 test\n").counts(), None);
+        assert_eq!(run("").counts(), None);
+        // The second of two binaries printed no summary.
+        let partial = "running 1 test\ntest a ... ok\n\
+            test result: ok. 1 passed; 0 failed; 0 ignored\nrunning 2 tests\n";
+        assert_eq!(run(partial).counts(), None);
+        // A reported zero, here because the only test is ignored, is kept.
+        let ignored = "running 1 test\ntest a ... ignored\n\
+            test result: ok. 0 passed; 0 failed; 1 ignored\n";
+        let zero = TestCounts {
+            passed: 0,
+            failed: 0,
+        };
+        assert_eq!(run(ignored).counts(), Some(zero));
+    }
+
     /// Grades patches to one member of a two-crate workspace with real Cargo.
     #[tokio::test]
     async fn cargo_grader_runs_in_a_workspace_member() {
@@ -1111,6 +1180,12 @@ mod tests {
         );
         write("core/src/scale.rs", "pub fn scale() -> u32 { 2 }\n");
         write("app/src/lib.rs", "pub fn unused() {}\n");
+        // A regression test with the name of a held-out test. It passes
+        // before and after a correct fix.
+        write(
+            "core/tests/regression.rs",
+            "#[test]\nfn zero() { assert_ne!(core::double(3), 7); }\n",
+        );
         git_args(&env, root, &["init", "-q"]).unwrap();
         let generate = isolated("cargo", &env, root)
             .args(["generate-lockfile", "--offline"])
@@ -1118,16 +1193,16 @@ mod tests {
             .unwrap();
         assert!(generate.success());
         let revision = super::super::snapshot(&env, root).unwrap();
-        // `core/tests/` has no tracked files and will hold the held-out tests.
+        // `core/tests/` will also hold the held-out tests.
         let tests: &'static CargoTests = Box::leak(Box::new(CargoTests {
             held_out: "#[test]\nfn zero() { assert_eq!(core::double(0), 0); }\n\
                 #[test]\nfn two() { assert_eq!(core::double(2), 4); }\n",
             crate_dir: "core",
             editable: &["core/src/", "core/tests/"],
             cargo_args: &["-p", "core"],
-            regression: &[],
-            passes_before: 1,
-            passes_after: 2,
+            regression: &["regression"],
+            passes_before: 2,
+            passes_after: 3,
         }));
         let grader = CargoGrader::prepare(tests, Path::new("cargo"), root, &revision)
             .await
@@ -1190,12 +1265,32 @@ mod tests {
         assert_eq!(
             score.patched,
             Some(TestCounts {
-                passed: 0,
+                passed: 1,
                 failed: 2
             })
         );
         assert_eq!(score.failed_held_out.unwrap(), ["two", "zero"]);
         assert_eq!(score.fixed, None);
+
+        // Only the regression test fails. Its name is also a held-out test,
+        // which passed, so no held-out test is named.
+        let regressed = trial();
+        let seven = lib("if x == 3 { 7 } else { 2 * x }");
+        patch(&regressed, &[("core/src/lib.rs", seven.as_str())]);
+        let (outcome, score) = grader
+            .grade(regressed.path(), &env, &revision)
+            .await
+            .unwrap();
+        assert_eq!(outcome, "check_failed");
+        let score = score.unwrap();
+        assert_eq!(
+            score.patched,
+            Some(TestCounts {
+                passed: 2,
+                failed: 1
+            })
+        );
+        assert_eq!(score.failed_held_out.unwrap(), Vec::<String>::new());
 
         // The grader rejects patches that overwrite its tests or leave the
         // editable directories.
@@ -1396,10 +1491,11 @@ mod tests {
         // A test process that dies without a reported failure does not catch
         // the bug, even though Cargo fails.
         let aborts = "#[test]\nfn two() { if core::double(2) != 4 { std::process::abort() } }\n";
-        assert_eq!(
-            grade(&[("core/tests/double.rs", aborts)]).await.0,
-            "test_run_failed"
-        );
+        let (outcome, score) = grade(&[("core/tests/double.rs", aborts)]).await;
+        assert_eq!(outcome, "test_run_failed");
+        // No summary without the fix, so no counts rather than zero.
+        let score = score.unwrap();
+        assert_eq!((score.fixed, score.reverted), (counts(1, 0), None));
 
         // A build that runs out of time is not a compile failure.
         grader.limit = Duration::from_millis(1);
