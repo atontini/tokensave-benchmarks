@@ -159,6 +159,14 @@ arguments for `cargo test`. The `tokensave-core` tasks use the root crate, `src/
 the `lite` features. A task in another workspace can name a member crate and several
 source directories. A change anywhere else is `patch_out_of_scope`.
 
+When the tests of a Cargo task run, `test_score` records what they reported. For a
+patch, `patched` holds the passed and failed counts of the held-out and regression
+tests, and `failed_held_out` names the held-out tests that failed. A name is kept
+only if every part of it is a function or module in the task's held-out file, so
+the records hold no names chosen by the agent. For the test-writing task, `fixed`
+and `reverted` hold the counts of the agent's tests with and without the fix, and
+no test names. Records written before this field existed have no `test_score`.
+
 The test-writing task starts from an upstream fix instead of its parent. The
 agent adds new `.rs` files directly in the `tests/` directory of the crate and
 changes nothing else. The grader runs only those files, first at the pinned

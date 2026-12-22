@@ -24,6 +24,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Test results in agent-pilot records.** Trials graded with Cargo now record
+  `test_score`: test counts and the names of the held-out tests that failed
+  for feature and bug tasks, and the counts of the agent's tests with and without
+  the fix for the test-writing task. Names chosen by the agent are never
+  recorded (Refs #52).
 - **Test-writing task for the agent pilot.** `helix-undo-branch-test` asks the agent to
   write a regression test for a fixed bug in Helix's undo tree. It starts from the
   upstream fix `199fb1bd`. A new `TestGrader` runs the agent's new test files with the

@@ -800,6 +800,7 @@ mod tests {
                 index_ms: None,
                 charged_cents: 0,
                 answer_score: None,
+                test_score: None,
                 metrics,
             }
         };
