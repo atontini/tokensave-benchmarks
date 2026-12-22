@@ -156,8 +156,13 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **Pinned ABAP corpus benchmark.** Measures file discovery, cold indexing,
   sampled call and type edges, and answer-checked stdio MCP retrieval against
   scoped Git grep across five public repositories.
-- **Rattle probe corpus.** Adds retrieval and MCP probes for declarations,
-  callers and callees in Anthropic's pinned Rattle examples.
+- **Rattle probe corpus and `edge-probe` command.** Adds retrieval queries for
+  Anthropic's Rattle examples at `3237c14`, and `tokensave-bench edge-probe`,
+  which verifies a pinned commit, exports the sample into a fresh isolated
+  project, indexes it with the full-tier build and fails unless every expected
+  call edge appears in both `tokensave_callers` and `tokensave_callees`, matched
+  by file and name. `benchmarks/edges/rattle-examples.toml` expects
+  `compile` → `evaluate`. Rattle needs tokensave-core#111.
 - **Standalone `tokensave-bench` runner.** Drives published `tokensave-core`
   (`0.1.5`) and `tokensave-mcp` (`0.2.1`) directly in-process with zero
   dependency on the `tokensave` CLI crate, or measures an external binary

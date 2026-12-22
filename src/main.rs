@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 use tokensave_benchmarks::compat;
 use tokensave_benchmarks::compare::{compare_files, RegressionConfig};
+use tokensave_benchmarks::edge_probe;
 use tokensave_benchmarks::host::init_bench_host;
 use tokensave_benchmarks::index_bench::run_index_benchmark;
 use tokensave_benchmarks::manifest::{BuildInfo, HardwareInfo};
@@ -156,6 +157,23 @@ enum Commands {
         out_md: Option<PathBuf>,
     },
 
+    /// Check expected call edges in a pinned upstream sample. Verifies the
+    /// pinned commit, exports the sample into a fresh isolated project,
+    /// indexes it with this full-tier build, and fails unless every edge is
+    /// listed by both `tokensave_callers` and `tokensave_callees`.
+    EdgeProbe {
+        /// Edge spec TOML, for example benchmarks/edges/rattle-examples.toml.
+        #[arg(long)]
+        spec: PathBuf,
+        /// Existing clone to export from. Without it, the pinned commit is
+        /// fetched into the isolated scratch directory.
+        #[arg(long)]
+        source: Option<PathBuf>,
+        #[arg(long)]
+        out_json: Option<PathBuf>,
+        #[arg(long)]
+        out_md: Option<PathBuf>,
+    },
     /// Compare candidate benchmark JSON against a baseline JSON and detect regressions.
     Compare {
         #[arg(long)]
@@ -475,6 +493,23 @@ async fn dispatch(cli: Cli) -> Result<bool, String> {
             let res = run_resolution_benchmark(&project, &proj_name, &config).await?;
             let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;
             let md_str = render_resolution_markdown(&res);
+            write_optional(out_json.as_ref(), &json_str)?;
+            write_optional(out_md.as_ref(), &md_str)?;
+            if out_md.is_none() && out_json.is_none() {
+                print!("{md_str}");
+            }
+            Ok(res.passed)
+        }
+        Commands::EdgeProbe {
+            spec,
+            source,
+            out_json,
+            out_md,
+        } => {
+            let spec = edge_probe::load_spec(&spec)?;
+            let res = edge_probe::run_edge_probe(&spec, source.as_deref()).await?;
+            let json_str = serde_json::to_string_pretty(&res).map_err(|e| e.to_string())?;
+            let md_str = edge_probe::render_markdown(&res);
             write_optional(out_json.as_ref(), &json_str)?;
             write_optional(out_md.as_ref(), &md_str)?;
             if out_md.is_none() && out_json.is_none() {

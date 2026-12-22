@@ -296,6 +296,7 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Held-out A/B agent pilot | `src/agent_bench/` (`tokensave-bench agent`) | Claude Code + TokenSave CLI |
 | Retrieval multi-repo shell harness + summarizer | `benchmarks/retrieval/` | `tokensave-bench` or `TOKENSAVE_BIN` |
 | Default query dataset | `benchmarks/queries/default.toml` | Shared |
+| Pinned call-edge probes (`tokensave-bench edge-probe`) | `benchmarks/edges/` | Native, full tier |
 | Criterion large-repo micro-benchmarks | `benches/large_repos.rs` | Native (`tokensave-core` + `tokensave-mcp`) |
 | Database workload latency harness | `benches/db_workloads/` | Native (`tokensave-core`) |
 | Language detection benchmark | `benches/language_detection.rs` | Native (`tokensave-core`) |
@@ -312,6 +313,26 @@ made fewer native and TokenSave calls in total but used more input tokens.
 | Profiler overhead harness | `scripts/profile-overhead.py` | `db_workloads` binary |
 | End-to-end agent workflow harness | `scripts/agent-bench/` | Claude Code + `TOKENSAVE_BIN` |
 | Immutable historical archive & 7.19.1 baseline | `historical/` (`historical/INDEX.md`) | Read-only reference |
+
+### Call-edge probes
+
+`tokensave-bench edge-probe` checks that a pinned upstream sample indexes with
+the call edges its spec lists. It verifies the full commit SHA, exports the
+spec's subdirectory with `git archive` into a fresh isolated project, indexes
+it in-process, and asks `tokensave_callers` and `tokensave_callees` about each
+edge. An edge passes only if both directions list the other endpoint with the
+same file and name. Any missing edge, tool error or unexpected response fails
+the run with exit code 1. A build without the `full` tier is refused.
+
+```sh
+cargo run --release -- edge-probe --spec benchmarks/edges/rattle-examples.toml \
+  --out-json edge.json --out-md edge.md
+```
+
+Without `--source`, the pinned commit is fetched into the scratch directory;
+`--source <clone>` exports from an existing clone after the same SHA check.
+The Rattle spec needs a Core with Rattle support (tokensave-core#111). With an
+older Core it fails, because neither endpoint is indexed.
 
 ## Running Infrastructure Tests
 

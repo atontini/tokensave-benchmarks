@@ -1,0 +1,12 @@
+# anthropics/rattle at 3237c1496bb7566637d2bacf51c67d8c984d4e56, with
+# rattle/examples as the project root. Rattle support needs tokensave-core#111.
+# Run with: tokensave-bench edge-probe --spec benchmarks/edges/rattle-examples.toml
+
+repository = "https://github.com/anthropics/rattle.git"
+revision = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+subdir = "rattle/examples"
+
+# `compile` calls `evaluate` directly at exprc/src/lib.rt:36.
+[[edge]]
+caller = "exprc/src/lib.rt::compile"
+callee = "exprc/src/evaluate.rt::evaluate"
