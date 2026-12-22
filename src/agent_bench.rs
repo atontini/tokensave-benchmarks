@@ -294,6 +294,10 @@ struct Record {
     /// Set for tasks graded on the final answer. Holds counts only.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     answer_score: Option<grader::AnswerScore>,
+    /// Set for tasks graded with Cargo when the tests ran. Holds counts and
+    /// names of the task's own tests only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    test_score: Option<grader::TestScore>,
     metrics: Trace,
 }
 
@@ -742,6 +746,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         let metrics = run_agent(&pilot, &env, cwd, &login, indexed, false, arm_rules).await?;
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
+        let mut test_score = None;
         let version_check = check_session_version(expected_version, &metrics);
         let outcome = if version_check.is_err() {
             HARNESS_ERROR
@@ -767,11 +772,15 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 }
                 Check::CargoTests(_) => {
                     let grader = cargo_grader.as_ref().ok_or("missing Cargo grader")?;
-                    grader.grade(cwd, &setup, &snapshot_revision).await?
+                    let (outcome, score) = grader.grade(cwd, &setup, &snapshot_revision).await?;
+                    test_score = score;
+                    outcome
                 }
                 Check::TestWriting(_) => {
                     let grader = test_grader.as_ref().ok_or("missing test grader")?;
-                    grader.grade(cwd, &setup, &snapshot_revision).await?
+                    let (outcome, score) = grader.grade(cwd, &setup, &snapshot_revision).await?;
+                    test_score = score;
+                    outcome
                 }
             }
         };
@@ -783,6 +792,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
                 index_ms,
                 charged_cents: charged,
                 answer_score,
+                test_score,
                 metrics,
             },
         )?;
@@ -1230,6 +1240,7 @@ mod tests {
                     index_ms: None,
                     charged_cents: 1,
                     answer_score: None,
+                    test_score: None,
                     metrics,
                 },
             )
@@ -1303,6 +1314,7 @@ mod tests {
                         index_ms: None,
                         charged_cents: 2,
                         answer_score: None,
+                        test_score: None,
                         metrics,
                     },
                 )
@@ -1362,6 +1374,7 @@ mod tests {
                     index_ms: None,
                     charged_cents: 1,
                     answer_score: None,
+                    test_score: None,
                     metrics,
                 },
             )
@@ -1406,6 +1419,7 @@ mod tests {
                     index_ms: None,
                     charged_cents: 1,
                     answer_score: None,
+                    test_score: None,
                     metrics,
                 },
             )
@@ -1455,6 +1469,7 @@ mod tests {
                 index_ms: None,
                 charged_cents: 1,
                 answer_score: None,
+                test_score: None,
                 metrics,
             };
             write_record(&mut file, &record).unwrap();
@@ -1497,6 +1512,7 @@ mod tests {
                 index_ms: None,
                 charged_cents: 1,
                 answer_score: None,
+                test_score: None,
                 metrics: Trace::default(),
             },
         )
@@ -1576,6 +1592,7 @@ mod tests {
                 index_ms: None,
                 charged_cents: 1,
                 answer_score: None,
+                test_score: None,
                 metrics: Trace::default(),
             };
             write_record(&mut file, &record).unwrap();
