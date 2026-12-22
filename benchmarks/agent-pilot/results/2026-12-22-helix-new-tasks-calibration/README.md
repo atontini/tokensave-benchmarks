@@ -28,8 +28,8 @@ No `helix-short-hex` trial passed, and one of four `helix-undo-branch-test` tria
 - **`helix-undo-branch-test`:** in three trials the agent's new test already failed with
   the upstream fix in place, so it does not describe the fixed behavior. The one pass was
   a guided trial that made no TokenSave call.
-- **TokenSave use:** one guided trial of eight called TokenSave (two calls, in
-  `helix-short-hex`). The rules did not change how these tasks were done.
+- **TokenSave use:** one of the four guided trials called TokenSave, twice, in
+  `helix-short-hex`. The other three guided trials made no TokenSave call.
 
 ## Trials
 
@@ -69,7 +69,9 @@ was posted before any trial. The run followed it: no trial was repeated, dropped
   (`tokensave 8.0.0-rc.6` plus a backport of tokensave-core#113)
 - `claude-haiku-4-5-20251001`, Claude Code 2.1.354 checked with `--expect-claude-version`,
   Rust 1.100.1, seed 948
-- Runner: `3227810` (`main`), dev profile, `lite` features
+- Runner: `3227810` (`main`), dev profile, default `full` features, as `build.feature_tier`
+  in the records shows. The feature tier applies to the runner; the TokenSave binary under
+  test was built separately with its own default features.
 - Login: `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`, with an isolated `HOME`
 - Limits: 40 turns and $0.45 per call, $2.25 per task, rounding each call up to a cent
 
