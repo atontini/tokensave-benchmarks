@@ -33,6 +33,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Model option for the agent pilot.** `--model sonnet-5-6` runs every call
+  with `claude-sonnet-5-6`. The default is still `claude-haiku-4-5-20251001`.
+  The plan records the model, and a session that reports a different model
+  stops the run (Refs #52).
 - **Test results in agent-pilot records.** Trials graded with Cargo now record
   `test_score`: test counts and the names of the held-out tests that failed
   for feature and bug tasks, and the counts of the agent's tests with and without
