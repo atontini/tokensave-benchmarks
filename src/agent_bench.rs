@@ -26,7 +26,6 @@ use crate::manifest::{BuildInfo, HardwareInfo};
 use task::{Check, Task, TaskId};
 use trace::Trace;
 
-const MODEL: &str = "claude-haiku-4-5-20251001";
 const TREATMENT_MISMATCH: &str = "mcp_treatment_mismatch";
 /// The grader failed for a reason unrelated to the patch.
 const HARNESS_ERROR: &str = "harness_error";
@@ -101,6 +100,32 @@ pub struct PlanOptions {
     /// Defaults to three repetitions and the preflight at the task's limit.
     #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
     total_budget_cents: Option<u64>,
+    /// Model for every agent call, including the preflight.
+    #[arg(long, value_enum, default_value_t = Model::Haiku45)]
+    model: Model,
+}
+
+/// A pinned model. Every session must report exactly this model.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]
+enum Model {
+    /// `claude-haiku-4-5-20251001`
+    #[default]
+    #[value(name = "haiku-4-5")]
+    #[serde(rename = "haiku-4-5")]
+    Haiku45,
+    /// `claude-sonnet-5-6`
+    #[value(name = "sonnet-5-6")]
+    #[serde(rename = "sonnet-5-6")]
+    Sonnet56,
+}
+
+impl Model {
+    fn id(self) -> &'static str {
+        match self {
+            Self::Haiku45 => "claude-haiku-4-5-20251001",
+            Self::Sonnet56 => "claude-sonnet-5-6",
+        }
+    }
 }
 
 #[derive(
@@ -227,7 +252,7 @@ async fn execute(command: AgentCommand) -> PilotResult<()> {
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
-                    "model": MODEL, "task": task.id, "repository": task.repository,
+                    "model": options.model.id(), "task": task.id, "repository": task.repository,
                     "revision": task.revision,
                     "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
                     "options": options, "max_turns": task.max_turns,
@@ -501,11 +526,22 @@ fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<(
 
 /// Checks the version that a session itself reported, because an updater can
 /// replace the program after the check at startup.
-fn check_session_version(expected: Option<&str>, trace: &Trace) -> PilotResult<()> {
+/// Checks the Claude Code version and that the session used the requested
+/// model, so that a renamed or substituted model stops the run. A session
+/// that never started reports no model and is judged by its outcome.
+fn check_session_version(expected: Option<&str>, model: Model, trace: &Trace) -> PilotResult<()> {
     check_claude_version(
         expected,
         trace.claude_version.as_deref().unwrap_or("no version"),
-    )
+    )?;
+    match trace.model.as_deref() {
+        Some(reported) if reported != model.id() => Err(format!(
+            "the session reported model {reported}, expected {}",
+            model.id()
+        )
+        .into()),
+        _ => Ok(()),
+    }
 }
 
 /// Credential for the agent session. Either kind works with an isolated home.
@@ -660,7 +696,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         &json!({
             "schema": "tokensave-agent-pilot/1", "task": task.id,
             "repository": task.repository, "revision": task.revision,
-            "snapshot_revision": snapshot_revision, "requested_model": MODEL,
+            "snapshot_revision": snapshot_revision, "requested_model": pilot.plan.model.id(),
             "prompt_sha256": hex::encode(Sha256::digest(task.prompt)),
             "claude_version": claude_version, "tokensave_version": tokensave_version,
             "grader_rustc": grader_rustc, "build": BuildInfo::current(), "hardware": HardwareInfo::collect(),
@@ -712,7 +748,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         return Err("instruction-isolation preflight failed; check API access, CLI version and managed settings".into());
     }
     let expected_version = pilot.expect_claude_version.as_deref();
-    check_session_version(expected_version, &preflight)?;
+    check_session_version(expected_version, pilot.plan.model, &preflight)?;
     for trial in schedule {
         if pilot.plan.total_budget().saturating_sub(charged) < pilot.plan.trial_budget() {
             return Err(
@@ -747,7 +783,7 @@ async fn run(mut pilot: Pilot) -> PilotResult<()> {
         charged = charged.saturating_add(metrics.charge(pilot.plan.trial_budget()));
         let mut answer_score = None;
         let mut test_score = None;
-        let version_check = check_session_version(expected_version, &metrics);
+        let version_check = check_session_version(expected_version, pilot.plan.model, &metrics);
         let outcome = if version_check.is_err() {
             HARNESS_ERROR
         } else if !metrics.finished() {
@@ -863,7 +899,7 @@ async fn run_agent(
             "--no-session-persistence",
             "--disable-slash-commands",
             "--model",
-            MODEL,
+            pilot.plan.model.id(),
             "--strict-mcp-config",
             "--mcp-config",
         ])
@@ -1102,13 +1138,39 @@ mod tests {
         assert!(check_claude_version(Some("2.1.354"), reported).is_ok());
         assert!(check_claude_version(Some("2.1.35"), reported).is_err());
 
+        let haiku = Model::Haiku45;
         let mut trace = Trace::default();
-        assert!(check_session_version(None, &trace).is_ok());
-        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
+        assert!(check_session_version(None, haiku, &trace).is_ok());
+        assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_err());
         trace.claude_version = Some("2.1.354".into());
-        assert!(check_session_version(Some("2.1.354"), &trace).is_ok());
+        assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_ok());
         trace.claude_version = Some("2.1.355".into());
-        assert!(check_session_version(Some("2.1.354"), &trace).is_err());
+        assert!(check_session_version(Some("2.1.354"), haiku, &trace).is_err());
+    }
+
+    #[test]
+    fn sessions_must_report_the_requested_model() {
+        let mut trace = Trace::default();
+        // A session that never started is judged by its outcome.
+        assert!(check_session_version(None, Model::Sonnet56, &trace).is_ok());
+        trace.model = Some("claude-haiku-4-5-20251001".into());
+        assert!(check_session_version(None, Model::Haiku45, &trace).is_ok());
+        assert!(check_session_version(None, Model::Sonnet56, &trace).is_err());
+        trace.model = Some("claude-sonnet-5-6".into());
+        assert!(check_session_version(None, Model::Sonnet56, &trace).is_ok());
+    }
+
+    #[test]
+    fn plans_default_to_haiku_and_record_the_model() {
+        let options = parse_plan(&[]).unwrap();
+        assert_eq!(options.model.id(), "claude-haiku-4-5-20251001");
+        assert_eq!(
+            serde_json::to_value(&options).unwrap()["model"],
+            "haiku-4-5"
+        );
+        let sonnet = parse_plan(&["--model", "sonnet-5-6"]).unwrap();
+        assert_eq!(sonnet.model.id(), "claude-sonnet-5-6");
+        assert!(parse_plan(&["--model", "opus"]).is_err());
     }
 
     #[cfg(unix)]
@@ -1142,6 +1204,7 @@ mod tests {
             seed: 948,
             trial_budget_cents: None,
             total_budget_cents: None,
+            model: Model::Haiku45,
         };
         let (schedule, reserved) = options.schedule().unwrap();
         assert_eq!(reserved, 105);

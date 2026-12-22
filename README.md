@@ -113,6 +113,11 @@ and one isolation preflight. It reserves 105 cents for the patch task, 154
 cents for each search task and 315 cents for each bug, feature or test-writing
 task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
+`--model sonnet-5-6` runs every call, including the preflight, with
+`claude-sonnet-5-6` instead of `claude-haiku-4-5-20251001`. The model is recorded in
+the plan and as `requested_model`. If a session reports a different model, the
+trial is a `harness_error` and the run stops. The default limits are set for
+Haiku 4.5, so raise them for Sonnet.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
 

@@ -100,7 +100,7 @@ pub(super) struct Trace {
     pub(super) timed_out: bool,
     pub(super) cost_usd: Option<f64>,
     pub(super) tokensave_calls: u64,
-    model: Option<String>,
+    pub(super) model: Option<String>,
     /// Version that the agent itself reports, so an update during a run shows.
     #[serde(default)]
     pub(super) claude_version: Option<String>,
