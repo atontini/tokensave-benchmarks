@@ -525,10 +525,10 @@ fn check_claude_version(expected: Option<&str>, reported: &str) -> PilotResult<(
 }
 
 /// Checks the version that a session itself reported, because an updater can
-/// replace the program after the check at startup.
-/// Checks the Claude Code version and that the session used the requested
-/// model, so that a renamed or substituted model stops the run. A session
-/// that never started reports no model and is judged by its outcome.
+/// replace the program after the check at startup. Also checks that the
+/// session used the requested model, so that a substituted model stops the
+/// run. A session that finished must report its model. One that failed
+/// before reporting a model is judged by its outcome.
 fn check_session_version(expected: Option<&str>, model: Model, trace: &Trace) -> PilotResult<()> {
     check_claude_version(
         expected,
@@ -537,6 +537,11 @@ fn check_session_version(expected: Option<&str>, model: Model, trace: &Trace) ->
     match trace.model.as_deref() {
         Some(reported) if reported != model.id() => Err(format!(
             "the session reported model {reported}, expected {}",
+            model.id()
+        )
+        .into()),
+        None if trace.finished() => Err(format!(
+            "the session finished without reporting a model, expected {}",
             model.id()
         )
         .into()),
@@ -1151,8 +1156,14 @@ mod tests {
     #[test]
     fn sessions_must_report_the_requested_model() {
         let mut trace = Trace::default();
-        // A session that never started is judged by its outcome.
+        // A session that failed before reporting a model is judged by its outcome.
+        assert!(!trace.finished());
         assert!(check_session_version(None, Model::Sonnet56, &trace).is_ok());
+        // A finished session must report one.
+        trace.exit_ok = true;
+        trace.success_result = true;
+        assert!(trace.finished());
+        assert!(check_session_version(None, Model::Sonnet56, &trace).is_err());
         trace.model = Some("claude-haiku-4-5-20251001".into());
         assert!(check_session_version(None, Model::Haiku45, &trace).is_ok());
         assert!(check_session_version(None, Model::Sonnet56, &trace).is_err());

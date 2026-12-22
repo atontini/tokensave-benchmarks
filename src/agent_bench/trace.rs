@@ -104,7 +104,7 @@ pub(super) struct Trace {
     /// Version that the agent itself reports, so an update during a run shows.
     #[serde(default)]
     pub(super) claude_version: Option<String>,
-    success_result: bool,
+    pub(super) success_result: bool,
     connected: Option<bool>,
     visible_tokensave_tools: usize,
     tool_search: bool,
