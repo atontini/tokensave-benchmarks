@@ -11,6 +11,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **`helix-undo-branch-test` removed.** It passed 1 of 12 trials in three
+  calibrations (#60, #62, #64), and in every failing trial that compiled the
+  agent's tests already failed with the fix in place, so it could not compare
+  the arms. The test-writing grader and its tests stay (Refs #52).
 - **Clearer prompts for the new Helix tasks.** After two calibrations (#60, #62) in
   which 1 of 16 trials passed, `helix-short-hex` now states that a theme must never
   panic on a malformed color, including one with non-ASCII characters, which a

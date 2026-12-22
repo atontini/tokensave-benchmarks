@@ -110,8 +110,7 @@ leaves that flag out and the manifest records it. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for each search task and 315 cents for each bug, feature or test-writing
-task. Set
+cents for each search task and 315 cents for each bug or feature task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 The cap uses the agent's estimated cost. A missing cost counts as the full
 trial cap when deciding whether to schedule another trial.
@@ -128,9 +127,8 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 | `helix-short-hex` | `helix` | Implement shorthand hexadecimal theme colors, a real upstream feature that spans two files | Held-out Cargo tests |
-| `helix-undo-branch-test` | `helix` | Write a regression test for a fixed bug in the undo tree | The agent's tests pass with the upstream fix and fail without it |
 
-For the search, bug, feature and test-writing tasks, the TokenSave arms get only the
+For the search, bug and feature tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
 answer is `wrong_answer`. `helix-field-impact` counts as a search task. The places it
@@ -165,13 +163,15 @@ tests, and `failed_held_out` names the held-out tests that failed. The held-out 
 run separately from the regression tests, so a regression test with the same name is
 never counted as a held-out failure. A name is kept
 only if every part of it is a function or module in the task's held-out file, so
-the records hold no names chosen by the agent. For the test-writing task, `fixed`
+the records hold no names chosen by the agent. For a test-writing task, `fixed`
 and `reverted` hold the counts of the agent's tests with and without the fix, and
 no test names. When a test binary exits without a libtest summary, for example
 after an abort, that run has no counts, which is different from a reported zero.
 Records written before this field existed have no `test_score`.
 
-The test-writing task starts from an upstream fix instead of its parent. The
+The runner also has a grader for test-writing tasks. No task uses it now:
+`helix-undo-branch-test` was removed after it passed 1 of 12 calibration trials
+(#60, #62, #64). A test-writing task starts from an upstream fix instead of its parent. The
 agent adds new `.rs` files directly in the `tests/` directory of the crate and
 changes nothing else. The grader runs only those files, first at the pinned
 revision and then with the fix reverted by a stored patch. The trial is a `pass`
@@ -188,8 +188,8 @@ not that they cover the code. A test that inspected the source text instead of
 its behavior could also pass.
 
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
-and 22 cents for each search task, and 40 turns and 45 cents for each bug,
-feature or test-writing task. Set `--max-turns` on `run` to change
+and 22 cents for each search task, and 40 turns and 45 cents for each bug or
+feature task. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
