@@ -33,7 +33,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **Agent pilot rerun under strict isolation.** Publish 20 repetitions of the Helix caller search with
   8.0.0-rc.8 and native tools in the sandbox. The saving of the unverified run remains: cost ratio 0.52
   (0.43 to 0.63), 20 of 20 passes in both arms. The release threshold of this task, which is derived
-  from all runs, rises from 1.27 to 1.32 (Refs #104, #52).
+  from the guided main runs that do not compare releases, rises from 1.27 to 1.32. This changes the
+  interrupted rc.8 pilot from inconclusive to no regression shown (Refs #104, #52).
 - **Agent pilot isolation.** Bubblewrap and Landlock now confine agent sessions, their TokenSave
   server and graded code to their own trial. Before, the TokenSave arms could query any indexed
   project through `graph_root`, and code in a patch ran with all of the operator's rights. The

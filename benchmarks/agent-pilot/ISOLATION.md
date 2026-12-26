@@ -252,7 +252,8 @@ tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guide
   --tokensave /path/to/tokensave --out hex-sonnet.jsonl
 ```
 
-Then the latest main run of each search task, at most $83.64 (earlier $21.90):
+Then the latest main run of each search task. Without the repeated one, at most $74.62 (earlier
+$19.29):
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
@@ -265,8 +266,6 @@ Then the latest main run of each search task, at most $83.64 (earlier $21.90):
 ```sh
 tokensave-bench agent run --task source-reader-callers --arms baseline,tokensave_guided \
   --repetitions 20 --total-budget-cents 902 --tokensave /path/to/tokensave --out core.jsonl
-tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
-  --repetitions 20 --total-budget-cents 902 --tokensave /path/to/tokensave --out helix.jsonl
 tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
   --model sonnet-5-6 --repetitions 20 --trial-budget-cents 70 --total-budget-cents 2870 \
   --tokensave /path/to/tokensave --out helix-sonnet.jsonl

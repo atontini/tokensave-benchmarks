@@ -1,7 +1,7 @@
 # Helix caller search with 8.0.0-rc.8 under strict isolation, 20 repetitions, 2026-12-27
 
-Does the saving published for rc.8 on `helix-home-path-callers` remain when nothing outside a trial
-is in reach? This repeats the native and rc.8 arms of the
+Does the saving published for rc.8 on `helix-home-path-callers` remain when the known leaks are
+closed? This repeats the native and rc.8 arms of the
 [run of 2026-12-24](../2026-12-24-release-rc8), whose isolation was not verified (Refs #104, #52).
 The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/104#issuecomment-8106247499)
 was posted before any paid call.
@@ -60,13 +60,21 @@ programs are byte-identical.
 The conclusion does not change. This gives no sign that a leak produced the earlier saving, but it
 does not show what the earlier agents did.
 
-**Most failed reads fit parameters that the tool does not have.** Outside the sandbox, on a copy of
-the same Helix revision, rc.8 rejects a `tokensave_read` with `offset` and `limit`, the names of
-Claude Code's own `Read`, with a message of 305 bytes. 31 of the 32 failures have 305, 306 or 316
-bytes, which is what this message has with other names of a similar length. The records keep no
-arguments or messages, so the names that the agents used are not known. The earlier runs without the
-sandbox have failures of similar sizes, 299 to 316 bytes, so the sandbox does not explain them. Whether they made
-the trials more expensive was not tested.
+**The sandbox does not explain the failed reads.** `tokensave_read` is one of the tools that Claude
+Code loads only after a tool search:
+
+| rc.8 trials | 2026-12-24 | 2026-12-27 |
+|---|---:|---:|
+| Read before any tool search: trials with failed reads | 7 of 7 | 8 of 8 |
+| Tool search before the first read: trials with failed reads | 0 of 9 | 0 of 7 |
+| No read | 4 | 5 |
+
+The likely cause is that agents called the tool without its schema and guessed the parameters of
+Claude Code's own `Read`. rc.8 rejects unknown names. Outside the sandbox, on a copy of the same Helix
+revision, the message for `offset` and `limit` has 305 bytes. With `file_path` added it would have 316.
+Of the 32 failures, 8 have 305 bytes and 19 have 316. The other five have 306 (four) and 92 bytes and
+are not explained. The records keep no arguments or messages, so this is not proven. Whether the
+failures made the trials more expensive was not tested.
 
 ## Limits
 
@@ -77,8 +85,11 @@ the trials more expensive was not tested.
 - A session still has the network and could open connections ([what is left](../../ISOLATION.md#what-is-left)).
 - Costs are Claude Code's estimates. Times come from a machine in light use: no builds ran during the
   trials, and one short offline report ran at the start.
-- `agent releases` derives its thresholds from every guided main run. With this one, the threshold of
-  this task rises from 1.27 to 1.32. The comparison of rc.8 with rc.7 was decided with 1.27.
+- `agent releases` derives its thresholds from the guided arm of main runs that do not compare
+  releases. With this one, the threshold of this task rises from 1.27 to 1.32 for 20 pairs. The
+  interrupted rc.8 pilot (6 pairs, threshold 1.67 to 1.80) changes from inconclusive to no regression
+  shown, without new data on that comparison. The main comparison of rc.8 with rc.7 was decided with
+  1.27 and keeps its verdict.
 
 ## Calibration
 
