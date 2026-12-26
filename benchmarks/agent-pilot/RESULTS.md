@@ -57,6 +57,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided vs Baseline | 20 | 18 vs 16 | 0.661 | 0.688 | 0.28 (0.25 to 0.33) | lower | 0.20 (0.16 to 0.26) | 0.35 (0.30 to 0.41) | 0.41 (0.35 to 0.47) |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Previous release vs Baseline | 20 | 19 vs 16 | 0.342 | 0.375 | 0.31 (0.24 to 0.39) | lower | 0.21 (0.15 to 0.31) | 0.41 (0.33 to 0.53) | 0.46 (0.37 to 0.57) |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided vs Previous release | 20 | 18 vs 19 | 1.000 | 1.000 | 0.93 (0.71 to 1.21) | no difference shown | 0.95 (0.64 to 1.40) | 1.02 (0.80 to 1.30) | 1.04 (0.84 to 1.28) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.52 (0.43 to 0.63) | lower | 0.34 (0.24 to 0.49) | 0.52 (0.42 to 0.65) | 0.61 (0.50 to 0.75) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -92,6 +93,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Baseline | 16 of 20 | 3 `agent_failed`, 1 `malformed_answer`, 16 `pass` | n/a | $3.498 | $0.219 | 614,427 | 31.0 | 30.0 | 64.2 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Guided | 18 of 20 | 2 `malformed_answer`, 18 `pass` | 20 of 20 | $1.021 | $0.057 | 120,530 | 13.5 | 0.0 | 24.2 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | Previous release | 19 of 20 | 1 `agent_failed`, 19 `pass` | 20 of 20 | $1.208 | $0.064 | 121,709 | 14.0 | 0.0 | 25.2 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.826 | $0.091 | 273,240 | 14.5 | 13.5 | 42.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.973 | $0.049 | 88,454 | 7.5 | 0.0 | 24.2 |
 
 ## Pilots
 
@@ -219,6 +222,8 @@ These check a task and its limits. They do not compare the arms.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Baseline | 2 of 2 | 2 `pass` | n/a | $0.348 | $0.174 | 638,492 | 26.5 | 25.5 | 66.8 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Guided | 2 of 2 | 2 `pass` | 2 of 2 | $0.157 | $0.079 | 249,214 | 22.0 | 4.5 | 36.5 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | Previous release | 2 of 2 | 2 `pass` | 2 of 2 | $0.200 | $0.100 | 375,162 | 21.0 | 13.5 | 46.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.135 | $0.135 | 428,527 | 19.0 | 18.0 | 60.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.048 | n/a | 64,810 | 9.0 | 0.0 | n/a |
 
 ## Notes on single runs
 
@@ -309,6 +314,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-home-path-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | no | no | TokenSave arms | no | n/a | not verified |
 | `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers-calibration` | no | no | TokenSave arms | no | n/a | not verified |
 | `source-reader-callers` | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | no | no | TokenSave arms | no | n/a | not verified |
+| `helix-home-path-callers` | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

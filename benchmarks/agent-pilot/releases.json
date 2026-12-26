@@ -12,10 +12,10 @@
     {
       "task": "helix-home-path-callers",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 40,
-      "log_cost_deviation": 0.2616288565327643,
+      "trials": 60,
+      "log_cost_deviation": 0.2986906662436735,
       "pairs": 20,
-      "cost_ratio": 1.274808320223132
+      "cost_ratio": 1.319416761861322
     },
     {
       "task": "helix-home-path-callers",
@@ -84,7 +84,7 @@
         "low": 0.9782000731588862,
         "high": 1.3829488475221179
       },
-      "cost_threshold": 1.274808320223132,
+      "cost_threshold": 1.319416761861322,
       "cost_result": "inconclusive",
       "note": "Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for."
     },
@@ -105,8 +105,8 @@
         "low": 0.5240299066717387,
         "high": 1.752111509093597
       },
-      "cost_threshold": 1.674338773174301,
-      "cost_result": "inconclusive",
+      "cost_threshold": 1.8011609564024902,
+      "cost_result": "no_regression_shown",
       "note": "Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run."
     },
     {
@@ -126,7 +126,7 @@
         "low": 0.7600651404056823,
         "high": 1.12246348564287
       },
-      "cost_threshold": 1.274808320223132,
+      "cost_threshold": 1.319416761861322,
       "cost_result": "no_regression_shown"
     },
     {
