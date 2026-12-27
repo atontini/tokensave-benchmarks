@@ -56,3 +56,4 @@ thresholds.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | 40 | 0.24 | 1.25 |
 | `source-reader-callers` | Haiku 4.5 | 40 | 0.30 | 1.32 |
 | `undecided-calls` | Haiku 4.5 | 32 | 0.25 | 1.26 |
+| `worktree-config` | Haiku 4.5 | 20 | 0.27 | 1.28 |

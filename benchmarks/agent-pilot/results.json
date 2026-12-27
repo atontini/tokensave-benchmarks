@@ -6400,6 +6400,142 @@
           "wall_with_index": null
         }
       ]
+    },
+    {
+      "file": "results/2026-12-27-worktree-config-rc9/calibration.jsonl",
+      "kind": "calibration",
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1848664,
+          "estimated_cost_per_pass_usd": 0.1848664,
+          "median_input_tokens": 537907.0,
+          "median_turns": 14.0,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 44.689
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.1326431,
+          "estimated_cost_per_pass_usd": 0.1326431,
+          "median_input_tokens": 477954.0,
+          "median_turns": 18.0,
+          "median_native_retrieval_calls": 12.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 54.971
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-27-worktree-config-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "worktree-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 4.5436559,
+          "estimated_cost_per_pass_usd": 0.227182795,
+          "median_input_tokens": 670930.5,
+          "median_turns": 15.5,
+          "median_native_retrieval_calls": 13.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 54.1555
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 2.8217255999999997,
+          "estimated_cost_per_pass_usd": 0.14108627999999998,
+          "median_input_tokens": 473948.5,
+          "median_turns": 21.0,
+          "median_native_retrieval_calls": 8.0,
+          "median_tokensave_calls": 8.0,
+          "median_passed_wall_seconds": 59.5265
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.6179140043673323,
+            "low": 0.526276742664231,
+            "high": 0.7255074865371253
+          },
+          "input_tokens": {
+            "mean": 0.6879988190545508,
+            "low": 0.5436752559380286,
+            "high": 0.8706343903839742
+          },
+          "wall": {
+            "mean": 1.1219158057257035,
+            "low": 0.9855777940925439,
+            "high": 1.2771138744010355
+          },
+          "wall_with_index": {
+            "mean": 1.2004932968569317,
+            "low": 1.0570505478392185,
+            "high": 1.3634013612162992
+          }
+        }
+      ]
     }
   ]
 }

@@ -458,6 +458,7 @@ and any repetition that the run's report left out, with the reason. The command 
 record file under `results/` is not listed, is listed twice or has no trials, and a test fails if the generated files are stale.
 Runs are never pooled, and calibrations are not compared.
 
+[`AGGREGATE.md`](benchmarks/agent-pilot/AGGREGATE.md) combines eight tasks into one mix.
 For decisions on future main runs, use the [paired inference protocol](benchmarks/agent-pilot/INFERENCE.md).
 The command reads records offline and leaves the published summaries unchanged.
 
