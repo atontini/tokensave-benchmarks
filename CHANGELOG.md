@@ -30,6 +30,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Sixth agent pilot rerun under strict isolation.** Publish 20 repetitions of the caller search
+  `helix-home-path-callers` with Sonnet 5.6, 8.0.0-rc.8 and native tools in the sandbox. The saving of the
+  unverified run remains (cost ratio 0.63, 0.58 to 0.69), with 20 of 20 passes in both arms. With index
+  preparation, no difference in time is shown. The release threshold of this task and model moves from
+  1.16 to 1.19 (Refs #104, #52).
 - **Fifth agent pilot rerun under strict isolation.** Publish 20 repetitions of the feature task
   `helix-short-hex` with Sonnet 5.6, 8.0.0-rc.8 and native tools in the sandbox. By the rule fixed before
   the run, TokenSave costs more on this task, as in the unverified run (ratio 1.14, 1.01 to 1.28), but

@@ -3,6 +3,9 @@
 > **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
 > No record shows that one did, and the records cannot rule it out. See
 > [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated in the sandbox on 2026-12-27** with
+> [8.0.0-rc.8](../2026-12-27-helix-sonnet-isolated-rc8): the saving holds, cost ratio 0.63 (0.58 to 0.69).
 
 The Helix caller search of the [isolated Haiku 4.5 run](../2026-12-21-helix-home-path-callers-isolated-20),
 repeated with `claude-sonnet-5-6` as a second model tier (Refs #3, #52). The task, grader,

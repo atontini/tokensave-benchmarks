@@ -62,6 +62,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided vs Baseline | 16 | 9 vs 10 | 1.000 | 1.000 | 0.75 (0.58 to 0.97) | lower | 0.80 (0.57 to 1.12) | 0.92 (0.75 to 1.14) | 0.96 (0.78 to 1.18) |
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided vs Baseline | 20 | 3 vs 5 | 0.695 | 0.727 | 0.95 (0.77 to 1.16) | no difference shown | 1.31 (0.88 to 1.93) | n/a | n/a |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.14 (1.01 to 1.28) | higher | 1.70 (1.45 to 1.99) | 1.12 (0.99 to 1.28) | 1.24 (1.10 to 1.40) |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.63 (0.58 to 0.69) | lower | 1.03 (0.97 to 1.10) | 0.73 (0.69 to 0.77) | 0.98 (0.93 to 1.03) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -107,6 +108,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided | 3 of 20 | 16 `check_failed`, 1 `grader_compile_failed`, 3 `pass` | 20 of 20 | $3.133 | $1.044 | 545,123 | 20.5 | 14.0 | 122.1 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | Baseline | 20 of 20 | 20 `pass` | n/a | $2.132 | $0.107 | 48,362 | 12.0 | 6.0 | 31.3 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.424 | $0.121 | 86,006 | 13.5 | 5.0 | 34.0 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.272 | $0.064 | 33,750 | 7.0 | 6.0 | 13.7 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.817 | $0.041 | 34,766 | 4.0 | 0.0 | 9.5 |
 
 ## Pilots
 
@@ -247,6 +250,8 @@ These check a task and its limits. They do not compare the arms.
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `calibration` | Guided | 0 of 1 | 1 `check_failed` | 1 of 1 | $0.222 | n/a | 989,131 | 30.0 | 24.0 | n/a |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.115 | $0.115 | 49,015 | 12.0 | 6.0 | 30.9 |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.162 | $0.162 | 111,197 | 17.0 | 7.0 | 34.8 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.086 | $0.086 | 45,756 | 7.0 | 6.0 | 13.7 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.067 | $0.067 | 33,434 | 4.0 | 0.0 | 9.9 |
 
 ## Notes on single runs
 
@@ -349,6 +354,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-short-hex` | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | no | no | no | no | n/a | no known leak |
 | `helix-short-hex` | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
 | `helix-short-hex` | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

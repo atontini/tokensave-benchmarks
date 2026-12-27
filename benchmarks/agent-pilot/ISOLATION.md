@@ -225,8 +225,8 @@ and run no code.
 
 ### Runs to repeat
 
-**Five were repeated on 2026-12-27,** with rc.8, and with Haiku 4.5 unless noted. Both savings on
-caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
+**Six were repeated on 2026-12-27,** with rc.8, and with Haiku 4.5 unless noted. All three savings
+on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
 feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the
 rerun), both as before:
@@ -238,6 +238,7 @@ rerun), both as before:
 | [`undecided-calls`](results/2026-12-27-undecided-calls-isolated-rc8) | 0.88 (0.69 to 1.13) | 0.75 (0.58 to 0.97) | 10 and 9 of 16 (8 and 8 before) | $8.73 |
 | [`helix-short-hex`](results/2026-12-27-helix-short-hex-isolated-rc8), Haiku | 1.01 (0.88 to 1.17) | 0.95 (0.77 to 1.16) | 5 and 3 of 20 (4 and 6 before) | $11.49, with an interrupted start |
 | [`helix-short-hex`](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), Sonnet 5.6 | 1.10 (1.03 to 1.19) | 1.14 (1.01 to 1.28) | 20 and 20 of 20 | $5.07 |
+| [`helix-home-path-callers`](results/2026-12-27-helix-sonnet-isolated-rc8), Sonnet 5.6 | 0.67 (0.59 to 0.76) | 0.63 (0.58 to 0.69) | 20 and 20 of 20 | $2.42 |
 
 **Every main run with the held-out tests in reach is now repeated. The other affected runs below
 were not started. Each one costs money.** The commands use the current release, so the results
@@ -245,21 +246,18 @@ replace the old ones and must not be pooled with them. "At most" is the limit th
 enforces, with the setup check. "Earlier" is the estimated cost of the published trials of these
 arms.
 
-First, the latest main run of each search task. Without the repeated ones, at most $65.60 (earlier
-$14.77):
+First, the latest main run of each search task. Without the repeated ones, at most $36.90 (earlier
+$12.57):
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
 | `2026-12-24-release-rc8`, `source-reader-callers` (**repeated**) | $9.02 | $4.52 |
 | `2026-12-24-release-rc8`, `helix-home-path-callers` (**repeated**) | $9.02 | $2.61 |
-| `2026-12-22-helix-home-path-callers-sonnet-20` | $28.70 | $2.20 |
+| `2026-12-22-helix-home-path-callers-sonnet-20` (**repeated**) | $28.70 | $2.20 |
 | `2026-12-22-helix-field-impact-20` | $18.45 | $7.19 |
 | `2026-12-22-ripgrep-loop-error-impact-20` | $18.45 | $5.38 |
 
 ```sh
-tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
-  --model sonnet-5-6 --repetitions 20 --trial-budget-cents 70 --total-budget-cents 2870 \
-  --tokensave /path/to/tokensave --out helix-sonnet.jsonl
 tokensave-bench agent run --task helix-field-impact --arms baseline,tokensave_guided \
   --repetitions 20 --trial-budget-cents 45 --total-budget-cents 1845 \
   --tokensave /path/to/tokensave --out impact.jsonl
