@@ -3,6 +3,9 @@
 > **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
 > No record shows that one did, and the records cannot rule it out. See
 > [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated on 2026-12-27** in the sandbox with rc.9: again no cost difference is shown, and 9 against 8
+> of 20 trials passed. See the [new run](../2026-12-27-helix-field-impact-rc9).
 
 The first main run of `helix-field-impact` (Refs #3, #52). The agent reads Helix without
 changing it and answers an impact question. A small options struct in `helix-tui` gains a

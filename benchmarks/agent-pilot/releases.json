@@ -4,10 +4,10 @@
     {
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 20,
-      "log_cost_deviation": 0.27685340958930393,
+      "trials": 40,
+      "log_cost_deviation": 0.31436738484003846,
       "pairs": 20,
-      "cost_ratio": 1.29294745751517
+      "cost_ratio": 1.3387522741345177
     },
     {
       "task": "helix-home-path-callers",

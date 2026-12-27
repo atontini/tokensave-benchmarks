@@ -5694,6 +5694,210 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-27-helix-field-impact-rc9/calibration-30-turns.jsonl",
+      "kind": "calibration",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "note": "Used 30 turns instead of the planned 40. Not pooled with the complete run.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.25524139999999995,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 995587.0,
+          "median_turns": 28.0,
+          "median_native_retrieval_calls": 27.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0801878,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 203624.0,
+          "median_turns": 11.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 9.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-27-helix-field-impact-rc9/stopped-30-turns.jsonl",
+      "kind": "pilot",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "note": "Stopped during trial 3 of 40, because it used 30 turns instead of the planned 40. Not pooled with the complete run.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1062583,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 218267.0,
+          "median_turns": 11.0,
+          "median_native_retrieval_calls": 10.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.13849160000000002,
+          "estimated_cost_per_pass_usd": 0.13849160000000002,
+          "median_input_tokens": 384244.0,
+          "median_turns": 28.0,
+          "median_native_retrieval_calls": 4.0,
+          "median_tokensave_calls": 22.0,
+          "median_passed_wall_seconds": 58.62
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 1,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 0,
+          "treatment_passed": 1,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 1,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-27-helix-field-impact-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "helix-field-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 8,
+          "outcomes": {
+            "pass": 8,
+            "wrong_answer": 12
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.7609606000000007,
+          "estimated_cost_per_pass_usd": 0.4701200750000001,
+          "median_input_tokens": 691639.5,
+          "median_turns": 24.0,
+          "median_native_retrieval_calls": 23.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 86.59100000000001
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 9,
+          "outcomes": {
+            "agent_failed": 3,
+            "pass": 9,
+            "wrong_answer": 8
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 3.7678882000000002,
+          "estimated_cost_per_pass_usd": 0.4186542444444445,
+          "median_input_tokens": 712368.5,
+          "median_turns": 30.5,
+          "median_native_retrieval_calls": 8.5,
+          "median_tokensave_calls": 21.5,
+          "median_passed_wall_seconds": 94.577
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 8,
+          "treatment_passed": 9,
+          "only_reference_passed": 4,
+          "only_treatment_passed": 5,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.9850258923772043,
+            "low": 0.8252299559157185,
+            "high": 1.1757644056641623
+          },
+          "input_tokens": {
+            "mean": 1.0842407795072355,
+            "low": 0.7617953565639786,
+            "high": 1.5431678046041333
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
     }
   ]
 }
