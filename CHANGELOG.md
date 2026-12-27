@@ -194,6 +194,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Cost of an unused TokenSave.** `build-lock-package-fields`, a task without code search, with 8.0.0-rc.9
+  and Haiku 4.5 in the sandbox, 20 repetitions. Unused, the tools add 2,521 input tokens to the first model
+  call, and with the rules 2,944. Later calls read them from the cache. No cost difference is shown (1.06,
+  0.87 to 1.29, and 0.99, 0.83 to 1.19). The report proposes a regression budget (Refs #106, #52).
 - **Rust module of the instruction benchmark in the sandbox.** Repeated with Haiku 4.5, 5 repetitions,
   without TokenSave. Split instruction files again cost less than one large file (0.42, 0.35 to 0.51),
   and all 10 trials passed. This completes the list of runs to repeat in `ISOLATION.md` (Refs #104, #26).

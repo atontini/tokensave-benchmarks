@@ -337,5 +337,13 @@
   {
     "file": "results/2026-12-27-instructions-module-isolated/trials.jsonl",
     "kind": "pilot"
+  },
+  {
+    "file": "results/2026-12-27-connected-unused-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-connected-unused-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]
