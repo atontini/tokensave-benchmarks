@@ -59,7 +59,7 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 
 CI also runs [`tokio-sleep.json`](tokio-sleep.json), three checks on the calls of Tokio's `sleep`
 functions, with `--corpus` and its own
-[baseline](tokio-sleep-baseline-8.0.0-rc.8.json).
+[baseline](tokio-sleep-baseline-8.0.0-rc.9.json).
 
 | | `tokio` | `rust-library` |
 | --- | --- | --- |

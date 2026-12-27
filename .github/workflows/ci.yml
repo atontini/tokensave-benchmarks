@@ -29,8 +29,7 @@ jobs:
       matrix:
         # One entry per language corpus that is cheap enough for every pull
         # request. Each baseline is tied to the binary it was recorded with.
-        # Java is not listed: its baseline needs a tokensave-core main build
-        # and each Kafka index build takes about 130 s (see
+        # Java is not listed: each Kafka index build takes about 130 s (see
         # benchmarks/java/README.md).
         include:
           - language: abap

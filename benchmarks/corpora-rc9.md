@@ -45,51 +45,61 @@ version since then.
   rank the languages.
 - **A link counts as wrong** if it does not match the source, or if its caller or target is missing from the graph.
   One missing function can therefore make several checks wrong.
-- **Files:** rc.9 leaves out no file that the baselines had indexed. In Spring, it also indexes the 60 files under
+- **Rust has three more checks** on Tokio's `sleep` functions, with their own report and baseline. rc.9 passes them.
+- **Files:** rc.9 leaves out no file that the baselines had indexed. Files that were already missing, such as a very
+  large test file in Kafka, are listed in the baselines. In Spring, it also indexes the 60 files under
   directories such as `target` and `vendor` that the older build skipped.
 
 ## What rc.9 fixes
 
 - **C++:** calls to overloads and to functions in a namespace, a header or another class (9 checks in OpenCV), and
   one answer about templates in LLVM.
-- **Python:** functions, modules and base classes imported under another name, and calls to the standard library
-  that were linked to a local method.
+- **Python:** functions, modules and base classes imported under another name, a function that a package exports
+  again, and one call to the standard library that was linked to a local method.
 - **Rust:** items declared inside a macro call, and an iterator method that was linked to an unrelated type.
 - **C:** functions in the Linux kernel whose definition uses a macro.
 - **JavaScript:** class expressions and a base class loaded with `require`.
 - **C#:** one answer about the callers of an extension method.
 
-Lua, PHP, Ruby, Scala, Swift, Dart, Go, Kotlin, TypeScript and Bash give the same answers as with rc.8.
+Lua, PHP, Ruby, Scala, Swift, Dart, Go, Kotlin, TypeScript and Bash: the same checks are right and wrong as with rc.8.
 
 ## The new wrong answer
 
-`exec_cargo_with_args` in `library/compiler-builtins/crates/symcheck/src/main.rs` calls
-`std::process::Command::new`. rc.8 links the call to `library/std/src/process.rs`, and rc.9 has no link.
+Reported as [core#159](https://github.com/tokensave-dev/tokensave-core/issues/159), with a small example that shows the
+same difference between rc.8 and rc.9.
 
-The likely cause is the fix that keeps calls to the standard library from linking to unrelated crates
-([core#136](https://github.com/tokensave-dev/tokensave-core/issues/136)). `tokensave-core` treats `std`, `core` and
-`alloc` as code outside the repository. In the Rust repository, they are inside. Other projects have no such source,
-so the effect should be limited to repositories that contain the standard library. The same fix also removes a wrong
-link in this corpus, from `any` on an iterator to a method of a SIMD type.
+`exec_cargo_with_args` in `library/compiler-builtins/crates/symcheck/src/main.rs` calls
+`Command::new`, imported from `std::process`. rc.8 links the call to `library/std/src/process.rs`, and rc.9 has no link.
+
+The cause is the fix that keeps calls to the standard library from linking to unrelated crates
+([core#136](https://github.com/tokensave-dev/tokensave-core/issues/136)). Since then, a call can only link to another
+crate if `Cargo.toml` names it as a dependency. Every crate can use `std` without naming it, so the link is lost where
+`std` is part of the repository. In the small example, the link comes back when the dependency is declared. This effect
+should be limited to repositories that contain the standard library. The same fix also removes a wrong link in this
+corpus, from `any` on an iterator to a method of a SIMD type.
 
 ## What is still wrong
 
-The remaining 137 wrong answers in the 16 languages follow a few patterns:
+The remaining 137 wrong answers in the 16 languages follow some common patterns:
 
 - **Functions with the same name:** overloads chosen by argument count, type or label in C#, C++, Kotlin, Scala and Swift
 - **Interfaces, traits, mixins and extensions,** for example in Go, Dart, Kotlin, PHP, Scala and Swift
 - **Names that are renamed or passed on** by an import or an export, in Kotlin, PHP, Rust, Scala and TypeScript
+- **Calls to outside code that link to a local function with the same name,** such as `append` on a Python list or `Map`
+  in TypeScript: 7 checks in Python, Go, TypeScript, Rust and Kotlin
+- **`require` with destructuring** in JavaScript, macros in Rust, and named constructors in Dart
 - **Methods on `self`** and on tables in Lua, and static and parent calls in PHP
 
 The README of each language explains its cases.
 
 ## What CI checks now
 
-The `corpus-regression` job uses rc.9 and the new `baseline-8.0.0-rc.9.json` files, also for ABAP. If a fixed answer
-becomes wrong again with the pinned build or a changed corpus, the job fails. It tests a published binary, so a change
+The `corpus-regression` job uses rc.9 and the new `baseline-8.0.0-rc.9.json` files, also for ABAP. The job fails
+if an answer that is right today becomes wrong in a repository that CI runs. Those hold 18 of the 32 fixes and all 8 of
+ABAP. Django, Linux, Roslyn, LLVM, the Rust standard library and Java hold the others and are too large for every pull
+request. The job tests a published binary, so a change
 in `tokensave-core` is only caught when that binary is updated or when somebody runs the corpora on a development
-build ([core#138](https://github.com/tokensave-dev/tokensave-core/issues/138)). CI leaves out Java and some of the
-large repositories, as before. The older baselines stay in place.
+build ([core#138](https://github.com/tokensave-dev/tokensave-core/issues/138)). The older baselines stay in place.
 
 ## Limits
 
@@ -111,3 +121,6 @@ tokensave-bench corpus --language <language> --external-bin <rc.9> --features fu
   --extraction-mode subprocess --lockfile <Cargo.lock of rc.9> --rustc-version 1.100.1 \
   --baseline benchmarks/<language>/baseline-8.0.0-rc.8.json --output report.json
 ```
+
+ABAP and Java used their older baselines. Large repositories ran alone with `--only <key>`, and the `sleep` checks need
+`--corpus benchmarks/rust/tokio-sleep.json`.
