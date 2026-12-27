@@ -1,0 +1,38 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "d20db9164347bb3cffb851eb1f89dbc5090c8a91bfd0decd44932a54f09db1e9",
+  "known_misses": {
+    "laravel": {
+      "edges": [
+        "static-call",
+        "static-call-by-class-alias",
+        "static-trait-method-by-class-alias",
+        "renamed-trait-method",
+        "parent-call-to-grandparent",
+        "parent-class-by-alias-with-same-name",
+        "interface-by-alias-with-same-name"
+      ],
+      "queries": [
+        "static-method-callers",
+        "interface-implementations"
+      ]
+    },
+    "symfony": {
+      "edges": [
+        "parent-call",
+        "parent-class-by-alias-with-same-name",
+        "parent-call-by-alias",
+        "static-call",
+        "enum-method-on-returned-value",
+        "renamed-trait-method",
+        "method-on-typed-promoted-property",
+        "method-on-typed-property"
+      ],
+      "queries": [
+        "method-callers",
+        "interface-implementations"
+      ]
+    }
+  }
+}

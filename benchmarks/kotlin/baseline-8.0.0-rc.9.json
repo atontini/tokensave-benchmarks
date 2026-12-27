@@ -1,0 +1,28 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "a291489b15289f2fcd3080773fdca51631329910f238a85a34757384e317b58e",
+  "known_misses": {
+    "kotlin": {
+      "edges": [
+        "companion-function",
+        "extension-overload-by-named-argument",
+        "extension-by-type-of-property",
+        "import-alias",
+        "call-outside-corpus-not-function-with-same-name"
+      ]
+    },
+    "coroutines": {
+      "edges": [
+        "import-alias",
+        "import-alias-not-function-with-that-name",
+        "other-import-alias",
+        "member-with-name-of-extension",
+        "extension-by-receiver",
+        "overload-by-named-argument",
+        "overload-by-named-argument-not-other",
+        "interface-in-same-file"
+      ]
+    }
+  }
+}

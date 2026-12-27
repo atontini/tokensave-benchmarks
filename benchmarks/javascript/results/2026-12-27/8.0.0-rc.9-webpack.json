@@ -1,0 +1,435 @@
+{
+  "schema": 3,
+  "language": "javascript",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "eed797dc3507f683ececf27d1cea48ced952bd3746d50af5b2a7f9966eb9cfa8",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "webpack": {
+      "commit": "9d255a25500af0f0744be3af100287a9ed051ef2",
+      "paths": [
+        "lib",
+        "examples"
+      ],
+      "index": {
+        "seconds": 7.415050806,
+        "peak_process_rss_kib": 163652,
+        "database_bytes": 71467008,
+        "javascript_tracked_files": 1432,
+        "javascript_indexed_files": 1382,
+        "javascript_missing_files": [
+          "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+          "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+          "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+          "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+          "examples/code-splitting-depend-on-simple/node_modules/react.js",
+          "examples/code-splitting-harmony/node_modules/a.js",
+          "examples/code-splitting-harmony/node_modules/b.js",
+          "examples/code-splitting-harmony/node_modules/c/1.js",
+          "examples/code-splitting-harmony/node_modules/c/2.js",
+          "examples/code-splitting/node_modules/a.js",
+          "examples/code-splitting/node_modules/b.js",
+          "examples/code-splitting/node_modules/c.js",
+          "examples/code-splitting/node_modules/d.js",
+          "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+          "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+          "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+          "examples/many-pages/node_modules/m1.js",
+          "examples/many-pages/node_modules/m2.js",
+          "examples/many-pages/node_modules/m3.js",
+          "examples/many-pages/node_modules/m4.js",
+          "examples/many-pages/node_modules/m5.js",
+          "examples/many-pages/node_modules/m6.js",
+          "examples/many-pages/node_modules/m7.js",
+          "examples/many-pages/node_modules/m8.js",
+          "examples/named-chunks/node_modules/a.js",
+          "examples/named-chunks/node_modules/b.js",
+          "examples/named-chunks/node_modules/c.js",
+          "examples/named-chunks/node_modules/d.js",
+          "examples/node_modules/module.js",
+          "examples/output-copy/vendor/analytics.min.js",
+          "examples/scope-hoisting/node_modules/a.js",
+          "examples/scope-hoisting/node_modules/b.js",
+          "examples/scope-hoisting/node_modules/c.js",
+          "examples/scope-hoisting/node_modules/cjs.js",
+          "examples/scope-hoisting/node_modules/d.js",
+          "examples/scope-hoisting/node_modules/shared.js",
+          "examples/scope-hoisting/node_modules/shared2.js",
+          "examples/side-effects/node_modules/big-module-with-flag/a.js",
+          "examples/side-effects/node_modules/big-module-with-flag/b.js",
+          "examples/side-effects/node_modules/big-module-with-flag/c.js",
+          "examples/side-effects/node_modules/big-module-with-flag/index.js",
+          "examples/side-effects/node_modules/big-module/a.js",
+          "examples/side-effects/node_modules/big-module/b.js",
+          "examples/side-effects/node_modules/big-module/c.js",
+          "examples/side-effects/node_modules/big-module/index.js",
+          "examples/source-mapping-url/node_modules/library/lib/index.js",
+          "lib/javascript/syntax-printer.js"
+        ],
+        "javascript_files_without_nodes": [],
+        "javascript_nodes": 19911,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 7.415050806,
+          "peak_process_rss_kib": 163652,
+          "database_bytes": 71467008,
+          "javascript_tracked_files": 1432,
+          "javascript_indexed_files": 1382,
+          "javascript_missing_files": [
+            "examples/code-splitting-depend-on-advanced/node_modules/isomorphic-fetch.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/lodash.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-advanced/node_modules/react.js",
+            "examples/code-splitting-depend-on-simple/node_modules/prop-types.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react-dom.js",
+            "examples/code-splitting-depend-on-simple/node_modules/react.js",
+            "examples/code-splitting-harmony/node_modules/a.js",
+            "examples/code-splitting-harmony/node_modules/b.js",
+            "examples/code-splitting-harmony/node_modules/c/1.js",
+            "examples/code-splitting-harmony/node_modules/c/2.js",
+            "examples/code-splitting/node_modules/a.js",
+            "examples/code-splitting/node_modules/b.js",
+            "examples/code-splitting/node_modules/c.js",
+            "examples/code-splitting/node_modules/d.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor1.js",
+            "examples/common-chunk-and-vendor-chunk/node_modules/vendor2.js",
+            "examples/dll-app-and-vendor/node_modules/example-vendor.js",
+            "examples/many-pages/node_modules/m1.js",
+            "examples/many-pages/node_modules/m2.js",
+            "examples/many-pages/node_modules/m3.js",
+            "examples/many-pages/node_modules/m4.js",
+            "examples/many-pages/node_modules/m5.js",
+            "examples/many-pages/node_modules/m6.js",
+            "examples/many-pages/node_modules/m7.js",
+            "examples/many-pages/node_modules/m8.js",
+            "examples/named-chunks/node_modules/a.js",
+            "examples/named-chunks/node_modules/b.js",
+            "examples/named-chunks/node_modules/c.js",
+            "examples/named-chunks/node_modules/d.js",
+            "examples/node_modules/module.js",
+            "examples/output-copy/vendor/analytics.min.js",
+            "examples/scope-hoisting/node_modules/a.js",
+            "examples/scope-hoisting/node_modules/b.js",
+            "examples/scope-hoisting/node_modules/c.js",
+            "examples/scope-hoisting/node_modules/cjs.js",
+            "examples/scope-hoisting/node_modules/d.js",
+            "examples/scope-hoisting/node_modules/shared.js",
+            "examples/scope-hoisting/node_modules/shared2.js",
+            "examples/side-effects/node_modules/big-module-with-flag/a.js",
+            "examples/side-effects/node_modules/big-module-with-flag/b.js",
+            "examples/side-effects/node_modules/big-module-with-flag/c.js",
+            "examples/side-effects/node_modules/big-module-with-flag/index.js",
+            "examples/side-effects/node_modules/big-module/a.js",
+            "examples/side-effects/node_modules/big-module/b.js",
+            "examples/side-effects/node_modules/big-module/c.js",
+            "examples/side-effects/node_modules/big-module/index.js",
+            "examples/source-mapping-url/node_modules/library/lib/index.js",
+            "lib/javascript/syntax-printer.js"
+          ],
+          "javascript_files_without_nodes": [],
+          "javascript_nodes": 19911,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.75
+      },
+      "edge_checks": {
+        "destructured-require": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "destructured-require-in-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            241
+          ]
+        },
+        "destructured-require-in-arrow-function": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            461
+          ]
+        },
+        "local-function-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/optimize/ConcatenatedModule.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "local-function-named-like-built-in": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            355
+          ]
+        },
+        "local-function-named-like-built-in-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "lib/util/cleverMerge.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "required-base-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            17
+          ]
+        },
+        "indirect-base-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "named-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1
+          ]
+        },
+        "named-import-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "examples/harmony/math.js"
+          ],
+          "same_file_target_lines": []
+        },
+        "dynamic-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            8
+          ]
+        },
+        "dynamic-import-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "examples/module-code-splitting/counter.js"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "component-default-export": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/components/Button.js::Button",
+              "file": "examples/reexport-components/components/Button.js",
+              "line": 1
+            }
+          ]
+        },
+        "component-with-children": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/components/Dialog.js::Dialog",
+              "file": "examples/reexport-components/components/Dialog.js",
+              "line": 1
+            }
+          ]
+        },
+        "component-using-components": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "arrow_function",
+              "qualified_name": "examples/reexport-components/pages/Login.js::Login",
+              "file": "examples/reexport-components/pages/Login.js",
+              "line": 3
+            }
+          ]
+        },
+        "class-expression": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "lib/dependencies/core/NullDependency.js::NullDependencyTemplate",
+              "file": "lib/dependencies/core/NullDependency.js",
+              "line": 31
+            }
+          ]
+        },
+        "function-with-computed-import": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "examples/code-splitting-harmony/example.js::loadC",
+              "file": "examples/code-splitting-harmony/example.js",
+              "line": 7
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "arrow-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            40.315834,
+            48.514624,
+            33.837837,
+            36.715247999999995,
+            34.948299
+          ],
+          "grep_median_ms": 36.715247999999995,
+          "mcp_samples_ms": [
+            8.010659,
+            9.637186000000002,
+            6.617509,
+            6.873894,
+            7.9014619999999995
+          ],
+          "mcp_median_ms": 7.9014619999999995,
+          "grep_bytes": 76.0,
+          "mcp_bytes": 449.0,
+          "grep_tokens_est": 19.0,
+          "mcp_tokens_est": 112.25,
+          "mcp_vs_grep_savings_pct": -490.7894736842105,
+          "failures": []
+        },
+        {
+          "id": "destructured-require-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            32.724433999999995,
+            33.625545,
+            36.008719,
+            35.538763,
+            34.301585
+          ],
+          "grep_median_ms": 34.301585,
+          "mcp_samples_ms": [
+            4.792803,
+            4.594469,
+            4.580793,
+            4.651895,
+            4.875141999999999
+          ],
+          "mcp_median_ms": 4.651895,
+          "grep_bytes": 75.0,
+          "mcp_bytes": 1993.0,
+          "grep_tokens_est": 18.75,
+          "mcp_tokens_est": 498.25,
+          "mcp_vs_grep_savings_pct": -2557.3333333333335,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

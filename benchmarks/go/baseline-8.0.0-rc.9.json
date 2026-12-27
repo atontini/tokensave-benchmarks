@@ -1,0 +1,29 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "37ca9599475bd10a866c8dcc8e3173bc8e4e1720d7d70867c227fde8a6f2ba5c",
+  "known_misses": {
+    "kubernetes": {
+      "edges": [
+        "standard-library-is-not-forked-copy",
+        "standard-library-is-not-local-method"
+      ]
+    },
+    "prometheus": {
+      "edges": [
+        "implicit-interface-implementation",
+        "interface-method-call"
+      ],
+      "target_endpoints": [
+        "interface-method-call-not-other-interface",
+        "interface-method-call"
+      ],
+      "symbols": [
+        "interface-method"
+      ],
+      "queries": [
+        "implicit-interface-implementations"
+      ]
+    }
+  }
+}

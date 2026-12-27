@@ -1,0 +1,287 @@
+{
+  "schema": 3,
+  "language": "python",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "4ae79fd3cb3f9fd969662092d9290472893692a97785999e2b82e76628dce0c3",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "numpy": {
+      "commit": "6f2fae69dd88e47ca3488dbf5ef19d8379820b73",
+      "paths": [],
+      "index": {
+        "seconds": 10.884367365,
+        "peak_process_rss_kib": 250968,
+        "database_bytes": 154304512,
+        "python_tracked_files": 498,
+        "python_indexed_files": 497,
+        "python_missing_files": [
+          ".spin/cmds.py"
+        ],
+        "python_files_without_nodes": [],
+        "python_nodes": 24303,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 10.884367365,
+          "peak_process_rss_kib": 250968,
+          "database_bytes": 154304512,
+          "python_tracked_files": 498,
+          "python_indexed_files": 497,
+          "python_missing_files": [
+            ".spin/cmds.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 24303,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 4 tracked files in hidden directories (.github: 2, .devcontainer: 1, .spin: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "edge_checks": {
+        "module-alias-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            555
+          ]
+        },
+        "module-alias-call-with-callbacks": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            443
+          ]
+        },
+        "function-from-private-module-alias": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            3859
+          ]
+        },
+        "function-passed-as-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            785
+          ]
+        },
+        "function-passed-is-not-other-module": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "numpy/ma/extras.py"
+          ],
+          "same_file_target_lines": []
+        },
+        "package-level-re-export": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            3947
+          ]
+        },
+        "re-export-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "numpy/lib/_function_base_impl.py"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "decorated-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/lib/_function_base_impl.py::median",
+              "file": "numpy/lib/_function_base_impl.py",
+              "line": 3947
+            }
+          ]
+        },
+        "same-name-in-other-module": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/ma/extras.py::median",
+              "file": "numpy/ma/extras.py",
+              "line": 706
+            }
+          ]
+        },
+        "private-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "numpy/lib/_function_base_impl.py::_ureduce",
+              "file": "numpy/lib/_function_base_impl.py",
+              "line": 3859
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "decorated-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.224536,
+            4.889563000000001,
+            6.0588880000000005,
+            11.133371,
+            9.957987
+          ],
+          "grep_median_ms": 6.0588880000000005,
+          "mcp_samples_ms": [
+            32.858416,
+            30.086453,
+            19.313057,
+            84.352706,
+            37.655032999999996
+          ],
+          "mcp_median_ms": 32.858416,
+          "grep_bytes": 113.0,
+          "mcp_bytes": 784.0,
+          "grep_tokens_est": 28.25,
+          "mcp_tokens_est": 196.0,
+          "mcp_vs_grep_savings_pct": -593.8053097345132,
+          "failures": []
+        },
+        {
+          "id": "module-alias-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.0570720000000002,
+            4.434211,
+            4.671182,
+            5.069693999999999,
+            6.2731200000000005
+          ],
+          "grep_median_ms": 4.671182,
+          "mcp_samples_ms": [
+            17.768265,
+            24.817089,
+            16.454013,
+            27.778913,
+            39.762411
+          ],
+          "mcp_median_ms": 24.817089,
+          "grep_bytes": 83.0,
+          "mcp_bytes": 12341.0,
+          "grep_tokens_est": 20.75,
+          "mcp_tokens_est": 3085.25,
+          "mcp_vs_grep_savings_pct": -14768.674698795181,
+          "failures": []
+        },
+        {
+          "id": "private-module-alias-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.94401,
+            5.845948,
+            6.658752000000001,
+            5.918494,
+            6.482531
+          ],
+          "grep_median_ms": 5.94401,
+          "mcp_samples_ms": [
+            15.70283,
+            27.775481000000003,
+            15.073579,
+            28.020778999999997,
+            15.810899999999998
+          ],
+          "mcp_median_ms": 15.810899999999998,
+          "grep_bytes": 100.0,
+          "mcp_bytes": 1184.0,
+          "grep_tokens_est": 25.0,
+          "mcp_tokens_est": 296.0,
+          "mcp_vs_grep_savings_pct": -1084.0,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

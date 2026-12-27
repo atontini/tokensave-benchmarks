@@ -1,0 +1,371 @@
+{
+  "schema": 3,
+  "language": "dart",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "1cb15afd4d82ec8f5100268230ef0f21105bba5859ee1f090f810afb2a45fd8d",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "flutter": {
+      "commit": "aa090e4d941d6ecd8a74682b62516b6df3e1366c",
+      "paths": [
+        "packages/flutter/lib"
+      ],
+      "index": {
+        "seconds": 10.399199714,
+        "peak_process_rss_kib": 226840,
+        "database_bytes": 125272064,
+        "dart_tracked_files": 695,
+        "dart_indexed_files": 694,
+        "dart_missing_files": [
+          "packages/flutter/lib/src/material/icons.dart"
+        ],
+        "dart_files_without_nodes": [],
+        "dart_nodes": 57944,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 10.399199714,
+          "peak_process_rss_kib": 226840,
+          "database_bytes": 125272064,
+          "dart_tracked_files": 695,
+          "dart_indexed_files": 694,
+          "dart_missing_files": [
+            "packages/flutter/lib/src/material/icons.dart"
+          ],
+          "dart_files_without_nodes": [],
+          "dart_nodes": 57944,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 4,
+        "precision": 0.75,
+        "recall": 0.42857142857142855
+      },
+      "edge_checks": {
+        "mixin-application": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "superclass": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            145
+          ]
+        },
+        "method-in-mixin": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            55
+          ]
+        },
+        "mixin-delegation-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            146
+          ]
+        },
+        "named-constructor": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "named-constructor-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "redirecting-constructor": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "redirecting-constructor-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-in-part-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            291
+          ]
+        },
+        "same-name-static-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-name-not-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "mixin": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "mixin",
+              "qualified_name": "packages/flutter/lib/src/animation/listener_helpers.dart::AnimationLazyListenerMixin",
+              "file": "packages/flutter/lib/src/animation/listener_helpers.dart",
+              "line": 18
+            }
+          ]
+        },
+        "named-constructor": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "constructor",
+              "qualified_name": "packages/flutter/lib/src/painting/edge_insets.dart::EdgeInsets::EdgeInsets.fromLTRB",
+              "file": "packages/flutter/lib/src/painting/edge_insets.dart",
+              "line": 392
+            }
+          ]
+        },
+        "redirecting-factory": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "constructor",
+              "qualified_name": "packages/flutter/lib/src/painting/edge_insets.dart::EdgeInsetsGeometry::EdgeInsetsGeometry.all",
+              "file": "packages/flutter/lib/src/painting/edge_insets.dart",
+              "line": 37
+            }
+          ]
+        },
+        "extension-type": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "function-in-part-file": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart::_interpolate",
+              "file": "packages/flutter/lib/src/material/animated_icons/animated_icons.dart",
+              "line": 291
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "mixin-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.533951,
+            5.276557,
+            5.446732,
+            5.659828,
+            5.995135
+          ],
+          "grep_median_ms": 5.533951,
+          "mcp_samples_ms": [
+            45.109282,
+            43.142838000000005,
+            42.813452000000005,
+            46.206989,
+            43.452469
+          ],
+          "mcp_median_ms": 43.452469,
+          "grep_bytes": 95.0,
+          "mcp_bytes": 1327.0,
+          "grep_tokens_est": 23.75,
+          "mcp_tokens_est": 331.75,
+          "mcp_vs_grep_savings_pct": -1296.842105263158,
+          "failures": []
+        },
+        {
+          "id": "part-file-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            5.829508,
+            5.390981,
+            5.51802,
+            5.346877,
+            5.409269
+          ],
+          "grep_median_ms": 5.409269,
+          "mcp_samples_ms": [
+            29.509661,
+            31.066133,
+            31.035953000000003,
+            30.436996,
+            30.732402
+          ],
+          "mcp_median_ms": 30.732402,
+          "grep_bytes": 1127.0,
+          "mcp_bytes": 3907.0,
+          "grep_tokens_est": 281.75,
+          "mcp_tokens_est": 976.75,
+          "mcp_vs_grep_savings_pct": -246.6725820763088,
+          "failures": []
+        },
+        {
+          "id": "mixin-users",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            6.530518,
+            6.119378,
+            5.850293000000001,
+            6.121403,
+            5.674683
+          ],
+          "grep_median_ms": 6.119378,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 194.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 48.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "AnimationController \\(class\\) -- packages/flutter/lib/src/animation/animation_controller\\.dart:230\\b",
+                "TrainHoppingAnimation \\(class\\) -- packages/flutter/lib/src/animation/animations\\.dart:499\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -89,7 +89,7 @@ options from `--external-bin` to `--rustc-version`.
 the check. The report has the answers in `edge_checks`, `symbol_checks` and `mcp_correct`, and the times in
 `index` and `mcp_median_ms`. A query with a wrong answer has no time. The command itself fails only
 on errors. Compare these fields of the reports. `corpus --baseline` does not accept a report: it
-needs a list of known wrong answers, such as `benchmarks/rust/baseline-8.0.0-rc.8.json`.
+needs a list of known wrong answers, such as `benchmarks/rust/baseline-8.0.0-rc.9.json`.
 
 ## Agent sessions
 

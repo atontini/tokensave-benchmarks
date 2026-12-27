@@ -1,0 +1,44 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "1cb15afd4d82ec8f5100268230ef0f21105bba5859ee1f090f810afb2a45fd8d",
+  "known_misses": {
+    "flutter": {
+      "missing_files": [
+        "packages/flutter/lib/src/material/icons.dart"
+      ],
+      "edges": [
+        "mixin-application",
+        "mixin-delegation-is-not-recursion",
+        "named-constructor",
+        "redirecting-constructor",
+        "same-name-static-method"
+      ],
+      "source_endpoints": [
+        "same-name-static-method",
+        "same-name-not-other-file"
+      ],
+      "target_endpoints": [
+        "same-name-static-method",
+        "same-name-not-other-file"
+      ],
+      "symbols": [
+        "extension-type"
+      ],
+      "queries": [
+        "mixin-users"
+      ]
+    },
+    "dart-sdk": {
+      "missing_files": [
+        "sdk/lib/html/dart2js/html_dart2js.dart"
+      ],
+      "edges": [
+        "named-factory-in-initializer",
+        "named-private-constructor",
+        "mixin-application",
+        "interface"
+      ]
+    }
+  }
+}

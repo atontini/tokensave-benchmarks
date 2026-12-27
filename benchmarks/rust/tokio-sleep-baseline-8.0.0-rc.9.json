@@ -1,0 +1,8 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "646f1a33f0b74a1a02f4581913d932ed17ff056974ff568c627a1eeea14b9d96",
+  "known_misses": {
+    "tokio": {}
+  }
+}

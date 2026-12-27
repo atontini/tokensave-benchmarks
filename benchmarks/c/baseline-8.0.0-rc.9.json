@@ -1,0 +1,14 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "662e00fb3ede072114f95cd33fca7cc7f75efa94c002770a8f1a908ba81f5aef",
+  "known_misses": {
+    "linux": {
+      "edges": [
+        "inline-header-function-to-definition",
+        "static-variant-same-configuration",
+        "definition-in-included-source-file"
+      ]
+    }
+  }
+}

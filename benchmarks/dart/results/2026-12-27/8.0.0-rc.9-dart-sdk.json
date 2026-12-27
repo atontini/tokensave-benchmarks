@@ -1,0 +1,337 @@
+{
+  "schema": 3,
+  "language": "dart",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "1cb15afd4d82ec8f5100268230ef0f21105bba5859ee1f090f810afb2a45fd8d",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "dart-sdk": {
+      "commit": "d7c53fc06ae53719b2fc9aad61f7ecf720297107",
+      "paths": [
+        "sdk/lib"
+      ],
+      "index": {
+        "seconds": 4.748598536,
+        "peak_process_rss_kib": 120448,
+        "database_bytes": 61595648,
+        "dart_tracked_files": 482,
+        "dart_indexed_files": 481,
+        "dart_missing_files": [
+          "sdk/lib/html/dart2js/html_dart2js.dart"
+        ],
+        "dart_files_without_nodes": [],
+        "dart_nodes": 35296,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 4.748598536,
+          "peak_process_rss_kib": 120448,
+          "database_bytes": 61595648,
+          "dart_tracked_files": 482,
+          "dart_indexed_files": 481,
+          "dart_missing_files": [
+            "sdk/lib/html/dart2js/html_dart2js.dart"
+          ],
+          "dart_files_without_nodes": [],
+          "dart_nodes": 35296,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.5
+      },
+      "edge_checks": {
+        "static-method-in-other-part-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1083
+          ]
+        },
+        "static-method-not-other-check": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-in-other-part-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            48
+          ]
+        },
+        "named-factory-in-initializer": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 2,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "named-factory-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 2,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "named-private-constructor": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "mixin-application": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "superclass-with-type-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            324
+          ]
+        },
+        "interface": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "static-method-of-own-mixin": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            357
+          ]
+        },
+        "static-method-not-other-library": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "sdk/lib/collection/set.dart"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "named-factory": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "constructor",
+              "qualified_name": "sdk/lib/_http/http_parser.dart::_HttpParser::_HttpParser.requestParser",
+              "file": "sdk/lib/_http/http_parser.dart",
+              "line": 316
+            }
+          ]
+        },
+        "mixin": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "mixin",
+              "qualified_name": "sdk/lib/collection/set.dart::_UnmodifiableSetMixin",
+              "file": "sdk/lib/collection/set.dart",
+              "line": 356
+            }
+          ]
+        },
+        "extension": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "extension",
+              "qualified_name": "sdk/lib/core/enum.dart::EnumByName",
+              "file": "sdk/lib/core/enum.dart",
+              "line": 169
+            }
+          ]
+        },
+        "extension-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "sdk/lib/core/enum.dart::EnumByName::byName",
+              "file": "sdk/lib/core/enum.dart",
+              "line": 176
+            }
+          ]
+        },
+        "mixin-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "interface",
+              "qualified_name": "sdk/lib/collection/set.dart::SetBase",
+              "file": "sdk/lib/collection/set.dart",
+              "line": 23
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "named-factory-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            13.60426,
+            13.376149,
+            11.860529,
+            14.234577999999999,
+            11.95867
+          ],
+          "grep_median_ms": 13.376149,
+          "mcp_samples_ms": [
+            6.242569,
+            6.230103,
+            5.88284,
+            6.63331,
+            5.5282990000000005
+          ],
+          "mcp_median_ms": 6.230103,
+          "grep_bytes": 75.0,
+          "mcp_bytes": 223.0,
+          "grep_tokens_est": 18.75,
+          "mcp_tokens_est": 55.75,
+          "mcp_vs_grep_savings_pct": -197.33333333333331,
+          "failures": []
+        },
+        {
+          "id": "other-part-file-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            11.445867,
+            13.208195,
+            12.735886,
+            12.428073,
+            12.095882000000001
+          ],
+          "grep_median_ms": 12.428073,
+          "mcp_samples_ms": [
+            4.9343069999999996,
+            4.941999,
+            4.675567,
+            4.864704,
+            5.107478
+          ],
+          "mcp_median_ms": 4.9343069999999996,
+          "grep_bytes": 96.0,
+          "mcp_bytes": 2488.0,
+          "grep_tokens_est": 24.0,
+          "mcp_tokens_est": 622.0,
+          "mcp_vs_grep_savings_pct": -2491.666666666667,
+          "failures": []
+        },
+        {
+          "id": "other-part-file-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            12.185607,
+            12.231269,
+            12.410387,
+            12.140249,
+            14.930976000000001
+          ],
+          "grep_median_ms": 12.231269,
+          "mcp_samples_ms": [
+            5.090148,
+            5.631571,
+            5.47508,
+            5.39218,
+            5.106129
+          ],
+          "mcp_median_ms": 5.39218,
+          "grep_bytes": 96.0,
+          "mcp_bytes": 1136.0,
+          "grep_tokens_est": 24.0,
+          "mcp_tokens_est": 284.0,
+          "mcp_vs_grep_savings_pct": -1083.3333333333335,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

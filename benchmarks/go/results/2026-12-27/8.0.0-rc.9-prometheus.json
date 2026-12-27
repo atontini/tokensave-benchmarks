@@ -1,0 +1,333 @@
+{
+  "schema": 3,
+  "language": "go",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "37ca9599475bd10a866c8dcc8e3173bc8e4e1720d7d70867c227fde8a6f2ba5c",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "prometheus": {
+      "commit": "d1b193ef81573662daefb7d03f52f08eb9f25d11",
+      "paths": [],
+      "index": {
+        "seconds": 11.659543994,
+        "peak_process_rss_kib": 524020,
+        "database_bytes": 238706688,
+        "go_tracked_files": 784,
+        "go_indexed_files": 784,
+        "go_missing_files": [],
+        "go_files_without_nodes": [],
+        "go_nodes": 31506,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 11.659543994,
+          "peak_process_rss_kib": 524020,
+          "database_bytes": 238706688,
+          "go_tracked_files": 784,
+          "go_indexed_files": 784,
+          "go_missing_files": [],
+          "go_files_without_nodes": [],
+          "go_nodes": 31506,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 7 tracked files in hidden directories (.agents: 6, .github: 1) — add \".agents\" and \".agents/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".agents/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.6666666666666666
+      },
+      "edge_checks": {
+        "package-name-selects-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            152
+          ]
+        },
+        "package-name-excludes-aliased-package": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "prompb/codec.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "alias-selects-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            172
+          ]
+        },
+        "alias-excludes-package-name": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "prompb/io/prometheus/write/v2/codec.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "constructor-by-package": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            185
+          ]
+        },
+        "constructor-not-other-package": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "rules/manager.go"
+          ],
+          "same_file_target_lines": []
+        },
+        "embedded-interface": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            69
+          ]
+        },
+        "implicit-interface-implementation": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-not-implemented": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-method-call-not-other-interface": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "interface-method-call": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "struct": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "struct",
+              "qualified_name": "storage/noop.go::noopQuerier",
+              "file": "storage/noop.go",
+              "line": 23
+            }
+          ]
+        },
+        "interface-method": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "interface-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.830153,
+            2.864026,
+            2.7857350000000003,
+            2.975394,
+            2.928193
+          ],
+          "grep_median_ms": 2.864026,
+          "mcp_samples_ms": [
+            9.137338,
+            16.059795,
+            10.498967,
+            15.742854000000001,
+            9.844038
+          ],
+          "mcp_median_ms": 10.498967,
+          "grep_bytes": 51.0,
+          "mcp_bytes": 170.0,
+          "grep_tokens_est": 12.75,
+          "mcp_tokens_est": 42.5,
+          "mcp_vs_grep_savings_pct": -233.33333333333334,
+          "failures": []
+        },
+        {
+          "id": "same-name-package-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.95816,
+            3.838572,
+            3.898689,
+            3.6768780000000003,
+            3.745669
+          ],
+          "grep_median_ms": 3.745669,
+          "mcp_samples_ms": [
+            20.625588999999998,
+            13.777645999999999,
+            19.785137000000002,
+            13.58544,
+            20.295258
+          ],
+          "mcp_median_ms": 19.785137000000002,
+          "grep_bytes": 148.0,
+          "mcp_bytes": 14509.0,
+          "grep_tokens_est": 37.0,
+          "mcp_tokens_est": 3627.25,
+          "mcp_vs_grep_savings_pct": -9703.378378378378,
+          "failures": []
+        },
+        {
+          "id": "implicit-interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            4.577425000000001,
+            6.069939,
+            7.015398,
+            8.966391,
+            9.81369
+          ],
+          "grep_median_ms": 7.015398,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 50.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 12.5,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements noopQuerier \\(struct\\) -- storage/noop\\.go:23\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

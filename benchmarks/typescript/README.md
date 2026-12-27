@@ -50,6 +50,8 @@ Pass `--sources` with clones named `typescript` and `vscode` to run offline. An 
 part takes about 0.9 GB. `--only typescript` skips it. CI does that on every pull request to keep
 the job short.
 
+**Newer results:** [8.0.0-rc.9 on all corpora](../corpora-rc9.md), with [`baseline-8.0.0-rc.9.json`](baseline-8.0.0-rc.9.json).
+
 ## Results for 8.0.0-rc.8
 
 [`results/2026-12-23/8.0.0-rc.8.json`](results/2026-12-23/8.0.0-rc.8.json) is the first run, with

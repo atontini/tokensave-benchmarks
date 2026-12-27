@@ -1,0 +1,24 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "9f3433eba0943de6ba9c9e6c47455fe9faa7807df129fc77a5f85d81ccc4634f",
+  "known_misses": {
+    "llvm": {
+      "missing_files": [
+        "llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp"
+      ],
+      "edges": [
+        "function-template",
+        "function-template-callback",
+        "template-calls-template"
+      ]
+    },
+    "opencv": {
+      "edges": [
+        "overload-by-argument-type",
+        "overload-by-argument-count",
+        "explicit-base-method"
+      ]
+    }
+  }
+}
