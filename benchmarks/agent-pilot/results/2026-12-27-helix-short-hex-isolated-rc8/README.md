@@ -42,7 +42,8 @@ in both arms, so there is no ratio of agent time for passed pairs.
 
 - **Cost per pass** differs mainly because rc.8 passed two trials fewer, which is well within chance.
 - **TokenSave calls did not replace native ones here.** Every rc.8 trial called TokenSave, about twice,
-  and then read files as usual.
+  and the arm still made more native calls than the native arm (272 against 196). Input tokens point the
+  same way, but this run shows neither increase: the interval of the token ratio includes 1.00.
 - **The verdict is not fragile.** Without any single pair, the lower end stays at 0.75 to 0.84 and the
   upper end at 1.12 to 1.19. No trial reached a turn or cost limit (at most 34 of 40 turns).
 - **The [inference protocol](../../INFERENCE.md) gives "inconclusive",** corrected for the 4 isolated
@@ -86,7 +87,7 @@ Not pooled. Task, prompt, model, seed, limits and Claude Code version are the sa
 - **No sign that the leak had raised the passes:** the native arm passed about as often without it. The
   guided arm passed 3 instead of 6, which is within chance, and its TokenSave version changed too.
 - **More TokenSave use did not bring a saving that this run could show.** Why every guided trial used it
-  now cannot be told apart, because both TokenSave and its rules changed.
+  now cannot be told apart, because TokenSave, its rules and the sandbox all changed.
 
 ## Interrupted start
 
@@ -95,8 +96,10 @@ pairs are in [`interrupted.jsonl`](interrupted.jsonl) and are not pooled. The re
 `harness_error` and is not counted.
 
 The complete run started from the first repetition, with the same plan, **after these partial results
-were known**. They show no difference either: cost ratio 0.92 (0.78 to 1.09) and passes 4 of 13 for
-native tools and 2 of 12 for rc.8.
+were known**. A [note on #104](https://github.com/tokensave-dev/tokensave-benchmarks/issues/104#issuecomment-8110771224)
+announced it before it started. The partial results show no difference in cost or passes either: cost
+ratio 0.92 (0.78 to 1.09) and passes 4 of 13 for native tools and 2 of 12 for rc.8. Input tokens were
+higher with rc.8, 1.20 times native (1.01 to 1.43).
 
 ## Limits
 
@@ -119,8 +122,8 @@ not pooled.
 - **Repository:** Helix at `0e4677bcafd587e33c6f9db1617a587a40dd5fb6`
 - **Limits:** 40 turns and $0.45 for each trial
 - **Charged against the limits:** $0.50 for the calibration, $4.42 for the interrupted start and $6.57
-  for the complete run. That is $11.49. The plan allowed $19.80 without a second start, and the start
-  added a new limit of $18.45
+  for the complete run. That is $11.49. The plan allowed $19.80, and the second start added a limit
+  of $18.45
 
 ```sh
 tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guided \

@@ -227,8 +227,8 @@ and run no code.
 
 **Four were repeated on 2026-12-27,** with Haiku 4.5 and rc.8. Both savings on caller searches
 remained. The bug fix showed no saving before and shows a fragile one now. The intervals overlap, and
-its first run used an rc.6 build, so this is no evidence of a change. The feature task shows no
-difference, as before:
+its first run used an rc.6 build, so this is no evidence of a change. For the feature task, no
+difference is shown, as before:
 
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
 |---|---:|---:|---:|---:|
