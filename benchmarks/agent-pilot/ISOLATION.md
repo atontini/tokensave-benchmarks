@@ -225,7 +225,8 @@ and run no code.
 
 ### Runs to repeat
 
-**Seven were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless noted. All three savings
+**Seven were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless
+noted. All three savings
 on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
 feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the

@@ -21,16 +21,17 @@ passes.
   in 5 repetitions and only native tools in 4 (McNemar p = 1.0).
 - **The gap of the earlier run did not come back.** There, 8 trials passed with TokenSave and 3 with
   native tools, which was not significant either.
-- **The benchmark blocks the TokenSave tool made for this question** ([below](#a-tool-the-agents-could-not-reach)).
-  So this measures TokenSave's nine core read-only tools, not everything that TokenSave offers.
+- **The run measures TokenSave's nine core read-only tools.** The benchmark blocks a further tool that
+  lists struct literals. That does not explain the result, because the tools that agents had can find
+  every place ([below](#could-the-agents-find-every-place)).
 
 | rc.9 divided by native tools, paired by repetition | Ratio | 95% interval | Lower in |
 |---|---:|---:|---:|
 | **Cost** | **0.99** | 0.83 to 1.18 | 9 of 20 |
 | Total input tokens | 1.08 | 0.76 to 1.54 | 10 of 20 |
 | Output tokens | 0.99 | 0.85 to 1.14 | 12 of 20 |
-| Agent time | 0.99 | 0.87 to 1.13 | 9 of 20 |
-| Agent time and index preparation | 1.03 | 0.91 to 1.18 | 9 of 20 |
+| Agent time | 0.99 | 0.86 to 1.13 | 9 of 20 |
+| Agent time and index preparation | 1.03 | 0.90 to 1.18 | 9 of 20 |
 
 Ratios are geometric means over all 20 repetitions, failed trials included, with a t interval on their
 logarithms. Without any single repetition, the cost ratio stays between 0.96 and 1.03.
@@ -66,7 +67,9 @@ one more pass and is no evidence of a saving.
 | Turn limit of 40 reached | 0 | 3 |
 | **Failed** | **12** | **11** |
 
-Both arms fail in the same two ways as in the earlier run: they find one half of the answer and stop.
+Both arms fail in the same two ways as in the earlier run: they find only one half of the
+answer. In 5 of the 12 wrong native answers and 5 of the 8 wrong rc.9 answers, they also named one
+function that does not belong.
 
 ## How TokenSave was used
 
@@ -77,21 +80,30 @@ Both arms fail in the same two ways as in the earlier run: they find one half of
 - **8 of 227 reads failed,** in 5 trials. None was rejected for an unknown parameter name, because those
   messages are longer than 330 bytes and these have 91 to 141. The records do not keep the text.
 
-## A tool the agents could not reach
+## Could the agents find every place?
 
-TokenSave has `tokensave_constructors`, which lists every place where a struct is built. It is not among
+**Yes, in both arms.** In a free check outside the benchmark, a literal `tokensave_search` for `Wrap {`
+with rc.9 and a limit of 50 returned 18 lines. They include all nine places of the expected answer. A native `Grep` finds the
+same lines.
+
+**But not with the default limit.** The search shows 10 results by default and says that the list is
+truncated. The two places in `helix-tui` are not among them. The records keep no arguments, so they do not
+show whether this caused any of the misses.
+
+**One tool was out of reach.** TokenSave also has `tokensave_constructors`, which lists every place where a struct is built. It is not among
 the tools that the server lists at the start. An agent finds it through `tokensave_more`, and the
 benchmark denies that tool, because it also leads to tools that edit files or run tests.
+The tool itself is not on the benchmark's list of allowed tools either.
 
-In a free check outside the benchmark, one call with rc.9 on the same Helix revision returned 13 places:
+In a free check, one call on the same Helix revision returned 13 places:
 
 - all 7 places in the 6 expected `helix-term` functions, one of which builds the struct twice;
 - none of the 2 expected `helix-tui` functions. They take the struct apart in an `if let` pattern, and the
   tool says that it ignores such patterns;
-- 6 places that the question excludes: 3 in documentation examples and 3 in tests.
+- 6 places that the question excludes: 3 in documentation examples and 3 in commented-out
+  tests.
 
-It returns files and lines, not function names. So it would have given most of the answer, not all of it.
-Whether agents would find and use it is not known, and this run cannot tell.
+So its answer is less complete than the literal search that agents could already make.
 
 ## Limits
 
