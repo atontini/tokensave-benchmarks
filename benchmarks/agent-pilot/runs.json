@@ -294,5 +294,13 @@
   {
     "file": "results/2026-12-27-helix-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-source-reader-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-source-reader-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

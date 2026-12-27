@@ -194,6 +194,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Second agent run with 8.0.0-rc.9.** The caller search in `tokensave-core` with native tools, rc.9
+  and rc.8, Haiku 4.5, 20 repetitions each. No cost difference is shown between the releases (1.08,
+  0.81 to 1.46), and the saving against native tools is confirmed (0.31, 0.25 to 0.40). 4 of 152
+  `tokensave_read` calls failed with rc.9, against 16 of 172 with rc.8 (Refs #104, #52).
 - **First agent run with 8.0.0-rc.9.** The Helix caller search compares native tools, rc.9 and rc.8
   in the sandbox with Haiku 4.5, 20 repetitions each. No cost difference is shown between the
   releases (0.98, 0.81 to 1.20), and the saving against native tools is confirmed (0.46, 0.40 to
