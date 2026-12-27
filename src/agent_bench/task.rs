@@ -20,6 +20,9 @@ pub(super) enum TaskId {
     /// The same kind of impact question across two crates of a second
     /// unrelated repository, for a field of an enum variant.
     RipgrepLoopErrorImpact,
+    /// The same kind of search as `helix-home-path-callers` in a Go repository,
+    /// the first task in a language other than Rust.
+    GhCloneAddressCallers,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -305,6 +308,57 @@ const RIPGREP_LOOP_ERROR_IMPACT: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// GitHub CLI 2.108.0 (the commit of tag `v2.108.0`), in Go. The function is
+/// `FormatRemoteURL` in `internal/ghrepo/repo.go`, with twelve call sites in ten
+/// functions of seven files: `forkRun` calls it three times, the others once.
+/// Two checks confirmed the set. A program based on the Go type checker lists
+/// every use in the module's 331 packages, all of them plain calls. With the
+/// function renamed, `go build` rejects exactly these twelve sites. A text
+/// search of the whole repository, which ignores build constraints, finds no
+/// other use except in `internal/ghrepo/repo_test.go`.
+///
+/// The prompt excludes these near misses. `remoteURL` in
+/// `pkg/cmd/repo/clone/clone.go` also takes a repository and a protocol, but it
+/// does not build the SSH address, which comes from the API. It is one of the
+/// ten callers, and its own caller `cloneRun` is not. `formatRemoteURL` in
+/// `pkg/cmd/gist/clone/clone.go` builds the address of a gist from its ID.
+/// `GenerateRepoURL`, next to the function, builds links to web pages and takes
+/// no protocol. `RecordInstalls` in `internal/skills/lockfile/lockfile.go`
+/// joins an HTTPS address by hand.
+const GH_CLONE_ADDRESS_CALLERS: Task = Task {
+    id: "gh-clone-address-callers",
+    repository: "https://github.com/cli/cli.git",
+    revision: "2f28d66fec4786d7e0fe6e549407932b73435b81",
+    prompt: "Answer a question about this Go repository, the GitHub command line tool gh, \
+        without changing any files. One shared function takes a GitHub repository (not a \
+        gist) and the name of a protocol, and returns the address from which Git can clone that \
+        repository. It builds the address itself from the host, owner and name of the \
+        repository: an SSH address if the protocol is ssh, and a web address for any other \
+        value. Find that function. Then find every function or method in the repository that \
+        calls it directly, excluding test code. Attribute a call inside a closure to the \
+        enclosing named function. End your reply with a JSON array of strings, one per calling \
+        function, each written as path/from/repository/root.go::function_name using the bare \
+        function or method name without its receiver type.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "pkg/cmd/extension/manager.go::installGit",
+        "pkg/cmd/pr/checkout/checkout.go::checkoutRun",
+        "pkg/cmd/pr/checkout/checkout.go::cmdsForMissingRemote",
+        "pkg/cmd/pr/create/create.go::handlePush",
+        "pkg/cmd/repo/clone/clone.go::remoteURL",
+        "pkg/cmd/repo/create/create.go::createFromLocal",
+        "pkg/cmd/repo/create/create.go::createFromScratch",
+        "pkg/cmd/repo/create/create.go::createFromTemplate",
+        "pkg/cmd/repo/fork/fork.go::forkRun",
+        "pkg/cmd/repo/rename/rename.go::updateRemote",
+    ]),
+    // The limits of the other search tasks. No live trial has tested them here.
+    max_turns: 30,
+    trial_budget_cents: 22,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -576,6 +630,7 @@ impl TaskId {
             Self::HelixHomePathCallers => &HELIX_HOME_PATH_CALLERS,
             Self::HelixFieldImpact => &HELIX_FIELD_IMPACT,
             Self::RipgrepLoopErrorImpact => &RIPGREP_LOOP_ERROR_IMPACT,
+            Self::GhCloneAddressCallers => &GH_CLONE_ADDRESS_CALLERS,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
@@ -608,6 +663,7 @@ mod tests {
             (TaskId::HelixHomePathCallers, ["tilde", "path.rs"], 7, 7),
             (TaskId::HelixFieldImpact, ["rap", "trim"], 8, 3),
             (TaskId::RipgrepLoopErrorImpact, ["Loop", "ancestor"], 5, 5),
+            (TaskId::GhCloneAddressCallers, ["emote", "ormat"], 10, 10),
         ];
         for (id, hints, callers, distinct_names) in cases {
             let task = id.task();

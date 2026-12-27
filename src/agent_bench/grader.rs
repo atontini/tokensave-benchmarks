@@ -1201,8 +1201,10 @@ pub(super) async fn passes(
 
 #[cfg(test)]
 mod tests {
+    use clap::ValueEnum;
     use serde_json::json;
 
+    use super::super::task::TaskId;
     use super::*;
 
     /// The repository of a checkout as it is now.
@@ -1348,6 +1350,45 @@ mod tests {
         assert_eq!(outcome("none"), "missing_answer");
         fs::write(cwd.join("src/a.rs"), "fn changed() {}").unwrap();
         assert_eq!(outcome(right), "modified_workspace");
+    }
+
+    /// Every task graded on its answer accepts exactly its own list.
+    #[test]
+    fn answer_tasks_accept_only_their_complete_list() {
+        let env = IsolatedEnv::new("balanced").unwrap();
+        for id in TaskId::value_variants() {
+            let task = id.task();
+            let Check::Answer(expected) = task.check else {
+                continue;
+            };
+            let repo = TempDir::new().unwrap();
+            let cwd = repo.path();
+            for entry in expected {
+                let (path, _) = entry.split_once("::").unwrap();
+                fs::create_dir_all(cwd.join(path).parent().unwrap()).unwrap();
+                fs::write(cwd.join(path), "source").unwrap();
+            }
+            git_args(&env, cwd, &["init", "-q"]).unwrap();
+            let revision = super::super::snapshot(&env, cwd).unwrap();
+            let baseline = keep(cwd, &revision);
+            let outcome = |entries: &[String]| {
+                let answer = format!("The callers are:\n{}", json!(entries));
+                grade_answer(cwd, &env, &baseline, &answer, expected)
+                    .unwrap()
+                    .0
+            };
+            let mut entries: Vec<String> = expected.iter().map(|entry| entry.to_string()).collect();
+            assert_eq!(outcome(&entries), "pass", "{}", task.id);
+            let (path, _) = expected[0].split_once("::").unwrap();
+            entries.push(format!("{path}::not_expected"));
+            assert_eq!(outcome(&entries), "wrong_answer", "{}", task.id);
+            entries.pop();
+            for index in 0..entries.len() {
+                let mut partial = entries.clone();
+                let missing = partial.remove(index);
+                assert_eq!(outcome(&partial), "wrong_answer", "{missing}");
+            }
+        }
     }
 
     #[test]
