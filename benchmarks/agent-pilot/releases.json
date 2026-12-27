@@ -52,10 +52,10 @@
     {
       "task": "source-reader-callers",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 20,
-      "log_cost_deviation": 0.30640130421648465,
+      "trials": 40,
+      "log_cost_deviation": 0.3024313720592309,
       "pairs": 20,
-      "cost_ratio": 1.328891836404507
+      "cost_ratio": 1.324004991684521
     },
     {
       "task": "undecided-calls",
@@ -146,7 +146,7 @@
         "low": 0.7090715073311806,
         "high": 1.2138054104212468
       },
-      "cost_threshold": 1.328891836404507,
+      "cost_threshold": 1.324004991684521,
       "cost_result": "no_regression_shown"
     }
   ]

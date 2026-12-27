@@ -225,9 +225,12 @@ and run no code.
 
 ### Runs to repeat
 
-**One was repeated on 2026-12-27:** [`helix-home-path-callers`](results/2026-12-27-helix-isolated-rc8)
-with Haiku 4.5 and rc.8. The saving remained, with a cost ratio of 0.52 (0.43 to 0.63) after 0.48 (0.42
-to 0.55), and 20 of 20 passes in both arms. It cost $3.20 with its calibration.
+**Two were repeated on 2026-12-27,** with Haiku 4.5 and rc.8. Both savings remained:
+
+| Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
+|---|---:|---:|---:|---:|
+| [`helix-home-path-callers`](results/2026-12-27-helix-isolated-rc8) | 0.48 (0.42 to 0.55) | 0.52 (0.43 to 0.63) | 20 and 20 of 20 | $3.20 |
+| [`source-reader-callers`](results/2026-12-27-source-reader-isolated-rc8) | 0.28 (0.25 to 0.33) | 0.28 (0.24 to 0.34) | 7 and 20 of 20 (16 and 18 before, cause not known) | $5.33 |
 
 **The others were not started. Each one costs money.** The commands use the current release, so the
 results replace the old ones and must not be pooled with them. "At most" is the limit that the
@@ -252,20 +255,18 @@ tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guide
   --tokensave /path/to/tokensave --out hex-sonnet.jsonl
 ```
 
-Then the latest main run of each search task. Without the repeated one, at most $74.62 (earlier
-$19.29):
+Then the latest main run of each search task. Without the repeated ones, at most $65.60 (earlier
+$14.77):
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
-| `2026-12-24-release-rc8`, `source-reader-callers` | $9.02 | $4.52 |
+| `2026-12-24-release-rc8`, `source-reader-callers` (**repeated**) | $9.02 | $4.52 |
 | `2026-12-24-release-rc8`, `helix-home-path-callers` (**repeated**) | $9.02 | $2.61 |
 | `2026-12-22-helix-home-path-callers-sonnet-20` | $28.70 | $2.20 |
 | `2026-12-22-helix-field-impact-20` | $18.45 | $7.19 |
 | `2026-12-22-ripgrep-loop-error-impact-20` | $18.45 | $5.38 |
 
 ```sh
-tokensave-bench agent run --task source-reader-callers --arms baseline,tokensave_guided \
-  --repetitions 20 --total-budget-cents 902 --tokensave /path/to/tokensave --out core.jsonl
 tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
   --model sonnet-5-6 --repetitions 20 --trial-budget-cents 70 --total-budget-cents 2870 \
   --tokensave /path/to/tokensave --out helix-sonnet.jsonl
