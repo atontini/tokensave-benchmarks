@@ -63,6 +63,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided vs Baseline | 20 | 3 vs 5 | 0.695 | 0.727 | 0.95 (0.77 to 1.16) | no difference shown | 1.31 (0.88 to 1.93) | n/a | n/a |
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.14 (1.01 to 1.28) | higher | 1.70 (1.45 to 1.99) | 1.12 (0.99 to 1.28) | 1.24 (1.10 to 1.40) |
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.63 (0.58 to 0.69) | lower | 1.03 (0.97 to 1.10) | 0.73 (0.69 to 0.77) | 0.98 (0.93 to 1.03) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided vs Baseline | 20 | 19 vs 19 | 1.000 | 1.000 | 0.46 (0.40 to 0.53) | lower | 0.32 (0.24 to 0.41) | 0.48 (0.40 to 0.57) | 0.56 (0.48 to 0.66) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Previous release vs Baseline | 20 | 19 vs 19 | 1.000 | 1.000 | 0.47 (0.40 to 0.56) | lower | 0.30 (0.23 to 0.40) | 0.48 (0.40 to 0.59) | 0.56 (0.47 to 0.68) |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided vs Previous release | 20 | 19 vs 19 | 1.000 | 1.000 | 0.98 (0.81 to 1.20) | no difference shown | 1.05 (0.75 to 1.46) | 1.00 (0.84 to 1.20) | 1.00 (0.86 to 1.17) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -110,6 +113,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.424 | $0.121 | 86,006 | 13.5 | 5.0 | 34.0 |
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.272 | $0.064 | 33,750 | 7.0 | 6.0 | 13.7 |
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.817 | $0.041 | 34,766 | 4.0 | 0.0 | 9.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Baseline | 19 of 20 | 19 `pass`, 1 `wrong_answer` | n/a | $1.820 | $0.096 | 278,149 | 15.0 | 14.0 | 40.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 20 of 20 | $0.840 | $0.044 | 85,908 | 6.5 | 0.0 | 19.4 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Previous release | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 20 of 20 | $0.862 | $0.045 | 88,502 | 6.0 | 0.0 | 20.0 |
 
 ## Pilots
 
@@ -136,6 +142,9 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release vs Baseline | 6 (1 left out) | 4 vs 5 | 1.000 | 1.000 | 0.51 (0.32 to 0.84) | lower | 0.33 (0.16 to 0.70) | n/a | n/a |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided vs Previous release | 6 | 6 vs 4 | 0.455 | 0.500 | 0.96 (0.52 to 1.75) | no difference shown | 1.16 (0.48 to 2.78) | n/a | n/a |
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided vs Baseline | 12 (1 left out) | 2 vs 4 | 0.640 | 0.625 | 0.92 (0.78 to 1.09) | no difference shown | 1.20 (1.01 to 1.43) | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided vs Baseline | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release vs Baseline | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided vs Previous release | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -172,6 +181,9 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 4 of 6 | 4 `pass`, 2 `wrong_answer` | 6 of 6 | $0.295 | $0.074 | 95,528 | 7.5 | 0.0 | 27.3 |
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Baseline | 4 of 13 | 9 `check_failed`, 4 `pass` | n/a | $2.286 | $0.571 | 427,853 | 15.0 | 9.0 | 117.1 |
 | `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided | 2 of 12 | 10 `check_failed`, 2 `pass`, 1 `harness_error` (not counted) | 12 of 12 | $1.954 | $0.977 | 512,306 | 21.0 | 14.0 | 107.6 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.106 | $0.106 | 357,362 | 17.0 | 16.0 | 50.5 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided | 1 of 2 | 1 `pass`, 1 `wrong_answer` | 2 of 2 | $0.085 | $0.085 | 77,809 | 6.5 | 0.0 | 22.1 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 1 of 1 | 1 `pass`, 1 `harness_error` (not counted) | 1 of 1 | $0.037 | $0.037 | 51,903 | 4.0 | 0.0 | 20.0 |
 
 ## Calibrations
 
@@ -252,6 +264,9 @@ These check a task and its limits. They do not compare the arms.
 | `helix-short-hex` | Sonnet 5.6 | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.162 | $0.162 | 111,197 | 17.0 | 7.0 | 34.8 |
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.086 | $0.086 | 45,756 | 7.0 | 6.0 | 13.7 |
 | `helix-home-path-callers` | Sonnet 5.6 | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.067 | $0.067 | 33,434 | 4.0 | 0.0 | 9.9 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.107 | $0.107 | 350,466 | 17.0 | 16.0 | 52.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.064 | $0.064 | 120,595 | 8.0 | 0.0 | 24.3 |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Previous release | 1 of 1 | 1 `pass` | 1 of 1 | $0.049 | $0.049 | 87,817 | 6.0 | 0.0 | 20.2 |
 
 ## Notes on single runs
 
@@ -273,6 +288,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-24-instructions](results/2026-12-24-instructions), `release-page`: One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.
 - [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted`: Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.
 - [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted`: Stopped at trial 26 of 40 by the account's usage limit. Not pooled with the complete run.
+- [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted`: Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run.
 
 ## Reach outside the trial
 
@@ -356,6 +372,9 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-short-hex` | [2026-12-27-helix-short-hex-sonnet-isolated-rc8](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8) | no | no | no | no | n/a | no known leak |
 | `helix-home-path-callers` | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
 | `helix-home-path-callers` | [2026-12-27-helix-sonnet-isolated-rc8](results/2026-12-27-helix-sonnet-isolated-rc8) | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

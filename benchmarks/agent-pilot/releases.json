@@ -148,6 +148,43 @@
       },
       "cost_threshold": 1.324004991684521,
       "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-27-helix-rc9/interrupted.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 1,
+      "left_out": 1,
+      "previous_passed": 1,
+      "candidate_passed": 1,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": null,
+      "cost_threshold": null,
+      "cost_result": "no_data",
+      "note": "Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run."
+    },
+    {
+      "file": "results/2026-12-27-helix-rc9/trials.jsonl",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 19,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.9824966601751981,
+        "low": 0.8074666979340315,
+        "high": 1.1954668715443195
+      },
+      "cost_threshold": 1.319416761861322,
+      "cost_result": "no_regression_shown"
     }
   ]
 }

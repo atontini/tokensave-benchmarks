@@ -194,6 +194,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **First agent run with 8.0.0-rc.9.** The Helix caller search compares native tools, rc.9 and rc.8
+  in the sandbox with Haiku 4.5, 20 repetitions each. No cost difference is shown between the
+  releases (0.98, 0.81 to 1.20), and the saving against native tools is confirmed (0.46, 0.40 to
+  0.53). No `tokensave_read` call failed with rc.9 (Refs #104, #52).
 - **Tokio sleep calls.** The Rust corpus CI job checks both calls to `Sleep::new_timeout`
   and rejects a spurious edge from `sleep` to `sleep_until` implied only by documentation.
   The supplemental corpus has its own rc.8 baseline (Refs #8).
