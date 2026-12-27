@@ -26,7 +26,7 @@ was posted before any paid call.
 
 Ratios are geometric means over all 20 repetitions, with a t interval on their logarithms. No single
 repetition decides a verdict: without any one of them, rc.9 / rc.8 stays between 0.95 and 1.03, and
-rc.9 / native between 0.45 and 0.48.
+rc.9 / native between 0.45 and 0.47.
 
 | | Native tools | rc.9 | rc.8 |
 |---|---:|---:|---:|
@@ -65,7 +65,7 @@ after a tool search, so an agent that skips the search does not know its paramet
 
 This is the pattern of the [earlier rc.8 runs](../2026-12-27-helix-isolated-rc8), and rc.9 does not
 show it. The records keep no arguments, so they do not prove that the accepted parameters are the
-reason. The plan had no decision rule for this count. The avoided failures did not lead to a
+reason. The plan had no decision rule for this count. Fewer failed reads did not come with a
 measurable saving here.
 
 ## Limits
@@ -83,9 +83,12 @@ measurable saving here.
 ## Interrupted start and calibration
 
 The first start stopped at trial 5 of 60, because the account's usage limit was reached. Its records
-are in [`interrupted.jsonl`](interrupted.jsonl). The run then started again from the first trial with
-the same schedule, programs and rules. One calibration repetition had passed in all three arms before.
-Neither is pooled.
+are in [`interrupted.jsonl`](interrupted.jsonl): one repetition passed in all three arms, one more rc.9
+trial gave a wrong answer, and one rc.8 trial ended in the harness error. The run then started again
+from the first trial with the same schedule, programs and rules. The plan did not say whether to start
+again. This was decided after the interruption.
+
+One calibration repetition had passed in all three arms before. Neither is pooled.
 
 ## Setup
 
