@@ -8,8 +8,8 @@ posted before any paid call for this repeat.
 
 ## Result
 
-**By the rule fixed in the plan, this is a cost increase, as before, but its size is uncertain and
-could be close to zero.** rc.8 with its rules cost 1.14 times as much as native tools (95% interval
+**By the rule fixed in the plan, this is a cost increase, as before. Its size is uncertain: from
+about 1% to 28% more.** rc.8 with its rules cost 1.14 times as much as native tools (95% interval
 1.01 to 1.28). The rule required the whole interval to be above 1.00. Without any one of 8 of the 20
 pairs, the interval would include 1.00.
 
@@ -46,11 +46,13 @@ passed, so every measure covers all 20 pairs.
 ## Where the cost comes from
 
 - **Larger context from the start:** the first call has about 3,940 more input tokens with TokenSave.
-  Later calls send most of the context again.
-- **More calls:** rc.8 replaced 24 native retrieval calls with 66 TokenSave calls, and needed about one
-  model call more for each trial.
-- **Most of the extra input is cheap:** cache reads rose from 40,189 to 76,130 tokens on average, cache
-  writes only from 13,908 to 15,822. So 70% more input goes with only 14% more cost.
+  The records do not show how much of it later calls send again.
+- **More calls:** the rc.8 arm made 24 fewer native retrieval calls and 66 TokenSave calls, and about
+  one model call more for each trial.
+- **By token type:** the recorded costs fit fixed prices for each type. Of the $0.0146 more per trial,
+  cache writes make up about half (1,915 tokens more), and cache reads (35,941 more) and output (335
+  more) about a quarter each. Cache reads are most of the extra input but cheap, so 70% more input goes
+  with 14% more cost.
 
 The records cannot show how much each of the first two adds.
 
@@ -68,8 +70,10 @@ None of these checks decides the verdict. The plan required the first one and as
 
 - **The [inference protocol](../../INFERENCE.md) gives "inconclusive"** in both rows. The list of its
   runs was not fixed in advance, so neither is a decision.
-- **The earlier run points the same way,** with a similar ratio. The two are not pooled.
-- **More input tokens are firmly shown.** That interval is far from 1.00.
+- **The earlier run points the same way,** with a similar ratio, and there no single pair changes the
+  verdict. The two are not pooled.
+- **More input tokens and more time with index preparation are shown.** Agent time alone is not (1.12,
+  0.99 to 1.28).
 
 ## Failed `tokensave_read` calls
 
@@ -79,7 +83,8 @@ worked, and in the third the first call failed and two later ones worked.
 **So a missing tool search alone does not make `tokensave_read` fail.** In the
 [Haiku reruns](../2026-12-27-helix-isolated-rc8#compared-with-the-run-it-repeats), every trial without
 one had a failed read. This fits the explanation given there, that Haiku guesses wrong parameters, but
-does not prove it. The failure here has 501 bytes, a different message from the 299 to 316 bytes there.
+does not prove it. The failure here has 501 bytes, a different message from those of the Haiku reruns (299 to
+316 bytes, also in the [bug fix](../2026-12-27-undecided-calls-isolated-rc8), and one of 92).
 
 ## Compared with the run it repeats
 

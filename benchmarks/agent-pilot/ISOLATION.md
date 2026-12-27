@@ -228,8 +228,8 @@ and run no code.
 **Five were repeated on 2026-12-27,** with rc.8, and with Haiku 4.5 unless noted. Both savings on
 caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
-feature task, no difference is shown with Haiku and a small cost increase with Sonnet 5.6, both as
-before:
+feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the
+rerun), both as before:
 
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
 |---|---:|---:|---:|---:|
@@ -239,10 +239,11 @@ before:
 | [`helix-short-hex`](results/2026-12-27-helix-short-hex-isolated-rc8), Haiku | 1.01 (0.88 to 1.17) | 0.95 (0.77 to 1.16) | 5 and 3 of 20 (4 and 6 before) | $11.49, with an interrupted start |
 | [`helix-short-hex`](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), Sonnet 5.6 | 1.10 (1.03 to 1.19) | 1.14 (1.01 to 1.28) | 20 and 20 of 20 | $5.07 |
 
-**Every main run with the held-out tests in reach is now repeated. The others were not started. Each
-one costs money.** The commands use the current release, so the results replace the old ones and
-must not be pooled with them. "At most" is the limit that the runner enforces, with the setup check.
-"Earlier" is the estimated cost of the published trials of these arms.
+**Every main run with the held-out tests in reach is now repeated. The other affected runs below
+were not started. Each one costs money.** The commands use the current release, so the results
+replace the old ones and must not be pooled with them. "At most" is the limit that the runner
+enforces, with the setup check. "Earlier" is the estimated cost of the published trials of these
+arms.
 
 First, the latest main run of each search task. Without the repeated ones, at most $65.60 (earlier
 $14.77):
