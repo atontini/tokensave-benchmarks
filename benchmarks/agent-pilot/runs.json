@@ -302,5 +302,19 @@
   {
     "file": "results/2026-12-27-source-reader-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-helix-field-impact-rc9/calibration-30-turns.jsonl",
+    "kind": "calibration",
+    "note": "Used 30 turns instead of the planned 40. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-27-helix-field-impact-rc9/stopped-30-turns.jsonl",
+    "kind": "pilot",
+    "note": "Stopped during trial 3 of 40, because it used 30 turns instead of the planned 40. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-27-helix-field-impact-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

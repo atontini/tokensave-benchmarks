@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Field impact task with 8.0.0-rc.9.** The Helix impact question repeated in the sandbox with
+  Haiku 4.5, 20 repetitions. No cost difference to native tools is shown (0.99, 0.83 to 1.18), and 9
+  against 8 of 20 trials passed (Refs #104, #52, #3).
 - **Second agent run with 8.0.0-rc.9.** The caller search in `tokensave-core` with native tools, rc.9
   and rc.8, Haiku 4.5, 20 repetitions each. No cost difference is shown between the releases (1.08,
   0.81 to 1.46), and the saving against native tools is confirmed (0.31, 0.25 to 0.40). 4 of 152
