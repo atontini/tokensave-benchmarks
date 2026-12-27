@@ -3,15 +3,15 @@
 This page combines the main sandbox runs of 2026-12-27 with Haiku 4.5 into one mix, in which each task counts
 once (Refs #107). It compares native tools with TokenSave and its rules.
 
-**In this mix of eight tasks, TokenSave cost 25% less and the cost per correct answer was about 20% lower. This does
-not show a saving for coding work in general.**
+**In this mix of eight tasks, TokenSave cost 25% less and the cost per correct answer was about 20% lower. The
+second result depends on single tasks, and neither shows a saving for coding work in general.**
 
 | One pass over the 8 tasks | Native tools | TokenSave | Ratio or difference (95% interval) |
 |---|---:|---:|---:|
 | **Cost** | $1.32 | $1.00 | **0.75** (0.70 to 0.81) |
 | Expected correct answers | 5.0 of 8 | 4.7 of 8 | −0.3 (−1.0 to +0.4) |
 | **Cost per correct answer** | $0.26 | $0.21 | **0.80** (0.68 to 0.96) |
-| Agent time | 570 s | 504 s | not tested |
+| Agent time, without building the index | 570 s | 504 s | not tested |
 
 ## The tasks
 
@@ -26,8 +26,8 @@ not show a saving for coding work in general.**
 | [`build-lock-package-fields`](results/2026-12-27-connected-unused-rc9) | Bug fix, place named | rc.9 | 20 | 0.99 (0.83 to 1.19) | 5 | 4 |
 | [`ripgrep-loop-error-impact`](results/2026-12-27-ripgrep-impact-rc9) | Impact of a change | rc.9 | 20 | 1.02 (0.88 to 1.18) | 17 | 10 |
 
-- **The saving comes from four tasks:** the two caller searches and the two bug fixes in which the agent has to find the
-  place first. The other four show no cost difference.
+- **The saving comes from four tasks:** the two caller searches, and the two bug fixes in which the agent has to find
+  the place first. The saving on `undecided-calls` is fragile, as its report explains. The other four show no cost difference.
 - **On the ripgrep impact question, fewer answers were correct** with TokenSave.
 
 ## How much depends on the mix
@@ -35,11 +35,13 @@ not show a saving for coding work in general.**
 | Mix | Cost ratio (95% interval) | Cost per correct answer (95% interval) |
 |---|---:|---:|
 | All 8 tasks | 0.75 (0.70 to 0.81) | 0.80 (0.68 to 0.96) |
+| Without `worktree-config`, the task added last | 0.78 (0.72 to 0.84) | 0.85 (0.68 to 1.05) |
 | Without the 2 caller searches | 0.85 (0.78 to 0.92) | 1.00 (0.79 to 1.26) |
 
 - **Without the caller searches, a cost saving remains, but none per correct answer.** Fewer answers were correct
   with TokenSave in those six tasks (2.9 instead of 3.4), a difference that is within chance.
-- **Leaving out only one caller search is enough** for the interval of the cost per correct answer to include 1.00.
+- **The lower cost per correct answer became visible only with the eighth task.** Leaving out `worktree-config` or one
+  caller search is enough for its interval to include 1.00.
 
 ## Why this is not a general result
 
@@ -47,13 +49,16 @@ not show a saving for coding work in general.**
   tasks are treated as a sample of possible tasks, the geometric mean cost ratio is 0.71 with an interval of
   0.49 to 1.02, which includes 1.00.
 - **The tasks were not drawn at random.** The first seven were chosen for other questions, and their results were known
-  before they were combined. Only `worktree-config` was added to the mix before its result was known.
+  before they were combined. `worktree-config` was added before its new run, and the plan said that it would join the mix
+  whatever the result was. A small earlier run and the calibration had already pointed to a lower cost.
 - **Real work has other shares.** Each task counts once here. A mix with more caller searches saves more, and one
   with none saves less.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
 - One model, Haiku 4.5. For Sonnet, the sandbox has only two tasks with this comparison: the caller search in Helix
   was cheaper with TokenSave (0.63) and the feature dearer (1.14).
-- Tests and reviews, two of the kinds named in #107, are missing.
+- **Missing from #107:** refactoring, writing tests and reviews, other languages, and the other configurations, such as
+  a connected but unused TokenSave. For that one see the
+  [separate run](results/2026-12-27-connected-unused-rc9).
 
 ## Method
 
@@ -64,5 +69,7 @@ same weight.
 
 The intervals come from a bootstrap: 10,000 times, draw the pairs of each task again with replacement and repeat the
 calculation, then take the 2.5% and 97.5% points. The interval over tasks is a t interval on the eight mean logarithms
-of the cost ratio. All of it is descriptive. The comparisons are not corrected for their number, and no rule was fixed
-in advance for the mix.
+of the cost ratio. All of it is descriptive. The comparisons are not corrected for their number, and apart
+from adding the eighth task, no rule was fixed in advance for the mix.
+
+This page was calculated from the listed records with a one-off script. No command generates it and no test checks it.

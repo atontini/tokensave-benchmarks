@@ -9,6 +9,9 @@ The task is `worktree-config`. The prompt describes the symptom: a Git worktree 
 its index is created for the first time. The agent has to find the cause in TokenSave Core and fix it.
 Held-out tests grade the patch.
 
+A [small run of 20 December](../2026-12-20-bug-tasks) had used the same task. All five repetitions passed, and the arm
+with rules cost 19% less in total, but it was cheaper in only three of the five. Its isolation is not verified.
+
 ## Result
 
 **TokenSave with its rules cost 38% less, and every patch passed in both arms.** The planned criterion for a
@@ -19,6 +22,7 @@ saving is met, because the whole interval is below 1.00.
 | **Cost** | **0.62** (0.53 to 0.73) |
 | Input tokens | 0.69 (0.54 to 0.87) |
 | Agent time | 1.12 (0.99 to 1.28), no difference shown |
+| **Agent time and index preparation** | **1.20** (1.06 to 1.36), slower |
 | Passes, exact McNemar p | 1.00 |
 
 The ratios are geometric means with a 95% t interval on their logarithms.
@@ -40,7 +44,10 @@ The ratios are geometric means with a 95% t interval on their logarithms.
 
 - **Where the saving comes from:** less new text entered the context. Text written to the cache costs 20 times
   as much as text read from it, and TokenSave halved that part.
-- **It did not reduce the number of steps.** The agents took more turns with TokenSave, and no time was saved.
+  Of the $1.72 saved, $1.35 are cache writes and $0.43 cache reads. Output cost $0.06 more.
+- **It did not reduce the number of steps.** The agents took more turns with TokenSave.
+- **It took longer when the index is counted.** Each trial builds a new index, 4.2 s on average. In daily work,
+  the index is usually there already.
 - **18 of the 20 pairs were cheaper with TokenSave.** The other two cost 3% and 17% more.
 
 ## Limits
@@ -57,11 +64,13 @@ The ratios are geometric means with a 95% t interval on their logarithms.
   $0.13 with TokenSave. Not pooled.
 - [`stopped.json`](stopped.json): the first attempt stopped at the setup check, before any trial. The check asks
   the model to list its loaded instructions and expects `NONE`. Haiku listed eight section titles that look like
-  Claude Code's own prompt, and none that names a user or project file. The plan did not allow a restart for
+  Claude Code's own prompt, and none that names a user or project file. The runner does not save that answer, so
+  the file cannot confirm it. The plan did not allow a restart for
   this reason. The
   [change](https://github.com/tokensave-dev/tokensave-benchmarks/issues/107#issuecomment-8128388495) was posted
-  before the restart, with unchanged settings and the unchanged check, which then passed. The file has no
-  trials, so the generated tables do not list it.
+  before the restart, with unchanged settings and the unchanged check, which then passed. The
+  summary command rejects record files without trials, so this one is stored as reformatted JSON and is not in the
+  generated tables.
 
 ## Setup
 
@@ -73,7 +82,8 @@ The ratios are geometric means with a 95% t interval on their logarithms.
   `90de4f327e39b750d9592f5c5254b398f43b5dbc6faa91dc688b7006966ed7e5`
 - **Model:** `claude-haiku-4-5-20251001`. **Repository:** `5b7945afc671f7196b757046e88e4d5b7ce87a55`
 - **Isolation:** Bubblewrap and Landlock, isolated home, token login
-- **Limits:** 40 turns and $0.45 for each trial
+- **Limits:** 40 turns and $0.45 for each trial. Claude Code can report slightly more turns than its limit, as
+  in repetition 6
 - **Charged against the limits:** $7.60 for the main run, $0.34 for the calibration and $0.01 for the stopped
   attempt, of at most $19.80
 
