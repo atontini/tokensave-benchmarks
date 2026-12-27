@@ -281,5 +281,18 @@
   {
     "file": "results/2026-12-27-helix-sonnet-isolated-rc8/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-helix-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-helix-rc9/interrupted.jsonl",
+    "kind": "pilot",
+    "note": "Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-27-helix-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

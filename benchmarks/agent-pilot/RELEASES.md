@@ -22,6 +22,8 @@ login. The results are for information and never fail a check.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 6 | 6 vs 4 | 0.500 | no regression shown | 0.96 (0.52 to 1.75) | 1.80 | no regression shown |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 20 | 20 vs 12 | 0.008 | no regression shown | 0.92 (0.76 to 1.12) | 1.32 | no regression shown |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 20 | 18 vs 19 | 1.000 | no regression shown | 0.93 (0.71 to 1.21) | 1.32 | no regression shown |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | tokensave 8.0.0-rc.8 | tokensave 8.0.0-rc.9 | 1 (1 left out) | 1 vs 1 | 1.000 | no regression shown | n/a | n/a | n/a |
+| `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | tokensave 8.0.0-rc.8 | tokensave 8.0.0-rc.9 | 20 | 19 vs 19 | 1.000 | no regression shown | 0.98 (0.81 to 1.20) | 1.32 | no regression shown |
 
 - **Cost ratio:** the candidate divided by the previous release, over all pairs, with a 95%
   interval. Below 1.00, the candidate cost less.
@@ -33,6 +35,7 @@ login. The results are for information and never fail a check.
 - No result is corrected for the number of tasks.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 - [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted`: Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.
+- [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted`: Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run.
 
 ## Cost thresholds
 
