@@ -30,6 +30,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Second agent pilot rerun under strict isolation.** Publish 20 repetitions of
+  `source-reader-callers` with 8.0.0-rc.8 and native tools in the sandbox. The saving remains: cost
+  ratio 0.28 (0.24 to 0.34). rc.8 passed 20 of 20 trials and native tools 7, after 16 in the unverified
+  run, for reasons that are not known. The release threshold of this task moves from 1.33 to 1.32
+  (Refs #104, #52).
 - **Agent pilot rerun under strict isolation.** Publish 20 repetitions of the Helix caller search with
   8.0.0-rc.8 and native tools in the sandbox. The saving of the unverified run remains: cost ratio 0.52
   (0.43 to 0.63), 20 of 20 passes in both arms. The release threshold of this task, which is derived

@@ -21,7 +21,7 @@ login. The results are for information and never fail a check.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20) | tokensave 8.0.0-rc.5 | tokensave 8.0.0-rc.7 | 20 | 15 vs 14 | 1.000 | no regression shown | 1.16 (0.98 to 1.38) | 1.32 | inconclusive |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 6 | 6 vs 4 | 0.500 | no regression shown | 0.96 (0.52 to 1.75) | 1.80 | no regression shown |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 20 | 20 vs 12 | 0.008 | no regression shown | 0.92 (0.76 to 1.12) | 1.32 | no regression shown |
-| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 20 | 18 vs 19 | 1.000 | no regression shown | 0.93 (0.71 to 1.21) | 1.33 | no regression shown |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `source-reader-callers` | tokensave 8.0.0-rc.7 | tokensave 8.0.0-rc.8 | 20 | 18 vs 19 | 1.000 | no regression shown | 0.93 (0.71 to 1.21) | 1.32 | no regression shown |
 
 - **Cost ratio:** the candidate divided by the previous release, over all pairs, with a 95%
   interval. Below 1.00, the candidate cost less.
@@ -49,5 +49,5 @@ thresholds.
 | `helix-short-hex` | Haiku 4.5 | 20 | 0.20 | 1.21 |
 | `helix-short-hex` | Sonnet 5.6 | 20 | 0.12 | 1.12 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | 20 | 0.28 | 1.30 |
-| `source-reader-callers` | Haiku 4.5 | 20 | 0.31 | 1.33 |
+| `source-reader-callers` | Haiku 4.5 | 40 | 0.30 | 1.32 |
 | `undecided-calls` | Haiku 4.5 | 16 | 0.20 | 1.20 |
