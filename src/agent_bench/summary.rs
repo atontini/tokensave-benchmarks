@@ -918,9 +918,10 @@ mod tests {
     fn calibrations_are_not_compared_and_exclusions_are_applied() {
         let (_, summary) = published();
         for run in &summary.runs {
+            // A run stopped in its first trial has no second arm to compare.
             assert_eq!(
                 run.comparisons.is_empty(),
-                run.kind == Kind::Calibration,
+                run.kind == Kind::Calibration || run.arms.len() < 2,
                 "{}",
                 run.file.display()
             );

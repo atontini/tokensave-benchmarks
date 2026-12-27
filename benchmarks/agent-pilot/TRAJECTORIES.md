@@ -51,6 +51,7 @@ columns do not show its effect.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided | 20 | 20 | 0 | 0 | 18 of 20 | 0 of 0 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release | 20 | 20 | 0 | 0 | 19 of 20 | 0 of 0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided | 20 | 20 | 0 | 0 | 9 of 20 | 0 of 0 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided | 20 | 19 | 1 | 0 | 10 of 19 | 0 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -132,6 +133,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release | 12.5 | 0.0 | 13 | 0 | 12 | 2 | 16 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Baseline | n/a | 23.0 | 459 | 1 | n/a | 25 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided | 21.5 | 8.5 | 200 | 0 | 200 | 5 | 8 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Baseline | n/a | 18.5 | 411 | 5 | n/a | 24 | n/a |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided | 12.0 | 13.0 | 242 | 0 | 223 | 9 | 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -168,6 +171,7 @@ Medians are per trial. The other columns are totals for the arm.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 2.0 | 0.0 | 0 | 0 | 0 | 0 | 0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | n/a | 10.0 | 10 | 0 | n/a | 1 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 22.0 | 4.0 | 4 | 0 | 4 | 1 | 0 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | 0 | 0 | n/a | 0 | n/a |
 
 ## Where the time goes
 
@@ -235,6 +239,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release | 28.5 | 0.6 | 27.5 | 0.28 | 0.26 | 0.9 | 2.3 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Baseline | 88.0 | 0.5 | 86.9 | 0.60 | n/a | n/a | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided | 94.5 | 0.6 | 93.2 | 0.84 | 0.58 | 0.6 | 1.3 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Baseline | 76.9 | 0.6 | 76.0 | 0.38 | n/a | n/a | n/a |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided | 82.9 | 0.6 | 81.7 | 0.54 | 0.25 | 0.3 | 0.8 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -271,6 +277,7 @@ time from the final result to the exit, but not the time to build the index befo
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 20.0 | 0.6 | 19.2 | 0.07 | 0.07 | 0.3 | 0.3 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | 67.1 | 0.5 | 66.3 | 0.28 | n/a | n/a | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 58.6 | 0.5 | 57.0 | 1.02 | 0.81 | 1.4 | 1.4 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 ## Representative pairs
 
@@ -766,3 +773,22 @@ Repetition 5: first in which only Guided passed.
 
 - Baseline, `wrong_answer`, $0.147, 329,037 input tokens: Glob → Grep → Read → Grep → Read → Grep ×3 → Read → Grep ×4
 - Guided, `pass`, $0.250, 1,153,681 input tokens: **context** → **search** ×4 → ToolSearch → **read** → **search** → Grep ×2 (1 failed) → **read** → Grep ×2 → **read** ×15 → Grep ×2 → **read** → Grep ×2 → **read** ×2 → Grep
+
+### `ripgrep-loop-error-impact`, Haiku 4.5
+
+[2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9)
+
+Repetition 14: median cost ratio.
+
+- Baseline, `pass`, $0.135, 518,536 input tokens: Glob → Read → Grep ×2 → Read ×5 → Grep ×4 → Read ×2 → Grep → Read ×3 → Grep → Read ×2
+- Guided, `pass`, $0.140, 417,069 input tokens: **status** → **context** → **search** ×2 → ToolSearch → **read** → **search** → Grep → **read** ×9 → Grep ×3 (1 failed) → **search** ×2 → Grep ×3
+
+Repetition 1: first in which only Baseline passed.
+
+- Baseline, `pass`, $0.133, 398,858 input tokens: Read (1 failed) → Glob → Read (1 failed) → Glob → Read → Grep → Read ×7 → Grep → Read → Glob → Grep ×3
+- Guided, `wrong_answer`, $0.169, 770,098 input tokens: **context** → **search** → ToolSearch → **read** → Grep → **read** ×6 → Grep ×3 (1 failed) → **read** ×6 → Grep ×5 → Glob ×4 → Grep
+
+Repetition 11: first in which only Guided passed.
+
+- Baseline, `wrong_answer`, $0.208, 870,718 input tokens: Read (1 failed) → Glob ×2 → Read → Grep → Read ×6 → Grep ×4 → Glob ×8 (1 failed, 1 repeated) → Read ×9 (2 failed, 3 repeated) → Grep
+- Guided, `pass`, $0.172, 573,826 input tokens: **context** → **search** ×2 → Read → Grep → Read ×5 → Grep ×3 → Read → Grep ×2 → **search** → **callers** → Read → Grep → Read → Grep → Read → Grep

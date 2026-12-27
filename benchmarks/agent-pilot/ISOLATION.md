@@ -225,12 +225,12 @@ and run no code.
 
 ### Runs to repeat
 
-**Seven were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless
+**Eight were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless
 noted. All three savings
 on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
 feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the
-rerun), both as before. The impact task shows no cost difference, as before:
+rerun), both as before. The two impact tasks show no cost difference, as before:
 
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and TokenSave | Charged |
 |---|---:|---:|---:|---:|
@@ -241,15 +241,15 @@ rerun), both as before. The impact task shows no cost difference, as before:
 | [`helix-short-hex`](results/2026-12-27-helix-short-hex-sonnet-isolated-rc8), Sonnet 5.6 | 1.10 (1.03 to 1.19) | 1.14 (1.01 to 1.28) | 20 and 20 of 20 | $5.07 |
 | [`helix-home-path-callers`](results/2026-12-27-helix-sonnet-isolated-rc8), Sonnet 5.6 | 0.67 (0.59 to 0.76) | 0.63 (0.58 to 0.69) | 20 and 20 of 20 | $2.42 |
 | [`helix-field-impact`](results/2026-12-27-helix-field-impact-rc9), rc.9 | 1.00 (0.85 to 1.18) | 0.99 (0.83 to 1.18) | 8 and 9 of 20 (3 and 8 before) | $8.34, with a start with wrong settings |
+| [`ripgrep-loop-error-impact`](results/2026-12-27-ripgrep-impact-rc9), rc.9 | 1.06 (0.89 to 1.26) | 1.02 (0.88 to 1.18) | 17 and 10 of 20 (18 and 16 before) | $6.34, with the calibration and an interrupted start |
 
-**Every main run with the held-out tests in reach is now repeated. The other affected runs below
-were not started. Each one costs money.** The commands use the current release, so the results
+**Every main run with the held-out tests in reach and the latest main run of each search task are now
+repeated. One affected run, [below](#still-to-repeat), was not started. It costs money.** The results
 replace the old ones and must not be pooled with them. "At most" is the limit that the runner
 enforces, with the setup check. "Earlier" is the estimated cost of the published trials of these
 arms.
 
-First, the latest main run of each search task. Without the repeated ones, at most $18.45 (earlier
-$5.38):
+The search tasks:
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
@@ -257,14 +257,11 @@ $5.38):
 | `2026-12-24-release-rc8`, `helix-home-path-callers` (**repeated**) | $9.02 | $2.61 |
 | `2026-12-22-helix-home-path-callers-sonnet-20` (**repeated**) | $28.70 | $2.20 |
 | `2026-12-22-helix-field-impact-20` (**repeated**) | $18.45 | $7.19 |
-| `2026-12-22-ripgrep-loop-error-impact-20` | $18.45 | $5.38 |
+| `2026-12-22-ripgrep-loop-error-impact-20` (**repeated**) | $18.45 | $5.38 |
 
-```sh
-tokensave-bench agent run --task ripgrep-loop-error-impact --arms baseline,tokensave_guided \
-  --repetitions 20 --total-budget-cents 1845 --tokensave /path/to/tokensave --out loop.jsonl
-```
+#### Still to repeat
 
-Last, the Rust module of the instruction runs, only for the graded code, at most $5.40 (earlier
+The Rust module of the instruction runs, only for the graded code, at most $5.40 (earlier
 $0.37 for the published trials). All its trials passed:
 
 ```sh
