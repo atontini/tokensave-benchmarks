@@ -185,6 +185,26 @@
       },
       "cost_threshold": 1.319416761861322,
       "cost_result": "no_regression_shown"
+    },
+    {
+      "file": "results/2026-12-27-source-reader-rc9/trials.jsonl",
+      "task": "source-reader-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.8",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 20,
+      "left_out": 0,
+      "previous_passed": 19,
+      "candidate_passed": 18,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 1.0841607514967706,
+        "low": 0.8076026101245064,
+        "high": 1.4554243886171103
+      },
+      "cost_threshold": 1.324004991684521,
+      "cost_result": "inconclusive"
     }
   ]
 }

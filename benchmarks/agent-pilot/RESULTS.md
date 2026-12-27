@@ -66,6 +66,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided vs Baseline | 20 | 19 vs 19 | 1.000 | 1.000 | 0.46 (0.40 to 0.53) | lower | 0.32 (0.24 to 0.41) | 0.48 (0.40 to 0.57) | 0.56 (0.48 to 0.66) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Previous release vs Baseline | 20 | 19 vs 19 | 1.000 | 1.000 | 0.47 (0.40 to 0.56) | lower | 0.30 (0.23 to 0.40) | 0.48 (0.40 to 0.59) | 0.56 (0.47 to 0.68) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided vs Previous release | 20 | 19 vs 19 | 1.000 | 1.000 | 0.98 (0.81 to 1.20) | no difference shown | 1.05 (0.75 to 1.46) | 1.00 (0.84 to 1.20) | 1.00 (0.86 to 1.17) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided vs Baseline | 20 | 18 vs 14 | 0.235 | 0.289 | 0.31 (0.25 to 0.40) | lower | 0.21 (0.15 to 0.29) | 0.45 (0.36 to 0.57) | 0.51 (0.42 to 0.63) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release vs Baseline | 20 | 19 vs 14 | 0.091 | 0.062 | 0.29 (0.24 to 0.35) | lower | 0.18 (0.13 to 0.24) | 0.39 (0.31 to 0.50) | 0.45 (0.36 to 0.56) |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided vs Previous release | 20 | 18 vs 19 | 1.000 | 1.000 | 1.08 (0.81 to 1.46) | no difference shown | 1.17 (0.77 to 1.77) | 0.96 (0.75 to 1.24) | 0.97 (0.78 to 1.21) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -116,6 +119,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Baseline | 19 of 20 | 19 `pass`, 1 `wrong_answer` | n/a | $1.820 | $0.096 | 278,149 | 15.0 | 14.0 | 40.9 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Guided | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 20 of 20 | $0.840 | $0.044 | 85,908 | 6.5 | 0.0 | 19.4 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | Previous release | 19 of 20 | 19 `pass`, 1 `wrong_answer` | 20 of 20 | $0.862 | $0.045 | 88,502 | 6.0 | 0.0 | 20.0 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Baseline | 14 of 20 | 4 `agent_failed`, 2 `malformed_answer`, 14 `pass` | n/a | $3.465 | $0.248 | 665,546 | 30.0 | 29.0 | 67.0 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided | 18 of 20 | 1 `malformed_answer`, 18 `pass`, 1 `wrong_answer` | 20 of 20 | $1.195 | $0.066 | 115,212 | 13.5 | 0.0 | 24.6 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release | 19 of 20 | 1 `malformed_answer`, 19 `pass` | 20 of 20 | $1.052 | $0.055 | 126,414 | 14.5 | 0.0 | 27.9 |
 
 ## Pilots
 
@@ -267,6 +273,9 @@ These check a task and its limits. They do not compare the arms.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.107 | $0.107 | 350,466 | 17.0 | 16.0 | 52.3 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.064 | $0.064 | 120,595 | 8.0 | 0.0 | 24.3 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | Previous release | 1 of 1 | 1 `pass` | 1 of 1 | $0.049 | $0.049 | 87,817 | 6.0 | 0.0 | 20.2 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9), `calibration` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.174 | n/a | 651,430 | 36.0 | 35.0 | n/a |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.059 | $0.059 | 150,426 | 16.0 | 0.0 | 28.1 |
+| `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9), `calibration` | Previous release | 1 of 1 | 1 `pass` | 1 of 1 | $0.043 | $0.043 | 97,578 | 11.0 | 5.0 | 25.8 |
 
 ## Notes on single runs
 
@@ -375,6 +384,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `calibration` | no | no | no | no | n/a | no known leak |
 | `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | no | no | no | no | n/a | no known leak |
 | `helix-home-path-callers` | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9) | no | no | no | no | n/a | no known leak |
+| `source-reader-callers` | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `source-reader-callers` | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 
