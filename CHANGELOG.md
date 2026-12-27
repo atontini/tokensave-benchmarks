@@ -30,6 +30,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Fifth agent pilot rerun under strict isolation.** Publish 20 repetitions of the feature task
+  `helix-short-hex` with Sonnet 5.6, 8.0.0-rc.8 and native tools in the sandbox. By the rule fixed before
+  the run, TokenSave costs more on this task, as in the unverified run (ratio 1.14, 1.01 to 1.28), but
+  leaving out any one of 8 of the 20 pairs would undo that verdict, and the inference protocol gives
+  "inconclusive". Both arms passed 20 of 20 trials. Every main run whose held-out tests were in reach is
+  now repeated. The release threshold of this task and model moves from 1.12 to 1.13 (Refs #104, #52).
 - **Fourth agent pilot rerun under strict isolation.** Publish 20 repetitions of the feature task
   `helix-short-hex` with 8.0.0-rc.8 and native tools in the sandbox. As in the unverified run, no cost
   difference is shown (ratio 0.95, 0.77 to 1.16). rc.8 passed 3 of 20 trials and native tools 5. A first

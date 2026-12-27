@@ -3,6 +3,10 @@
 > **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
 > including the held-out tests. No record shows that one did, and the records cannot rule it out.
 > See [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated in the sandbox on 2026-12-27** with
+> [8.0.0-rc.8](../2026-12-27-helix-short-hex-sonnet-isolated-rc8): a cost increase there too, ratio
+> 1.14 (1.01 to 1.28).
 
 The feature task `helix-short-hex` of the [Haiku 4.5 run](../2026-12-22-helix-short-hex-20),
 repeated with `claude-sonnet-5-6` (Refs #3, #52). This is the second-tier implementation
