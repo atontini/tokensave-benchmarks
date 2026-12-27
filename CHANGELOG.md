@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **First agent task outside Rust.** `gh-clone-address-callers` asks for the callers of one function in the
+  Go repository of the GitHub CLI 2.108.0: ten functions in seven files. The Go type checker and compiler
+  confirmed the list. No live trial has run yet (Refs #107).
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).

@@ -254,6 +254,7 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `helix-home-path-callers` | [`helix`](https://github.com/helix-editor/helix), a text editor unrelated to TokenSave | Same kind of search, across a workspace of several crates | Exact set of `path::function` entries in the final answer |
 | `helix-field-impact` | `helix` | Find a struct from its behavior, then every function that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
 | `ripgrep-loop-error-impact` | `ripgrep` | Find an error variant from its behavior, then every function in either crate that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
+| `gh-clone-address-callers` | [`cli`](https://github.com/cli/cli), the GitHub command line tool, in Go | Same kind of search as `helix-home-path-callers`, in a language other than Rust | Exact set of `path::function` entries in the final answer |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
