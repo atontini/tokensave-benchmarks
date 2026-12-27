@@ -71,6 +71,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided vs Previous release | 20 | 18 vs 19 | 1.000 | 1.000 | 1.08 (0.81 to 1.46) | no difference shown | 1.17 (0.77 to 1.77) | 0.96 (0.75 to 1.24) | 0.97 (0.78 to 1.21) |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided vs Baseline | 20 | 9 vs 8 | 1.000 | 1.000 | 0.99 (0.83 to 1.18) | no difference shown | 1.08 (0.76 to 1.54) | n/a | n/a |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided vs Baseline | 20 | 10 vs 17 | 0.041 | 0.065 | 1.02 (0.88 to 1.18) | no difference shown | 1.13 (0.87 to 1.46) | 1.02 (0.83 to 1.27) | 1.04 (0.84 to 1.29) |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | TokenSave vs Baseline | 20 | 2 vs 5 | 0.407 | 0.453 | 1.06 (0.87 to 1.29) | no difference shown | 1.09 (0.93 to 1.27) | n/a | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided vs Baseline | 20 | 4 vs 5 | 1.000 | 1.000 | 0.99 (0.83 to 1.19) | no difference shown | 1.31 (1.13 to 1.51) | n/a | n/a |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -128,6 +130,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided | 9 of 20 | 3 `agent_failed`, 9 `pass`, 8 `wrong_answer` | 20 of 20 | $3.768 | $0.419 | 712,368 | 30.5 | 8.5 | 94.6 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Baseline | 17 of 20 | 1 `agent_failed`, 17 `pass`, 2 `wrong_answer` | n/a | $2.894 | $0.170 | 406,256 | 19.5 | 18.5 | 74.4 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided | 10 of 20 | 10 `pass`, 10 `wrong_answer` | 19 of 20 | $2.874 | $0.287 | 523,190 | 24.0 | 13.0 | 80.0 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Baseline | 5 of 20 | 14 `check_failed`, 1 `grader_compile_failed`, 5 `pass` | n/a | $1.086 | $0.217 | 49,821 | 5.0 | 3.0 | 35.8 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | TokenSave | 2 of 20 | 17 `check_failed`, 1 `grader_compile_failed`, 2 `pass` | 0 of 20 | $1.128 | $0.564 | 49,050 | 3.5 | 1.5 | 55.0 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided | 4 of 20 | 15 `check_failed`, 1 `grader_compile_failed`, 4 `pass` | 17 of 20 | $1.076 | $0.269 | 57,745 | 4.0 | 1.0 | 40.0 |
 
 ## Pilots
 
@@ -295,6 +300,9 @@ These check a task and its limits. They do not compare the arms.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.169 | n/a | 696,890 | 30.0 | 23.0 | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | One instruction file | 1 of 1 | 1 `pass` | n/a | $0.052 | $0.052 | 50,519 | 2.0 | 0.0 | 11.8 |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | Split instructions | 1 of 1 | 1 `pass` | n/a | $0.034 | $0.034 | 67,662 | 5.0 | 3.0 | 13.3 |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9), `calibration` | Baseline | 0 of 1 | 1 `check_failed` | n/a | $0.048 | n/a | 49,878 | 5.0 | 3.0 | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9), `calibration` | TokenSave | 0 of 1 | 1 `grader_compile_failed` | 0 of 1 | $0.072 | n/a | 42,449 | 3.0 | 1.0 | n/a |
+| `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9), `calibration` | Guided | 0 of 1 | 1 `check_failed` | 1 of 1 | $0.053 | n/a | 55,319 | 4.0 | 1.0 | n/a |
 
 ## Notes on single runs
 
@@ -416,6 +424,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
 | `instructions-module` | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | no | no | no | no | n/a | no known leak |
 | `instructions-module` | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | no | no | no | no | n/a | no known leak |
+| `build-lock-package-fields` | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `build-lock-package-fields` | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

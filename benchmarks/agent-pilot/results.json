@@ -6205,6 +6205,201 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-27-connected-unused-rc9/calibration.jsonl",
+      "kind": "calibration",
+      "task": "build-lock-package-fields",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0475593,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 49878.0,
+          "median_turns": 5.0,
+          "median_native_retrieval_calls": 3.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "grader_compile_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0719694,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 42449.0,
+          "median_turns": 3.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "check_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0532491,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 55319.0,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 1.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-27-connected-unused-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "build-lock-package-fields",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 5,
+          "outcomes": {
+            "check_failed": 14,
+            "grader_compile_failed": 1,
+            "pass": 5
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.0856228,
+          "estimated_cost_per_pass_usd": 0.21712456000000002,
+          "median_input_tokens": 49821.0,
+          "median_turns": 5.0,
+          "median_native_retrieval_calls": 3.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 35.8
+        },
+        "tokensave": {
+          "trials": 20,
+          "passed": 2,
+          "outcomes": {
+            "check_failed": 17,
+            "grader_compile_failed": 1,
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.1284981999999997,
+          "estimated_cost_per_pass_usd": 0.5642490999999998,
+          "median_input_tokens": 49049.5,
+          "median_turns": 3.5,
+          "median_native_retrieval_calls": 1.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 54.95
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 4,
+          "outcomes": {
+            "check_failed": 15,
+            "grader_compile_failed": 1,
+            "pass": 4
+          },
+          "harness_errors": 0,
+          "tokensave_used": 17,
+          "estimated_cost_usd": 1.0759421,
+          "estimated_cost_per_pass_usd": 0.268985525,
+          "median_input_tokens": 57745.0,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 1.0,
+          "median_passed_wall_seconds": 40.034499999999994
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 2,
+          "only_reference_passed": 5,
+          "only_treatment_passed": 2,
+          "fisher_p": 0.40748440748440656,
+          "mcnemar_p": 0.453125,
+          "cost": {
+            "mean": 1.0590573490404007,
+            "low": 0.8683269154609177,
+            "high": 1.2916822553647573
+          },
+          "input_tokens": {
+            "mean": 1.089617202091549,
+            "low": 0.9329261626953915,
+            "high": 1.2726255244719389
+          },
+          "wall": null,
+          "wall_with_index": null
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 4,
+          "only_reference_passed": 5,
+          "only_treatment_passed": 4,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.9943732428049409,
+            "low": 0.8331099321038222,
+            "high": 1.1868519482290751
+          },
+          "input_tokens": {
+            "mean": 1.3099459016314676,
+            "low": 1.1341185623485497,
+            "high": 1.5130325189701914
+          },
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
     }
   ]
 }

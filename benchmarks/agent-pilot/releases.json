@@ -2,6 +2,14 @@
   "schema": "tokensave-agent-releases/1",
   "thresholds": [
     {
+      "task": "build-lock-package-fields",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.27831803193142357,
+      "pairs": 20,
+      "cost_ratio": 1.2947060179204355
+    },
+    {
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
       "trials": 40,

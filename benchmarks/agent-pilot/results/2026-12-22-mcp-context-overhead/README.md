@@ -1,5 +1,8 @@
 # MCP and context overhead in four agent runs, 2026-12-22
 
+> **Confirmed since** (added on 2026-12-27): later model calls do carry the added text again, read from the
+> cache. See the [run without code search](../2026-12-27-connected-unused-rc9#is-the-overhead-paid-once-or-in-every-call).
+
 An analysis of the P0 overhead item in #52, using four existing 20-pair runs. No new
 trials were run. Every number comes from the runs' `report.json` files, which the Rust
 report command computed from the trial records. The measures are defined in the

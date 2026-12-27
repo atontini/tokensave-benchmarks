@@ -47,6 +47,7 @@ thresholds.
 
 | Task | Model | Trials | Spread of log cost | Threshold with 20 pairs |
 |---|---|---:|---:|---:|
+| `build-lock-package-fields` | Haiku 4.5 | 20 | 0.28 | 1.29 |
 | `helix-field-impact` | Haiku 4.5 | 40 | 0.31 | 1.34 |
 | `helix-home-path-callers` | Haiku 4.5 | 60 | 0.30 | 1.32 |
 | `helix-home-path-callers` | Sonnet 5.6 | 40 | 0.18 | 1.19 |
