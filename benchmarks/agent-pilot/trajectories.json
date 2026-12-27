@@ -7058,6 +7058,168 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-27-helix-isolated-rc8/trials.jsonl",
+      "kind": "main",
+      "task": "helix-home-path-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "first_retrieval": {
+            "native": 20
+          },
+          "used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "never_used_tokensave": {
+            "trials": 20,
+            "passed": 20
+          },
+          "median_tokensave_calls": 0.0,
+          "median_native_calls": 13.5,
+          "native_calls": 293,
+          "native_repeats": 0,
+          "native_after_tokensave": 0,
+          "native_errors": 25,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 42.623000000000005,
+            "startup": 0.6995,
+            "model": 41.5475,
+            "tools": 0.3585,
+            "tokensave": 0.0,
+            "tail": 0.0135,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "first_retrieval": {
+            "tokensave": 20
+          },
+          "used_tokensave": {
+            "trials": 20,
+            "passed": 20
+          },
+          "never_used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "median_tokensave_calls": 5.0,
+          "median_native_calls": 0.0,
+          "native_calls": 11,
+          "native_repeats": 0,
+          "native_after_tokensave": 11,
+          "native_errors": 0,
+          "tokensave_errors": 32,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 24.186999999999998,
+            "startup": 0.658,
+            "model": 23.2375,
+            "tools": 0.2815,
+            "tokensave": 0.268,
+            "tail": 0.036000000000000004,
+            "tokensave_percent_of_wall": 0.9804154492851662,
+            "max_tokensave_percent_of_wall": 2.0218058642955437
+          }
+        }
+      },
+      "examples": [
+        {
+          "selected_as": [
+            "median_cost"
+          ],
+          "repetition": 10,
+          "reference": {
+            "arm": "baseline",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.08393229999999999,
+            "input_tokens": 278455,
+            "steps": [
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 2,
+                "errors": 1,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Read",
+                "calls": 7,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Glob",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "Grep",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          },
+          "treatment": {
+            "arm": "tokensave_guided",
+            "outcome": "pass",
+            "estimated_cost_usd": 0.03753890000000001,
+            "input_tokens": 97580,
+            "steps": [
+              {
+                "tool": "mcp__tokensave__tokensave_context",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_callers",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "ToolSearch",
+                "calls": 1,
+                "errors": 0,
+                "repeats": 0
+              },
+              {
+                "tool": "mcp__tokensave__tokensave_read",
+                "calls": 3,
+                "errors": 0,
+                "repeats": 0
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

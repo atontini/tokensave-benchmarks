@@ -3,6 +3,10 @@
 > **Isolation not verified** (added on 2026-12-24): the agents with TokenSave could query other
 > indexed projects on the machine. No record shows that one did, and the records cannot rule it
 > out. See [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated in the sandbox on 2026-12-27:** native tools and rc.8 on `helix-home-path-callers`, with
+> the [same conclusion](../2026-12-27-helix-isolated-rc8). rc.7 and `source-reader-callers` were not
+> repeated.
 
 Does 8.0.0-rc.8 cost more or answer worse than rc.7? Claude Haiku 4.5, 60 trials for each task on
 2026-12-24. The

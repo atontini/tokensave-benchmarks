@@ -4,7 +4,7 @@ What an agent, or code that it wrote, could reach outside its own trial, how tha
 and which published runs it affects (Refs #104). Audited on 2026-12-24.
 
 **No record shows that an agent used a leak. For most runs, the records cannot rule it out
-either.** Of the 52 published record files, 46 come from runs in which a leak was possible.
+either.** Of the 52 record files published by then, 46 come from runs in which a leak was possible.
 [`RESULTS.md`](RESULTS.md#reach-outside-the-trial) lists them all.
 
 ## Leaks found
@@ -225,7 +225,11 @@ and run no code.
 
 ### Runs to repeat
 
-**None of these was started. Each one costs money.** The commands use the current release, so the
+**One was repeated on 2026-12-27:** [`helix-home-path-callers`](results/2026-12-27-helix-isolated-rc8)
+with Haiku 4.5 and rc.8. The saving remained, with a cost ratio of 0.52 (0.43 to 0.63) after 0.48 (0.42
+to 0.55), and 20 of 20 passes in both arms. It cost $3.20 with its calibration.
+
+**The others were not started. Each one costs money.** The commands use the current release, so the
 results replace the old ones and must not be pooled with them. "At most" is the limit that the
 runner enforces, with the setup check. "Earlier" is the estimated cost of the published trials of
 these arms.
@@ -248,12 +252,13 @@ tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guide
   --tokensave /path/to/tokensave --out hex-sonnet.jsonl
 ```
 
-Then the latest main run of each search task, at most $83.64 (earlier $21.90):
+Then the latest main run of each search task. Without the repeated one, at most $74.62 (earlier
+$19.29):
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
 | `2026-12-24-release-rc8`, `source-reader-callers` | $9.02 | $4.52 |
-| `2026-12-24-release-rc8`, `helix-home-path-callers` | $9.02 | $2.61 |
+| `2026-12-24-release-rc8`, `helix-home-path-callers` (**repeated**) | $9.02 | $2.61 |
 | `2026-12-22-helix-home-path-callers-sonnet-20` | $28.70 | $2.20 |
 | `2026-12-22-helix-field-impact-20` | $18.45 | $7.19 |
 | `2026-12-22-ripgrep-loop-error-impact-20` | $18.45 | $5.38 |
@@ -261,8 +266,6 @@ Then the latest main run of each search task, at most $83.64 (earlier $21.90):
 ```sh
 tokensave-bench agent run --task source-reader-callers --arms baseline,tokensave_guided \
   --repetitions 20 --total-budget-cents 902 --tokensave /path/to/tokensave --out core.jsonl
-tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
-  --repetitions 20 --total-budget-cents 902 --tokensave /path/to/tokensave --out helix.jsonl
 tokensave-bench agent run --task helix-home-path-callers --arms baseline,tokensave_guided \
   --model sonnet-5-6 --repetitions 20 --trial-budget-cents 70 --total-budget-cents 2870 \
   --tokensave /path/to/tokensave --out helix-sonnet.jsonl
@@ -298,9 +301,9 @@ own, later runs replaced the earlier caller searches, and the skill was never op
   read them there or print text that looks like a test result, and so pass. This gives the agent
   no information, and it cannot affect another trial.
 - **Training data:** the repositories are public, so a model may know the fixes.
-- **Claude Code in the sandbox:** it was started only with `--version`, because sessions cost
-  money. The setup check stops the run after one call if a session cannot start there. The check
-  of the first trials covers the file tools. An npm installation is not supported.
+- **Claude Code in the sandbox:** search sessions and their file tools work there since the
+  [run of 2026-12-27](results/2026-12-27-helix-isolated-rc8). Tasks in which the agent edits files
+  have not run there with a model yet. An npm installation that needs Node.js is not supported.
 - **Without the sandbox** (`--allow-unsandboxed`), only Claude Code's own rules keep an agent in its
   checkout, and nothing holds graded code. The runner still ignores Git settings of a trial and
   grades from new copies, but a patch can undo that.
