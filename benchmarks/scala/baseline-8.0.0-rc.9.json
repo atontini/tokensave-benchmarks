@@ -1,0 +1,35 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "6b99977acbfda221ef0eedafcbf3b2787097c49f97679b6cc91e2531a4f9a258",
+  "known_misses": {
+    "scala3": {
+      "edges": [
+        "extension-by-receiver-java-file",
+        "extension-by-receiver-abstract-file",
+        "object-method",
+        "overload-by-char",
+        "overload-by-code-point",
+        "overload-by-char-not-code-point",
+        "overload-by-argument-count",
+        "overload-is-not-recursion",
+        "class-extends-trait"
+      ],
+      "symbols": [
+        "named-given"
+      ],
+      "queries": [
+        "object-method-callers"
+      ]
+    },
+    "spark": {
+      "edges": [
+        "companion-object-method",
+        "renamed-import",
+        "overload-by-argument-count",
+        "overload-by-argument-count-second",
+        "implicit-conversion"
+      ]
+    }
+  }
+}

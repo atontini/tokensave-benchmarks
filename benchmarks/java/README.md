@@ -46,6 +46,9 @@ tmpfs. The corpus is too heavy for the per-pull-request CI job.
 
 ## Correctness baseline
 
+**Newer results:** [8.0.0-rc.9 on all corpora](../corpora-rc9.md), with
+[`baseline-8.0.0-rc.9.json`](baseline-8.0.0-rc.9.json).
+
 [`baseline-core-4210d8e.json`](baseline-core-4210d8e.json) records the misses
 of a `tokensave-cli` `6498278b` build with `tokensave-core` `4210d8e` patched
 in. Pass it with `--baseline` to fail on new misses. Known misses can list

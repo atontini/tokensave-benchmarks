@@ -42,6 +42,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 Pass `--sources` with clones named `swift-nio` and `swiftpm` to run offline. CI checks both on every
 pull request.
 
+**Newer results:** [8.0.0-rc.9 on all corpora](../corpora-rc9.md), with [`baseline-8.0.0-rc.9.json`](baseline-8.0.0-rc.9.json).
+
 ## Results for 8.0.0-rc.8
 
 [`results/2026-12-24/8.0.0-rc.8.json`](results/2026-12-24/8.0.0-rc.8.json) is the run with

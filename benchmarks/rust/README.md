@@ -49,6 +49,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 Pass `--sources` with clones named `tokio` and `rust-library` to run offline. `--only tokio` skips
 the standard library. CI does that on every pull request to keep the job short.
 
+**Newer results:** [8.0.0-rc.9 on all corpora](../corpora-rc9.md), with [`baseline-8.0.0-rc.9.json`](baseline-8.0.0-rc.9.json).
+
 ## Results for 8.0.0-rc.8
 
 [`results/2026-12-23/8.0.0-rc.8.json`](results/2026-12-23/8.0.0-rc.8.json) is the first run, with
@@ -57,7 +59,7 @@ its misses. Pass it with `--baseline` to fail only on new ones.
 
 CI also runs [`tokio-sleep.json`](tokio-sleep.json), three checks on the calls of Tokio's `sleep`
 functions, with `--corpus` and its own
-[baseline](tokio-sleep-baseline-8.0.0-rc.8.json).
+[baseline](tokio-sleep-baseline-8.0.0-rc.9.json).
 
 | | `tokio` | `rust-library` |
 | --- | --- | --- |

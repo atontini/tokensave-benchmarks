@@ -1,0 +1,682 @@
+{
+  "schema": 3,
+  "language": "swift",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "a34935b37cc567ce9e6b36c6561d8679827b2b77d53bc947f36d14b97c132dab",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "swift-nio": {
+      "commit": "e2f141b57716e2d6204cbd2348754b39ae156a85",
+      "paths": [
+        "Sources"
+      ],
+      "index": {
+        "seconds": 2.233762228,
+        "peak_process_rss_kib": 70408,
+        "database_bytes": 32940032,
+        "swift_tracked_files": 311,
+        "swift_indexed_files": 311,
+        "swift_missing_files": [],
+        "swift_files_without_nodes": [],
+        "swift_nodes": 15008,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 2.233762228,
+          "peak_process_rss_kib": 70408,
+          "database_bytes": 32940032,
+          "swift_tracked_files": 311,
+          "swift_indexed_files": 311,
+          "swift_missing_files": [],
+          "swift_files_without_nodes": [],
+          "swift_nodes": 15008,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.625
+      },
+      "edge_checks": {
+        "overload-by-argument-label": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            216
+          ]
+        },
+        "overload-by-argument-label-not-other-target": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "Sources/NIOCore/ByteBuffer-aux.swift"
+          ],
+          "same_file_target_lines": []
+        },
+        "overload-by-argument-label-in-other-target": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            218
+          ]
+        },
+        "method-in-extension-of-same-type": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-in-extension-not-other-type": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-with-other-label": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "Sources/NIOCore/NIOScheduledCallback.swift"
+          ],
+          "same_file_target_lines": []
+        },
+        "overload-with-other-label-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            138
+          ]
+        },
+        "same-target": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-target-not-copy-in-other-target": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 0,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "protocol-in-other-target": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            43
+          ]
+        },
+        "protocol-inheritance": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            138
+          ]
+        },
+        "generic-superclass": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            296
+          ]
+        }
+      },
+      "symbol_checks": {
+        "protocol": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "interface",
+              "qualified_name": "Sources/NIOCore/TypeAssistedChannelHandler.swift::ChannelInboundHandler",
+              "file": "Sources/NIOCore/TypeAssistedChannelHandler.swift",
+              "line": 43
+            }
+          ]
+        },
+        "method-in-extension": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "Sources/NIOCore/ByteBuffer-aux.swift::ByteBuffer::writeString",
+              "file": "Sources/NIOCore/ByteBuffer-aux.swift",
+              "line": 176
+            }
+          ]
+        },
+        "method-in-extension-from-other-target": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift::ByteBuffer::writeString",
+              "file": "Sources/NIOFoundationEssentialsCompat/ByteBuffer-foundation.swift",
+              "line": 204
+            }
+          ]
+        },
+        "enum-case": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum_variant",
+              "qualified_name": "Sources/NIOCore/ChannelInvoker.swift::CloseMode::output",
+              "file": "Sources/NIOCore/ChannelInvoker.swift",
+              "line": 294
+            }
+          ]
+        },
+        "private-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "Sources/NIOCore/ChannelPipeline.swift::ChannelPipeline::add0",
+              "file": "Sources/NIOCore/ChannelPipeline.swift",
+              "line": 430
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "extension-method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.215163,
+            3.1438680000000003,
+            2.909602,
+            3.130262,
+            3.3072039999999996
+          ],
+          "grep_median_ms": 3.1438680000000003,
+          "mcp_samples_ms": [
+            5.907375,
+            6.058236,
+            5.806043000000001,
+            5.663023,
+            6.058215
+          ],
+          "mcp_median_ms": 5.907375,
+          "grep_bytes": 140.0,
+          "mcp_bytes": 218.0,
+          "grep_tokens_est": 35.0,
+          "mcp_tokens_est": 54.5,
+          "mcp_vs_grep_savings_pct": -55.714285714285715,
+          "failures": []
+        },
+        {
+          "id": "overloaded-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.0203130000000002,
+            3.0855409999999996,
+            2.8922879999999997,
+            3.377626,
+            4.180084
+          ],
+          "grep_median_ms": 3.0855409999999996,
+          "mcp_samples_ms": [
+            5.000102999999999,
+            4.731579,
+            4.740066000000001,
+            5.08596,
+            4.807381
+          ],
+          "mcp_median_ms": 4.807381,
+          "grep_bytes": 122.0,
+          "mcp_bytes": 1292.0,
+          "grep_tokens_est": 30.5,
+          "mcp_tokens_est": 323.0,
+          "mcp_vs_grep_savings_pct": -959.016393442623,
+          "failures": []
+        },
+        {
+          "id": "protocol-implementations",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.0437950000000003,
+            3.300221,
+            3.1038300000000003,
+            3.0010459999999997,
+            3.986621
+          ],
+          "grep_median_ms": 3.1038300000000003,
+          "mcp_samples_ms": [
+            6.517816,
+            6.015160000000001,
+            6.175941,
+            5.781503000000001,
+            5.9916730000000005
+          ],
+          "mcp_median_ms": 6.015160000000001,
+          "grep_bytes": 130.0,
+          "mcp_bytes": 3201.0,
+          "grep_tokens_est": 32.5,
+          "mcp_tokens_est": 800.25,
+          "mcp_vs_grep_savings_pct": -2362.3076923076924,
+          "failures": []
+        }
+      ]
+    },
+    "swiftpm": {
+      "commit": "e9609fef9f394d0cf0dfa1093f783ce4690bd04e",
+      "paths": [
+        "Sources"
+      ],
+      "index": {
+        "seconds": 4.153154827,
+        "peak_process_rss_kib": 90204,
+        "database_bytes": 45490176,
+        "swift_tracked_files": 608,
+        "swift_indexed_files": 608,
+        "swift_missing_files": [],
+        "swift_files_without_nodes": [],
+        "swift_nodes": 21826,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 4.153154827,
+          "peak_process_rss_kib": 90204,
+          "database_bytes": 45490176,
+          "swift_tracked_files": 608,
+          "swift_indexed_files": 608,
+          "swift_missing_files": [],
+          "swift_files_without_nodes": [],
+          "swift_nodes": 21826,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.8333333333333334,
+        "recall": 0.625
+      },
+      "edge_checks": {
+        "overload-by-argument-type": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            233
+          ]
+        },
+        "overload-by-argument-type-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            233
+          ]
+        },
+        "overload-by-argument-label": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            224
+          ]
+        },
+        "overload-by-argument-label-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            224
+          ]
+        },
+        "method-on-typed-property": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            165
+          ]
+        },
+        "method-on-typed-property-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            165
+          ]
+        },
+        "overload-from-other-target": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-not-from-unrelated-target": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "protocol-in-other-target-with-module-name": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 0,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "protocol-by-extension": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            167
+          ]
+        },
+        "protocol-inheritance": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            39
+          ]
+        },
+        "protocol-in-same-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            101
+          ]
+        }
+      },
+      "symbol_checks": {
+        "protocol": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "interface",
+              "qualified_name": "Sources/Basics/Observability.swift::DiagnosticsEmitterProtocol",
+              "file": "Sources/Basics/Observability.swift",
+              "line": 213
+            }
+          ]
+        },
+        "overload-in-protocol-extension": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "Sources/Basics/Observability.swift::DiagnosticsEmitterProtocol::emit",
+              "file": "Sources/Basics/Observability.swift",
+              "line": 245
+            }
+          ]
+        },
+        "struct": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "struct",
+              "qualified_name": "Sources/Basics/Observability.swift::DiagnosticsEmitter",
+              "file": "Sources/Basics/Observability.swift",
+              "line": 354
+            }
+          ]
+        },
+        "nested-enum": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "enum",
+              "qualified_name": "Sources/Runtimes/PackagePlugin/Diagnostics.swift::Diagnostics::Severity",
+              "file": "Sources/Runtimes/PackagePlugin/Diagnostics.swift",
+              "line": 21
+            }
+          ]
+        },
+        "method-in-conformance-extension": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "Sources/_InternalTestSupport/InMemoryGitRepository.swift::InMemoryGitRepository::resolveRevision",
+              "file": "Sources/_InternalTestSupport/InMemoryGitRepository.swift",
+              "line": 328
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "method-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.824105,
+            3.21777,
+            3.355486,
+            3.267073,
+            3.22166
+          ],
+          "grep_median_ms": 3.267073,
+          "mcp_samples_ms": [
+            6.890834,
+            7.089058,
+            5.6471029999999995,
+            5.943618000000001,
+            7.4203790000000005
+          ],
+          "mcp_median_ms": 6.890834,
+          "grep_bytes": 144.0,
+          "mcp_bytes": 373.0,
+          "grep_tokens_est": 36.0,
+          "mcp_tokens_est": 93.25,
+          "mcp_vs_grep_savings_pct": -159.02777777777777,
+          "failures": []
+        },
+        {
+          "id": "static-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.335055,
+            3.344541,
+            3.165684,
+            3.6948800000000004,
+            3.752522
+          ],
+          "grep_median_ms": 3.344541,
+          "mcp_samples_ms": [
+            4.770029999999999,
+            4.281357000000001,
+            4.520436,
+            4.640547,
+            5.009784
+          ],
+          "mcp_median_ms": 4.640547,
+          "grep_bytes": 250.0,
+          "mcp_bytes": 3558.0,
+          "grep_tokens_est": 62.5,
+          "mcp_tokens_est": 889.5,
+          "mcp_vs_grep_savings_pct": -1323.1999999999998,
+          "failures": []
+        },
+        {
+          "id": "protocol-implementations",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.9623640000000004,
+            3.812104,
+            3.453872,
+            3.955243,
+            3.829845
+          ],
+          "grep_median_ms": 3.829845,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 153.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 38.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                "implements BuildOperation \\(class\\) -- Sources/Build/BuildOperation\\.swift:133\\b"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

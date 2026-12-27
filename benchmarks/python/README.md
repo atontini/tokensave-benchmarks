@@ -42,6 +42,8 @@ cargo run --locked --no-default-features --features lite --bin tokensave-bench -
 Pass `--sources` with clones named `django` and `numpy` to run offline. CI checks NumPy on every pull
 request and leaves out Django to keep the job short.
 
+**Newer results:** [8.0.0-rc.9 on all corpora](../corpora-rc9.md), with [`baseline-8.0.0-rc.9.json`](baseline-8.0.0-rc.9.json).
+
 ## Results for 8.0.0-rc.8
 
 [`results/2026-12-23/8.0.0-rc.8.json`](results/2026-12-23/8.0.0-rc.8.json) is the first run, with

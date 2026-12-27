@@ -1,0 +1,324 @@
+{
+  "schema": 3,
+  "language": "csharp",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "2724aa14725f8bd8ac1826666ab5828d9b041fcfd0afe58fd3d29e585877306d",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "aspnetcore": {
+      "commit": "a97abb2b2366e70de1f3d824b0cf15580ee2fe81",
+      "paths": [
+        "src/Http",
+        "src/Mvc/Mvc.Core"
+      ],
+      "index": {
+        "seconds": 10.102540675,
+        "peak_process_rss_kib": 249792,
+        "database_bytes": 158408704,
+        "csharp_tracked_files": 1855,
+        "csharp_indexed_files": 1854,
+        "csharp_missing_files": [
+          "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+        ],
+        "csharp_files_without_nodes": [],
+        "csharp_nodes": 46795,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 10.102540675,
+          "peak_process_rss_kib": 249792,
+          "database_bytes": 158408704,
+          "csharp_tracked_files": 1855,
+          "csharp_indexed_files": 1854,
+          "csharp_missing_files": [
+            "src/Http/Routing/perf/Microbenchmarks/Matching/MatcherAzureBenchmarkBase.generated.cs"
+          ],
+          "csharp_files_without_nodes": [],
+          "csharp_nodes": 46795,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.8,
+        "recall": 0.5714285714285714
+      },
+      "edge_checks": {
+        "partial-class-in-other-file": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            15
+          ]
+        },
+        "static-class-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            13
+          ]
+        },
+        "static-class-method-not-other-overload": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            13
+          ]
+        },
+        "extension-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-method-other-receiver": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "overload-by-named-argument": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "overload-by-named-argument-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "overload-is-not-recursion": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            22
+          ]
+        },
+        "base-class-in-other-project": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            26
+          ]
+        },
+        "interface-in-other-project": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            9
+          ]
+        }
+      },
+      "symbol_checks": {
+        "partial-class-main-part": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.cs",
+              "line": 15
+            }
+          ]
+        },
+        "partial-class-other-part": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 11
+            }
+          ]
+        },
+        "nested-partial-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "inner_class",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder::Log",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 13
+            }
+          ]
+        },
+        "partial-method-without-body": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs::Microsoft.AspNetCore.Mvc.ModelBinding::ParameterBinder::Log::AttemptingToBindParameter",
+              "file": "src/Mvc/Mvc.Core/src/ModelBinding/ParameterBinder.Log.cs",
+              "line": 55
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "interface-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            6.341266,
+            22.529302,
+            12.677038,
+            16.019654000000003,
+            15.732466
+          ],
+          "grep_median_ms": 15.732466,
+          "mcp_samples_ms": [
+            55.10597,
+            65.932036,
+            58.524129,
+            53.74492,
+            64.51860500000001
+          ],
+          "mcp_median_ms": 58.524129,
+          "grep_bytes": 69.0,
+          "mcp_bytes": 1117.0,
+          "grep_tokens_est": 17.25,
+          "mcp_tokens_est": 279.25,
+          "mcp_vs_grep_savings_pct": -1518.840579710145,
+          "failures": []
+        },
+        {
+          "id": "extension-method-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            12.914062000000001,
+            21.039891,
+            19.804113,
+            22.710810000000002,
+            11.958382
+          ],
+          "grep_median_ms": 19.804113,
+          "mcp_samples_ms": [
+            36.547817,
+            41.021884,
+            41.419847000000004,
+            40.281926000000006,
+            32.006805
+          ],
+          "mcp_median_ms": 40.281926000000006,
+          "grep_bytes": 145.0,
+          "mcp_bytes": 5257.0,
+          "grep_tokens_est": 36.25,
+          "mcp_tokens_est": 1314.25,
+          "mcp_vs_grep_savings_pct": -3525.5172413793107,
+          "failures": []
+        },
+        {
+          "id": "interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            14.147401,
+            8.894176999999999,
+            10.097180000000002,
+            22.420683,
+            17.669
+          ],
+          "grep_median_ms": 14.147401,
+          "mcp_samples_ms": [
+            30.18747,
+            27.314573000000003,
+            35.228958999999996,
+            40.131127,
+            39.37518
+          ],
+          "mcp_median_ms": 35.228958999999996,
+          "grep_bytes": 66.0,
+          "mcp_bytes": 283.0,
+          "grep_tokens_est": 16.5,
+          "mcp_tokens_est": 70.75,
+          "mcp_vs_grep_savings_pct": -328.7878787878788,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

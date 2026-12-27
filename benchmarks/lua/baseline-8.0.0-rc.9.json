@@ -1,0 +1,34 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "e668fa6a2c57246a5770a3ef339445142fd44044bbbd0aeb5e2912c05029658f",
+  "known_misses": {
+    "kong": {
+      "edges": [
+        "method-of-metatable",
+        "method-on-self",
+        "call-in-one-line-method"
+      ],
+      "symbols": [
+        "function-assigned-to-field",
+        "function-in-do-block"
+      ],
+      "queries": [
+        "method-callees"
+      ]
+    },
+    "neovim": {
+      "edges": [
+        "module-function-defined-later",
+        "recursion",
+        "inherited-constructor",
+        "method-on-self",
+        "same-name-through-require-alias",
+        "global-module-path"
+      ],
+      "queries": [
+        "same-name-callees"
+      ]
+    }
+  }
+}

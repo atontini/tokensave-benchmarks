@@ -1,0 +1,6 @@
+{
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "corpus_sha256": "5465b688c67cf1af9531889cda8cb4df4f52f049256ade3a96e6ef7210b7c114",
+  "known_misses": {}
+}

@@ -1,0 +1,359 @@
+{
+  "schema": 3,
+  "language": "python",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "4ae79fd3cb3f9fd969662092d9290472893692a97785999e2b82e76628dce0c3",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "django": {
+      "commit": "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd",
+      "paths": [],
+      "index": {
+        "seconds": 18.995081461,
+        "peak_process_rss_kib": 443084,
+        "database_bytes": 246571008,
+        "python_tracked_files": 2943,
+        "python_indexed_files": 2941,
+        "python_missing_files": [
+          "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+          "tests/migrations/test_migrations_private/.util.py"
+        ],
+        "python_files_without_nodes": [],
+        "python_nodes": 75416,
+        "reported_warnings_and_errors": [
+          "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+        ]
+      },
+      "index_trials": [
+        {
+          "seconds": 18.995081461,
+          "peak_process_rss_kib": 443084,
+          "database_bytes": 246571008,
+          "python_tracked_files": 2943,
+          "python_indexed_files": 2941,
+          "python_missing_files": [
+            "tests/admin_scripts/custom_templates/project_template/.hidden/render.py",
+            "tests/migrations/test_migrations_private/.util.py"
+          ],
+          "python_files_without_nodes": [],
+          "python_nodes": 75416,
+          "reported_warnings_and_errors": [
+            "warning:\u001b[0m skipped 5 tracked files in hidden directories (.github: 4, tests/admin_scripts/custom_templates/project_template/.hidden: 1) — add \".github\" and \".github/**\" to include[] in .tokensave/config.json, then run `tokensave sync -f` to index them (or add \".github/**\" to exclude[] to silence this warning)"
+          ]
+        }
+      ],
+      "edge_sample": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.75,
+        "recall": 0.8571428571428571
+      },
+      "edge_checks": {
+        "aliased-function-import": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            20
+          ]
+        },
+        "aliased-import-behind-same-name": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            189
+          ]
+        },
+        "aliased-import-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "django/test/utils.py"
+          ],
+          "same_file_target_lines": []
+        },
+        "aliased-short-name": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            200
+          ]
+        },
+        "module-attribute-call": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            200
+          ]
+        },
+        "self-method": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            61
+          ]
+        },
+        "aliased-base-class": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            14
+          ]
+        },
+        "indirect-base-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "django/core/serializers/python.py"
+          ],
+          "same_file_target_lines": []
+        },
+        "super-call-to-aliased-base": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "list-append-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            161
+          ]
+        },
+        "standard-library-call-is-not-local-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "process-pool-method-is-not-local-method": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            1785
+          ]
+        }
+      },
+      "symbol_checks": {
+        "decorated-nested-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator::_wrapped_sync_view",
+              "file": "django/views/decorators/csp.py",
+              "line": 23
+            }
+          ]
+        },
+        "decorated-nested-async-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator::_wrapped_async_view",
+              "file": "django/views/decorators/csp.py",
+              "line": 15
+            }
+          ]
+        },
+        "nested-decorator": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/views/decorators/csp.py::_make_csp_decorator::decorator",
+              "file": "django/views/decorators/csp.py",
+              "line": 11
+            }
+          ]
+        },
+        "function-later-attached-to-class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "django/db/models/fields/__init__.py::Field::__init_subclass__::get_placeholder_sql",
+              "file": "django/db/models/fields/__init__.py",
+              "line": 210
+            }
+          ]
+        },
+        "class": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "class",
+              "qualified_name": "django/core/serializers/python.py::Deserializer",
+              "file": "django/core/serializers/python.py",
+              "line": 117
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "nested-decorated-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.926305,
+            4.318725,
+            4.3415859999999995,
+            4.451962,
+            4.264394
+          ],
+          "grep_median_ms": 4.3415859999999995,
+          "mcp_samples_ms": [
+            11.010511000000001,
+            13.986594,
+            10.103596,
+            9.668837,
+            9.898353
+          ],
+          "mcp_median_ms": 10.103596,
+          "grep_bytes": 92.0,
+          "mcp_bytes": 131.0,
+          "grep_tokens_est": 23.0,
+          "mcp_tokens_est": 32.75,
+          "mcp_vs_grep_savings_pct": -42.3913043478261,
+          "failures": []
+        },
+        {
+          "id": "aliased-import-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.2381780000000004,
+            3.973634,
+            3.686767,
+            3.642881,
+            3.976004
+          ],
+          "grep_median_ms": 3.973634,
+          "mcp_samples_ms": [
+            8.282332,
+            10.478428999999998,
+            10.777972,
+            8.088683,
+            8.508386
+          ],
+          "mcp_median_ms": 8.508386,
+          "grep_bytes": 132.0,
+          "mcp_bytes": 14813.0,
+          "grep_tokens_est": 33.0,
+          "mcp_tokens_est": 3703.25,
+          "mcp_vs_grep_savings_pct": -11121.969696969696,
+          "failures": []
+        },
+        {
+          "id": "same-name-wrapper-callees",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            4.432194000000001,
+            4.388332,
+            3.878599,
+            4.09272,
+            3.808315
+          ],
+          "grep_median_ms": 4.09272,
+          "mcp_samples_ms": [
+            6.163447,
+            7.793178,
+            7.612776,
+            5.8200270000000005,
+            7.676893
+          ],
+          "mcp_median_ms": 7.612776,
+          "grep_bytes": 60.0,
+          "mcp_bytes": 2693.0,
+          "grep_tokens_est": 15.0,
+          "mcp_tokens_est": 673.25,
+          "mcp_vs_grep_savings_pct": -4388.333333333333,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

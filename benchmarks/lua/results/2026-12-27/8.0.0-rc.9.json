@@ -1,0 +1,693 @@
+{
+  "schema": 3,
+  "language": "lua",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "e668fa6a2c57246a5770a3ef339445142fd44044bbbd0aeb5e2912c05029658f",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "kong": {
+      "commit": "e329db8a35cce33dd88c74ca08dcd9bc8b8ed137",
+      "paths": [
+        "kong"
+      ],
+      "index": {
+        "seconds": 0.92825714,
+        "peak_process_rss_kib": 40196,
+        "database_bytes": 12255232,
+        "lua_tracked_files": 606,
+        "lua_indexed_files": 606,
+        "lua_missing_files": [],
+        "lua_files_without_nodes": [],
+        "lua_nodes": 4609,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 0.92825714,
+          "peak_process_rss_kib": 40196,
+          "database_bytes": 12255232,
+          "lua_tracked_files": 606,
+          "lua_indexed_files": 606,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 4609,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5714285714285714
+      },
+      "edge_checks": {
+        "function-through-require-alias": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            560
+          ]
+        },
+        "method-of-metatable": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            47
+          ]
+        },
+        "delegation-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-self": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-of-library-object": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "field-of-require-as-local": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            579
+          ]
+        },
+        "call-in-one-line-method": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "function-as-table-lookup-argument": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            98
+          ]
+        }
+      },
+      "symbol_checks": {
+        "colon-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "kong/runloop/balancer/latency.lua::ewma::afterHostUpdate",
+              "file": "kong/runloop/balancer/latency.lua",
+              "line": 71
+            }
+          ]
+        },
+        "table-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "kong/runloop/balancer/latency.lua::ewma::new",
+              "file": "kong/runloop/balancer/latency.lua",
+              "line": 233
+            }
+          ]
+        },
+        "function-assigned-to-field": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "function-in-do-block": {
+          "expected": true,
+          "observed": false,
+          "matches": []
+        },
+        "one-line-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "kong/tools/queue.lua::Queue::log_trace",
+              "file": "kong/tools/queue.lua",
+              "line": 277
+            }
+          ]
+        },
+        "commented-out-function": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "module-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.2752689999999998,
+            3.406435,
+            3.220403,
+            3.318735,
+            3.281257
+          ],
+          "grep_median_ms": 3.281257,
+          "mcp_samples_ms": [
+            6.501983,
+            6.449538,
+            6.4757620000000005,
+            6.376915,
+            6.274581
+          ],
+          "mcp_median_ms": 6.449538,
+          "grep_bytes": 62.0,
+          "mcp_bytes": 225.0,
+          "grep_tokens_est": 15.5,
+          "mcp_tokens_est": 56.25,
+          "mcp_vs_grep_savings_pct": -262.9032258064516,
+          "failures": []
+        },
+        {
+          "id": "required-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.999333,
+            3.266047,
+            3.055326,
+            3.445236,
+            3.261073
+          ],
+          "grep_median_ms": 3.261073,
+          "mcp_samples_ms": [
+            4.7727189999999995,
+            5.0992,
+            4.885523999999999,
+            5.0671550000000005,
+            4.830402
+          ],
+          "mcp_median_ms": 4.885523999999999,
+          "grep_bytes": 205.0,
+          "mcp_bytes": 1962.0,
+          "grep_tokens_est": 51.25,
+          "mcp_tokens_est": 490.5,
+          "mcp_vs_grep_savings_pct": -857.0731707317073,
+          "failures": []
+        },
+        {
+          "id": "method-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.219131,
+            3.279709,
+            3.5476010000000002,
+            3.680651,
+            3.404347
+          ],
+          "grep_median_ms": 3.404347,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 116.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 29.0,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "kong/tools/queue.lua",
+                  "name": "delete_frontmost_entry"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "neovim": {
+      "commit": "37e2ee4b26875d3327f0e232ac91d86fefa9b70e",
+      "paths": [
+        "runtime/lua"
+      ],
+      "index": {
+        "seconds": 0.718026405,
+        "peak_process_rss_kib": 37116,
+        "database_bytes": 10936320,
+        "lua_tracked_files": 167,
+        "lua_indexed_files": 167,
+        "lua_missing_files": [],
+        "lua_files_without_nodes": [],
+        "lua_nodes": 3207,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 0.718026405,
+          "peak_process_rss_kib": 37116,
+          "database_bytes": 10936320,
+          "lua_tracked_files": 167,
+          "lua_indexed_files": 167,
+          "lua_missing_files": [],
+          "lua_files_without_nodes": [],
+          "lua_nodes": 3207,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 6,
+        "precision": 1.0,
+        "recall": 0.14285714285714285
+      },
+      "edge_checks": {
+        "local-function-from-metamethod": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            79
+          ]
+        },
+        "module-function-defined-later": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "recursion": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "string-method": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "inherited-constructor": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "inherited-constructor-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-on-self": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "method-not-other-class": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "same-name-through-require-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "global-module-path": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "local-function-not-method-of-other-file": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [
+            "runtime/lua/vim/lsp/_folding_range.lua"
+          ],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "metamethod": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/version.lua::Version::__lt",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 149
+            }
+          ]
+        },
+        "colon-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/version.lua::VersionRange::has",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 273
+            }
+          ]
+        },
+        "table-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "runtime/lua/vim/version.lua::M::_version",
+              "file": "runtime/lua/vim/version.lua",
+              "line": 172
+            }
+          ]
+        },
+        "empty-one-line-method": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "runtime/lua/vim/lsp/_capability.lua::M::on_close",
+              "file": "runtime/lua/vim/lsp/_capability.lua",
+              "line": 122
+            }
+          ]
+        },
+        "function-in-doc-comment": {
+          "expected": false,
+          "observed": false,
+          "matches": []
+        }
+      },
+      "queries": [
+        {
+          "id": "module-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.06135,
+            3.352184,
+            3.3062840000000002,
+            3.593959,
+            3.267776
+          ],
+          "grep_median_ms": 3.3062840000000002,
+          "mcp_samples_ms": [
+            5.466005,
+            5.837161,
+            5.518229000000001,
+            5.637612,
+            5.544893
+          ],
+          "mcp_median_ms": 5.544893,
+          "grep_bytes": 61.0,
+          "mcp_bytes": 101.0,
+          "grep_tokens_est": 15.25,
+          "mcp_tokens_est": 25.25,
+          "mcp_vs_grep_savings_pct": -65.57377049180329,
+          "failures": []
+        },
+        {
+          "id": "local-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.424843,
+            3.205556,
+            3.35422,
+            3.168678,
+            3.150379
+          ],
+          "grep_median_ms": 3.205556,
+          "mcp_samples_ms": [
+            4.804813,
+            4.938833,
+            4.97079,
+            4.8044530000000005,
+            5.062119
+          ],
+          "mcp_median_ms": 4.938833,
+          "grep_bytes": 185.0,
+          "mcp_bytes": 1899.0,
+          "grep_tokens_est": 46.25,
+          "mcp_tokens_est": 474.75,
+          "mcp_vs_grep_savings_pct": -926.4864864864866,
+          "failures": []
+        },
+        {
+          "id": "same-name-callees",
+          "grep_correct": true,
+          "mcp_correct": false,
+          "grep_samples_ms": [
+            3.297997,
+            3.4528179999999997,
+            3.283535,
+            3.345837,
+            3.211286
+          ],
+          "grep_median_ms": 3.297997,
+          "mcp_samples_ms": [],
+          "mcp_median_ms": null,
+          "grep_bytes": 89.0,
+          "mcp_bytes": null,
+          "grep_tokens_est": 22.25,
+          "mcp_tokens_est": null,
+          "mcp_vs_grep_savings_pct": null,
+          "failures": [
+            {
+              "trial": -1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 0,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 1,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 2,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 3,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            },
+            {
+              "trial": 4,
+              "kind": "missing_evidence",
+              "missing": [
+                {
+                  "file": "runtime/lua/vim/lsp/_capability.lua",
+                  "name": "enable"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

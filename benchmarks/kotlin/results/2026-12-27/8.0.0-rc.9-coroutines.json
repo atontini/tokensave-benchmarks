@@ -1,0 +1,341 @@
+{
+  "schema": 3,
+  "language": "kotlin",
+  "binary": "tokensave 8.0.0-rc.9",
+  "binary_sha256": "f4aa122d1467d42dc4da1f895e863e0c6bce7f3d71670df62ad820db726cc046",
+  "lock_sha256": "6cb5012c4813bd538a1e7763cfa93e141711bd9a1a7cc5358e7bcb001b504c08",
+  "build_features": "full",
+  "db_backend": "patched",
+  "extraction_mode": "subprocess",
+  "rustc": "1.100.1",
+  "runner_build": {
+    "bench_version": "0.1.0",
+    "bench_repo_commit": "21acb43348d89842e0c626dd3f3bc23feab1fe6f",
+    "bench_repo_dirty": false,
+    "dependencies": "published",
+    "core_version": "0.1.9",
+    "mcp_version": "0.2.6",
+    "host_version": "8.0.0",
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_lock_sha256": "4e6c33b57341ed7fc1240f764c355167f4dcfa9f72313c232254cb616851ece9",
+    "feature_tier": "full",
+    "build_profile": "debug",
+    "opt_level": "0",
+    "target": "x86_64-unknown-linux-gnu",
+    "db_backend": "libsql-0.10.0-registry",
+    "db_backend_kind": "registry",
+    "libsql_version": "0.10.0",
+    "extraction_mode": "in-process",
+    "core_source": "registry",
+    "core_revision": "",
+    "mcp_source": "registry",
+    "mcp_revision": "",
+    "core_repository": "",
+    "mcp_repository": "",
+    "core_fetched_from": "",
+    "mcp_fetched_from": ""
+  },
+  "hardware": {
+    "os": "Linux 26.04 Ubuntu",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "logical_cpus": 8
+  },
+  "corpus_sha256": "a291489b15289f2fcd3080773fdca51631329910f238a85a34757384e317b58e",
+  "cpu_usage": "balanced",
+  "index_repetitions": 1,
+  "query_warmup": 1,
+  "query_repetitions": 5,
+  "regressions": [],
+  "repos": {
+    "coroutines": {
+      "commit": "8de702c6c9d4767607f43e6228825c60ae1c6841",
+      "paths": [
+        "kotlinx-coroutines-core"
+      ],
+      "index": {
+        "seconds": 1.826690698,
+        "peak_process_rss_kib": 74628,
+        "database_bytes": 37109760,
+        "kotlin_tracked_files": 712,
+        "kotlin_indexed_files": 712,
+        "kotlin_missing_files": [],
+        "kotlin_files_without_nodes": [],
+        "kotlin_nodes": 13403,
+        "reported_warnings_and_errors": []
+      },
+      "index_trials": [
+        {
+          "seconds": 1.826690698,
+          "peak_process_rss_kib": 74628,
+          "database_bytes": 37109760,
+          "kotlin_tracked_files": 712,
+          "kotlin_indexed_files": 712,
+          "kotlin_missing_files": [],
+          "kotlin_files_without_nodes": [],
+          "kotlin_nodes": 13403,
+          "reported_warnings_and_errors": []
+        }
+      ],
+      "edge_sample": {
+        "tp": 2,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.5,
+        "recall": 0.25
+      },
+      "edge_checks": {
+        "import-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "import-alias-not-function-with-that-name": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            52
+          ]
+        },
+        "other-import-alias": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "member-with-name-of-extension": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "member-with-name-of-extension-is-not-recursion": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-by-receiver": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-by-receiver-not-other": {
+          "expected": false,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        },
+        "extension-on-nullable-element": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            584
+          ]
+        },
+        "overload-by-named-argument": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            39
+          ]
+        },
+        "overload-by-named-argument-not-other": {
+          "expected": false,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            39
+          ]
+        },
+        "function-with-name-of-interface": {
+          "expected": true,
+          "observed": true,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": [
+            390
+          ]
+        },
+        "interface-in-same-file": {
+          "expected": true,
+          "observed": false,
+          "source_nodes": 1,
+          "target_nodes": 1,
+          "same_name_targets_in_other_files": [],
+          "same_file_target_lines": []
+        }
+      },
+      "symbol_checks": {
+        "extension-function": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "kotlinx-coroutines-core/common/src/Job.kt::ensureActive",
+              "file": "kotlinx-coroutines-core/common/src/Job.kt",
+              "line": 602
+            }
+          ]
+        },
+        "function-with-name-of-interface": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "function",
+              "qualified_name": "kotlinx-coroutines-core/common/src/Job.kt::Job",
+              "file": "kotlinx-coroutines-core/common/src/Job.kt",
+              "line": 390
+            }
+          ]
+        },
+        "interface": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "trait",
+              "qualified_name": "kotlinx-coroutines-core/common/src/Job.kt::Job",
+              "file": "kotlinx-coroutines-core/common/src/Job.kt",
+              "line": 120
+            }
+          ]
+        },
+        "named-companion-object": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "companion_object",
+              "qualified_name": "kotlinx-coroutines-core/common/src/Job.kt::Job::Key",
+              "file": "kotlinx-coroutines-core/common/src/Job.kt",
+              "line": 124
+            }
+          ]
+        },
+        "function-in-companion-object": {
+          "expected": true,
+          "observed": true,
+          "matches": [
+            {
+              "kind": "method",
+              "qualified_name": "kotlinx-coroutines-core/common/src/flow/SharingStarted.kt::SharingStarted::Companion::WhileSubscribed",
+              "file": "kotlinx-coroutines-core/common/src/flow/SharingStarted.kt",
+              "line": 101
+            }
+          ]
+        }
+      },
+      "queries": [
+        {
+          "id": "top-level-function-definition",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.231315,
+            2.842899,
+            2.585001,
+            2.809809,
+            2.806431
+          ],
+          "grep_median_ms": 2.809809,
+          "mcp_samples_ms": [
+            7.2452749999999995,
+            6.8503870000000004,
+            5.675098,
+            6.955209,
+            6.53546
+          ],
+          "mcp_median_ms": 6.8503870000000004,
+          "grep_bytes": 179.0,
+          "mcp_bytes": 136.0,
+          "grep_tokens_est": 44.75,
+          "mcp_tokens_est": 34.0,
+          "mcp_vs_grep_savings_pct": 24.022346368715088,
+          "failures": []
+        },
+        {
+          "id": "extension-function-callers",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            2.760657,
+            2.961411,
+            2.808671,
+            2.9093869999999997,
+            2.936293
+          ],
+          "grep_median_ms": 2.9093869999999997,
+          "mcp_samples_ms": [
+            5.165224,
+            5.162504,
+            5.057252,
+            5.13185,
+            5.419616
+          ],
+          "mcp_median_ms": 5.162504,
+          "grep_bytes": 184.0,
+          "mcp_bytes": 5957.0,
+          "grep_tokens_est": 46.0,
+          "mcp_tokens_est": 1489.25,
+          "mcp_vs_grep_savings_pct": -3137.5,
+          "failures": []
+        },
+        {
+          "id": "interface-implementations",
+          "grep_correct": true,
+          "mcp_correct": true,
+          "grep_samples_ms": [
+            3.174506,
+            2.86024,
+            5.171622,
+            2.8470370000000003,
+            3.527608
+          ],
+          "grep_median_ms": 3.174506,
+          "mcp_samples_ms": [
+            3.9292550000000004,
+            3.961134,
+            4.704835,
+            4.212060999999999,
+            4.319087
+          ],
+          "mcp_median_ms": 4.212060999999999,
+          "grep_bytes": 110.0,
+          "mcp_bytes": 540.0,
+          "grep_tokens_est": 27.5,
+          "mcp_tokens_est": 135.0,
+          "mcp_vs_grep_savings_pct": -390.90909090909093,
+          "failures": []
+        }
+      ]
+    }
+  }
+}

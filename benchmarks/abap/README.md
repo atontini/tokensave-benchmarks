@@ -40,14 +40,16 @@ end-to-end task accuracy, model token consumption and cost.
 
 ## Correctness baseline
 
-Pass `--baseline benchmarks/abap/baseline-8.0.0-rc.6.json` to fail on newly
+Pass `--baseline benchmarks/abap/baseline-8.0.0-rc.9.json` to fail on newly
 missing indexed files, graph mismatches, or missing MCP evidence. Repository and
 tool errors fail even for cases with recorded semantic misses. The baseline
 pins the corpus hash, so changes to the fixtures require reviewing the baseline.
 You can compare another CLI build to this baseline using the same flag.
 
-CI checks the harness with the checksum-verified RC.6 Linux archive and uploads
-the result JSON as the `corpus-abap-rc6` artifact. The `corpus-regression` job
+[8.0.0-rc.9 on all corpora](../corpora-rc9.md) compares it with the older `baseline-8.0.0-rc.6.json`.
+
+CI checks the harness with the checksum-verified rc.9 Linux archive and uploads
+the result JSON as the `corpus-abap-rc9` artifact. The `corpus-regression` job
 in `.github/workflows/ci.yml` has one matrix entry per language; add an entry to
 check another corpus against its baseline. The job compares correctness, with timing and memory recorded
 for inspection.
