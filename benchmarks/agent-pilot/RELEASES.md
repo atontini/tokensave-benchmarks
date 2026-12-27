@@ -50,4 +50,4 @@ thresholds.
 | `helix-short-hex` | Sonnet 5.6 | 20 | 0.12 | 1.12 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | 20 | 0.28 | 1.30 |
 | `source-reader-callers` | Haiku 4.5 | 40 | 0.30 | 1.32 |
-| `undecided-calls` | Haiku 4.5 | 16 | 0.20 | 1.20 |
+| `undecided-calls` | Haiku 4.5 | 32 | 0.25 | 1.26 |

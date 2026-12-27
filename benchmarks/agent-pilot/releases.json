@@ -60,10 +60,10 @@
     {
       "task": "undecided-calls",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 16,
-      "log_cost_deviation": 0.20060216698234148,
+      "trials": 32,
+      "log_cost_deviation": 0.2512282961303459,
       "pairs": 20,
-      "cost_ratio": 1.204617477714796
+      "cost_ratio": 1.2625632010730277
     }
   ],
   "comparisons": [
