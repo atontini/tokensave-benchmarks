@@ -44,6 +44,7 @@ their logarithms. Failed trials are included.
 | Mean input tokens | 47,395 | 51,702 | 64,073 |
 | of these, read from the cache | 37,065 | 40,743 | 52,741 |
 | of these, written to the cache | 10,292 | 10,926 | 11,296 |
+| of these, neither read nor written | 38 | 33 | 36 |
 | Mean output tokens | 5,991 | 6,093 | 5,179 |
 | Mean model calls | 4.45 | 3.85 | 4.30 |
 | Median agent time, all trials | 36.7 s | 40.8 s | 35.2 s |
@@ -57,8 +58,8 @@ The cost per pass rests on 2 to 5 passes, so do not compare it between the arms.
 call before it from the cache, except 8 to 10 tokens (192 calls). So the added text stayed in the context and
 in the cache until the end.
 
-The same holds in the sandbox runs of the same day that were checked for this report: 4 with rc.9 and 1 with
-rc.8 for Haiku (3,926 calls, 8 to 10 tokens left over), and 2 with rc.8 for Sonnet (248 calls, 2 tokens). The
+The same holds in all other main runs of the same day with TokenSave: 8 with Haiku (5,637 calls, 8 to 10 tokens
+left over) and 2 with Sonnet (248 calls, 2 tokens). The
 [overhead analysis of 2026-12-22](../2026-12-22-mcp-context-overhead) called this likely but could not
 confirm it.
 
@@ -73,30 +74,52 @@ $0.10, cache write $2, output $5. With them, the fixed overhead can be calculate
 | Cost in each later call | $0.00025 | $0.00029 |
 | **Fixed overhead of a mean trial** | **$0.0023** | **$0.0026** |
 | Share of a mean native trial ($0.0543) | 4% | 5% |
-| First call if none of the extra text is cached | $0.0050 | $0.0059 |
+| First call if only the extra text is not cached | $0.0050 | $0.0059 |
 
 - **This is a calculation, not a measured cost difference.** It leaves out what the agent does differently,
   such as the extra `tokensave_context` call.
 - **Most of the extra text was cached already in the first call,** because an earlier session had sent the
-  same text. The first session of a day pays more, as the last row shows.
+  same text.
+- **A first session after the cache has expired can pay more than the last row says.** In the calibration, native
+  tools still read 5,513 tokens from the cache and both TokenSave arms read none, so they wrote the whole
+  first call again. That cost about $0.016 more than with native tools. A likely reason is that the added tools
+  change the start of the prompt, so the cached native text no longer matches. This is one observation in
+  each arm, and the records do not show the reason.
 - **A longer session pays more.** Fifty more calls add about $0.013 with the tools alone.
 
 ## What the rules change
 
-- **More TokenSave use, not more native work:** agents with the rules made 27 native retrieval calls in
-  total, against 50 with native tools.
-- **More input tokens:** 19 of 20 pairs used more than native tools. One trial with 10 model calls and
-  190,718 input tokens never called TokenSave and is the largest outlier.
-- **A slower start is possible:** the first answer came 0.24 s later than with native tools (0.02 to 0.46).
-  This was one of many unplanned comparisons, on a computer in normal use.
+None of these comparisons was planned. The effect of the rules is the difference between the two TokenSave arms:
+
+| Tools and rules, compared with the tools alone | Ratio (95% interval) |
+|---|---:|
+| Cost | 0.94 (0.78 to 1.13) |
+| Total input tokens | 1.20 (1.04 to 1.39) |
+| Agent time | 0.88 (0.72 to 1.09) |
+
+- **More TokenSave use:** 17 of 20 agents instead of none.
+- **More input tokens,** but no cost difference is shown.
+- **Fewer native retrieval calls:** 27 in total, against 38 with the tools alone and 50 with native tools.
+- **A slower start is possible:** the first answer came 0.24 s later than with native tools (0.02 to 0.46), on a
+  computer in normal use.
+
+**The three trials with rules that never called TokenSave,** as a description only. All three failed. Of the
+native trials of the same repetitions, only the one of repetition 15 passed:
+
+| Repetition | Cost, rules and native | Input tokens, rules and native |
+|---:|---:|---:|
+| 2 | $0.094 and $0.075 | 190,718 and 53,890 |
+| 15 | $0.034 and $0.045 | 51,255 and 49,668 |
+| 17 | $0.030 and $0.059 | 50,638 and 35,561 |
 
 A rule that keeps agents from calling TokenSave when the prompt names the place could save that call. This
 run does not test it.
 
 ## The four conditions of #106
 
-"Actively used" was measured in other runs. They are shown for context and must not be pooled or compared
-directly, because the tasks differ.
+"Actively used" was measured in two other runs. The plan described the tools alone as free to use. Because no agent
+used them, they are the unused condition here, and the arm with rules is the freely available one. The runs are shown for context and must not be pooled or
+compared directly, because the tasks differ.
 
 | Condition | Run | Agents that used it | Extra tokens in the first call | Cost ratio to native tools |
 |---|---|---:|---:|---:|
@@ -119,19 +142,20 @@ measure it. **Proposal: a release that goes more than about 5% above rc.9 needs 
 | Extra first-call tokens, tools alone, Haiku 4.5 | 2,521 | 2,650 | This task, one repetition, about $0.20 |
 | Extra first-call tokens, tools and rules, Haiku 4.5 | 2,944 | 3,100 | The same trials |
 | `tools/list` and instructions, core tools | 20,956 bytes | 22,000 bytes | `mcp-footprint`, free |
-| Tools marked as always loaded | 4,646 bytes | 4,900 bytes | `tokensave_footprint` in a run's manifest |
+| Tools marked as always loaded | 4,646 bytes | 4,900 bytes | `tokensave_footprint.always_loaded.model_field_bytes` in a run's manifest |
 | Rules that `tokensave install` writes | 1,494 bytes | 1,570 bytes | `guided_rules` in the manifest |
 
 The limits hold only for Claude Code 2.1.354 and these tools. A new Claude Code version needs a new
-baseline. Nothing enforces the budget yet.
+baseline. Nothing enforces the budget yet. The 5% is a choice, not a result of this run.
 
 `mcp-footprint` gave the same sizes for rc.9 as for rc.8: 12 core tools with 18,869 bytes, 2,087 bytes of
-instructions, and 98,782 bytes for all 95 tools.
+instructions, and 98,782 bytes for all 95 tools. The manifest gives 18,846 bytes for the core tools, because it
+measures only the tools and not the whole response. Do not mix the two.
 
 ## Limits
 
 - One task, one model, one agent. Other agents may load all tool definitions at once and pay more.
-- The run cannot show a cost difference below about 28%
+- The run cannot reliably show a cost difference below about 30%
   ([thresholds](../../RELEASES.md#cost-thresholds)). The overhead of 4% to 5% is calculated.
 - Few patches passed. Most failed held-out tests, and one in each arm did not compile.
 - A browser and a mail program were open during the run. That can affect times, not tokens.
