@@ -11,7 +11,8 @@ posted before any paid call for this repeat.
 **The saving holds.** rc.8 with its rules cost 0.63 times as much as native tools (95% interval 0.58 to
 0.69), and less in all 20 pairs. The plan required the whole interval to be below 1.00.
 
-**Both arms passed 20 of 20,** so no correctness regression is shown.
+**Both arms passed 20 of 20,** so no correctness regression is shown, although 20 pairs cannot rule
+one out.
 
 | Guided divided by native | Ratio | 95% interval |
 |---|---:|---:|
@@ -40,13 +41,14 @@ passed, so every measure covers all 20 pairs.
 | Input tokens of the first call | 5,470 to 5,472 | 9,409 to 9,411 |
 | Mean model calls | 3.9 | 3.1 |
 
-- **The saving is not in input tokens.** No difference in their number is shown. By token type, the
-  recorded costs fit fixed prices. Of the $0.0227 less per trial, fewer cache writes make up about 80%
+- **The saving is not in the number of input tokens, but in their kind.** No difference in the total is
+  shown, but fewer of them are cache writes, which cost 40 times as much as cache reads. The recorded
+  costs fit fixed prices for each token type. Of the $0.0227 less per trial, fewer cache writes make up about 80%
   (6,872 against 11,407 tokens) and less output about 23% (1,044 against 1,558). More cache reads take
   back about 2%.
-- **The time saving goes into the index.** Without the index, rc.8 was faster. With it, no difference in
-  time is shown. Here an index is built for every trial. In normal use it is built once for a project
-  and then kept up to date.
+- **Building the index takes about as long as the agent saves.** Without the index, rc.8 was faster. With
+  it, no difference in time is shown. Here an index is built for every trial. In normal use it is built
+  once for a project and then kept up to date. This run did not measure the time for those updates.
 - **The verdict is not fragile.** Without any single pair, the upper end stays between 0.67 and 0.70. No
   trial reached a turn or cost limit (at most 8 of 30 turns, $0.081 of $0.70).
 - **The [inference protocol](../../INFERENCE.md) gives "inconclusive",** although the cost interval is
