@@ -252,5 +252,18 @@
   {
     "file": "results/2026-12-27-undecided-calls-isolated-rc8/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-helix-short-hex-isolated-rc8/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-helix-short-hex-isolated-rc8/interrupted.jsonl",
+    "kind": "pilot",
+    "note": "Stopped at trial 26 of 40 by the account's usage limit. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-27-helix-short-hex-isolated-rc8/trials.jsonl",
+    "kind": "main"
   }
 ]

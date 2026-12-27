@@ -30,6 +30,11 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Changed
 
+- **Fourth agent pilot rerun under strict isolation.** Publish 20 repetitions of the feature task
+  `helix-short-hex` with 8.0.0-rc.8 and native tools in the sandbox. As in the unverified run, no cost
+  difference is shown (ratio 0.95, 0.77 to 1.16). rc.8 passed 3 of 20 trials and native tools 5. A first
+  start that the account's usage limit ended is published separately. The release threshold of this task
+  moves from 1.21 to 1.30 (Refs #104, #52).
 - **Third agent pilot rerun under strict isolation.** Publish 16 repetitions of the bug fix
   `undecided-calls` with 8.0.0-rc.8 and native tools in the sandbox. By the rule fixed before the run,
   this is a saving on this task (cost ratio 0.75, 0.58 to 0.97), but a fragile one: leaving out any one

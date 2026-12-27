@@ -60,6 +60,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.52 (0.43 to 0.63) | lower | 0.34 (0.24 to 0.49) | 0.52 (0.42 to 0.65) | 0.61 (0.50 to 0.75) |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | Guided vs Baseline | 20 | 20 vs 7 | <0.001 | <0.001 | 0.28 (0.24 to 0.34) | lower | 0.20 (0.16 to 0.25) | 0.41 (0.27 to 0.61) | 0.46 (0.32 to 0.66) |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided vs Baseline | 16 | 9 vs 10 | 1.000 | 1.000 | 0.75 (0.58 to 0.97) | lower | 0.80 (0.57 to 1.12) | 0.92 (0.75 to 1.14) | 0.96 (0.78 to 1.18) |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided vs Baseline | 20 | 3 vs 5 | 0.695 | 0.727 | 0.95 (0.77 to 1.16) | no difference shown | 1.31 (0.88 to 1.93) | n/a | n/a |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -101,6 +102,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $1.091 | $0.055 | 125,980 | 15.5 | 0.0 | 26.6 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Baseline | 10 of 16 | 1 `agent_failed`, 5 `check_failed`, 10 `pass` | n/a | $4.534 | $0.453 | 1,190,328 | 26.5 | 23.5 | 95.9 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided | 9 of 16 | 3 `agent_failed`, 4 `check_failed`, 9 `pass` | 16 of 16 | $3.377 | $0.375 | 877,932 | 29.5 | 18.0 | 83.7 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Baseline | 5 of 20 | 14 `check_failed`, 1 `grader_compile_failed`, 5 `pass` | n/a | $3.236 | $0.647 | 392,582 | 14.0 | 9.0 | 114.0 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided | 3 of 20 | 16 `check_failed`, 1 `grader_compile_failed`, 3 `pass` | 20 of 20 | $3.133 | $1.044 | 545,123 | 20.5 | 14.0 | 122.1 |
 
 ## Pilots
 
@@ -126,6 +129,7 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided vs Baseline | 6 (1 left out) | 6 vs 5 | 1.000 | 1.000 | 0.49 (0.26 to 0.92) | lower | 0.38 (0.15 to 0.98) | 0.65 (0.32 to 1.35) | 0.76 (0.40 to 1.46) |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release vs Baseline | 6 (1 left out) | 4 vs 5 | 1.000 | 1.000 | 0.51 (0.32 to 0.84) | lower | 0.33 (0.16 to 0.70) | n/a | n/a |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided vs Previous release | 6 | 6 vs 4 | 0.455 | 0.500 | 0.96 (0.52 to 1.75) | no difference shown | 1.16 (0.48 to 2.78) | n/a | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided vs Baseline | 12 (1 left out) | 2 vs 4 | 0.640 | 0.625 | 0.92 (0.78 to 1.09) | no difference shown | 1.20 (1.01 to 1.43) | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -160,6 +164,8 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Baseline | 5 of 6 | 1 `agent_failed`, 5 `pass`, 1 `harness_error` (not counted) | n/a | $0.604 | $0.121 | 224,644 | 13.0 | 12.0 | 34.0 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 6 of 6 | 6 `pass` | 6 of 6 | $0.276 | $0.046 | 111,642 | 8.0 | 0.0 | 22.6 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 4 of 6 | 4 `pass`, 2 `wrong_answer` | 6 of 6 | $0.295 | $0.074 | 95,528 | 7.5 | 0.0 | 27.3 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Baseline | 4 of 13 | 9 `check_failed`, 4 `pass` | n/a | $2.286 | $0.571 | 427,853 | 15.0 | 9.0 | 117.1 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided | 2 of 12 | 10 `check_failed`, 2 `pass`, 1 `harness_error` (not counted) | 12 of 12 | $1.954 | $0.977 | 512,306 | 21.0 | 14.0 | 107.6 |
 
 ## Calibrations
 
@@ -234,6 +240,8 @@ These check a task and its limits. They do not compare the arms.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.087 | $0.087 | 244,397 | 30.0 | 11.0 | 43.8 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8), `calibration` | Baseline | 0 of 1 | 1 `check_failed` | n/a | $0.442 | n/a | 1,506,668 | 37.0 | 35.0 | n/a |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8), `calibration` | Guided | 0 of 1 | 1 `check_failed` | 1 of 1 | $0.199 | n/a | 747,250 | 27.0 | 22.0 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.254 | $0.254 | 556,655 | 16.0 | 10.0 | 166.3 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `calibration` | Guided | 0 of 1 | 1 `check_failed` | 1 of 1 | $0.222 | n/a | 989,131 | 30.0 | 24.0 | n/a |
 
 ## Notes on single runs
 
@@ -254,6 +262,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-23-helix-home-path-callers-release-20](results/2026-12-23-helix-home-path-callers-release-20): Uses published release builds. The other runs since 2026-12-21 use rc.6 with a backport of tokensave-core#113, which changes the callers this task asks for.
 - [2026-12-24-instructions](results/2026-12-24-instructions), `release-page`: One trial with split files counts as failed because the agent called a TokenSave tool that it did not have. The cause is not known. Its page has the right content and the same relative link as the others.
 - [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted`: Stopped at trial 19 of 60 by the account's usage limit. Not pooled with the complete run.
+- [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted`: Stopped at trial 26 of 40 by the account's usage limit. Not pooled with the complete run.
 
 ## Reach outside the trial
 
@@ -330,6 +339,9 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `source-reader-callers` | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | no | no | no | no | n/a | no known leak |
 | `undecided-calls` | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
 | `undecided-calls` | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | no | no | no | no | n/a | no known leak |
+| `helix-short-hex` | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `calibration` | no | no | no | no | n/a | no known leak |
+| `helix-short-hex` | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | no | no | no | no | n/a | no known leak |
+| `helix-short-hex` | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 
