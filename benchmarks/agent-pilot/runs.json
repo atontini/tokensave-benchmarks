@@ -345,5 +345,13 @@
   {
     "file": "results/2026-12-27-connected-unused-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-worktree-config-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-worktree-config-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

@@ -197,6 +197,12 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
+- **A mix of eight agent tasks.** `benchmarks/agent-pilot/AGGREGATE.md` combines the sandbox runs of
+  2026-12-27 with Haiku 4.5, counting each task once. TokenSave with its rules cost 25% less (ratio 0.75, 95%
+  interval 0.70 to 0.81). Without the two caller searches the ratio is 0.85, and no saving per correct answer is
+  shown. Eight tasks are too few for a general claim (Refs #107).
+- **A second bug fix with 8.0.0-rc.9.** `worktree-config`, 20 pairs with Haiku 4.5: cost ratio 0.62 (0.53 to
+  0.73), and every patch passed in both arms. With the index build, TokenSave took 20% longer (Refs #107, #52).
 - **Cost of an unused TokenSave.** `build-lock-package-fields`, a task without code search, with 8.0.0-rc.9
   and Haiku 4.5 in the sandbox, 20 repetitions. Unused, the tools add 2,521 input tokens to the first model
   call, and with the rules 2,944. Later calls read them from the cache. No cost difference is shown (1.06,
