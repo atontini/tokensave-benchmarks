@@ -40,13 +40,16 @@ Ratios are geometric means, paired by repetition, with a t interval on their log
 | Input tokens of the first call | 6,731 to 6,733 | 9,629 to 9,631 |
 
 **Correctness:** rc.8 passed 13 pairs that native tools failed, and none the other way round. By the
-[inference protocol](../../INFERENCE.md), the decision depends on how many comparisons are counted, and
-no campaign was fixed before the runs:
+[inference protocol](../../INFERENCE.md), the list of runs must be fixed before the first one, which
+did not happen. So neither row is a decision, and the result depends on what is counted:
 
-| Counted comparisons | Median cost ratio | Pass difference, percentage points | Decision |
+| Counted comparisons | Median cost ratio | Pass difference, percentage points | Decision, if fixed in advance |
 |---|---:|---:|---|
 | This run and the [Helix rerun](../2026-12-27-helix-isolated-rc8) | 0.27 (0.22 to 0.36) | +65 (+8 to +90) | Improved |
 | All main runs in `runs.json` | 0.27 (0.20 to 0.41) | +65 (−8 to +93) | Inconclusive |
+
+"Improved" rests on the native failures below, whose cause is not known. The plan said that 20 pairs
+cannot show non-inferiority. That is true only when rc.8 gains no pairs, so the plan was wrong there.
 
 ## Why native tools failed
 
@@ -59,12 +62,17 @@ no campaign was fixed before the runs:
 
 - **Not explained by failing tools:** native agents made 580 retrieval calls, against 593 before. 32 of
   them failed, against 27, and 23 and 25 of those are `Grep` calls with a message of 116 bytes. The
-  same kind of failure appears in the run of 2026-12-20. Typical result sizes are similar.
+  same kind of failure appears in the run of 2026-12-20.
+- **No sign of truncated results:** median `Read` results have 1,750 bytes, against 1,969 before, and
+  `Grep` results 2,367, against 1,292. The records keep no search patterns, so different searches are
+  the likely but unproven reason.
 - **Not ruled out:** chance (Fisher p 0.010 against 16 of 20, not planned), a change in the model
   service, or an effect of the sandbox that the records do not show. In the run of 2026-12-20, native
   tools passed 12 of 20.
-- **9 of the 13 are not wrong content:** a larger limit or a looser format could change them. The cost
-  ratio does not depend on the pass counts, because it covers all trials.
+- **Only 4 of the 13 are known to have wrong content.** 3 named all 8 functions in another form, and 6
+  reached a limit before an answer. A larger limit or a looser format might change those 9.
+- **The cost ratio does not depend on the pass counts,** because it covers all trials. The 6 trials
+  that a limit stopped would probably have cost more without it.
 
 ## Compared with the run it repeats
 

@@ -230,7 +230,7 @@ and run no code.
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
 |---|---:|---:|---:|---:|
 | [`helix-home-path-callers`](results/2026-12-27-helix-isolated-rc8) | 0.48 (0.42 to 0.55) | 0.52 (0.43 to 0.63) | 20 and 20 of 20 | $3.20 |
-| [`source-reader-callers`](results/2026-12-27-source-reader-isolated-rc8) | 0.28 (0.25 to 0.33) | 0.28 (0.24 to 0.34) | 7 and 20 of 20 | $5.33 |
+| [`source-reader-callers`](results/2026-12-27-source-reader-isolated-rc8) | 0.28 (0.25 to 0.33) | 0.28 (0.24 to 0.34) | 7 and 20 of 20 (16 and 18 before, cause not known) | $5.33 |
 
 **The others were not started. Each one costs money.** The commands use the current release, so the
 results replace the old ones and must not be pooled with them. "At most" is the limit that the
