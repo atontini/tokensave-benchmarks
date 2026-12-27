@@ -244,5 +244,13 @@
   {
     "file": "results/2026-12-27-source-reader-isolated-rc8/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-undecided-calls-isolated-rc8/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-undecided-calls-isolated-rc8/trials.jsonl",
+    "kind": "main"
   }
 ]

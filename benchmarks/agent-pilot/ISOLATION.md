@@ -225,29 +225,31 @@ and run no code.
 
 ### Runs to repeat
 
-**Two were repeated on 2026-12-27,** with Haiku 4.5 and rc.8. Both savings remained:
+**Three were repeated on 2026-12-27,** with Haiku 4.5 and rc.8. Both savings on caller searches
+remained. The bug fix showed no saving before and shows a fragile one now. The intervals overlap, and
+its first run used an rc.6 build, so this is no evidence of a change:
 
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
 |---|---:|---:|---:|---:|
 | [`helix-home-path-callers`](results/2026-12-27-helix-isolated-rc8) | 0.48 (0.42 to 0.55) | 0.52 (0.43 to 0.63) | 20 and 20 of 20 | $3.20 |
 | [`source-reader-callers`](results/2026-12-27-source-reader-isolated-rc8) | 0.28 (0.25 to 0.33) | 0.28 (0.24 to 0.34) | 7 and 20 of 20 (16 and 18 before, cause not known) | $5.33 |
+| [`undecided-calls`](results/2026-12-27-undecided-calls-isolated-rc8) | 0.88 (0.69 to 1.13) | 0.75 (0.58 to 0.97) | 10 and 9 of 16 (8 and 8 before) | $8.73 |
 
 **The others were not started. Each one costs money.** The commands use the current release, so the
 results replace the old ones and must not be pooled with them. "At most" is the limit that the
 runner enforces, with the setup check. "Earlier" is the estimated cost of the published trials of
 these arms.
 
-First, the main runs with the held-out tests in reach, at most $70.20 (earlier $20.61):
+First, the main runs with the held-out tests in reach, without the repeated one at most
+$55.35 (earlier $11.36):
 
 | Replaces | At most | Earlier |
 |---|---:|---:|
-| `2026-12-20-undecided-calls-16` | $14.85 | $9.25 |
+| `2026-12-20-undecided-calls-16` (**repeated**) | $14.85 | $9.25 |
 | `2026-12-22-helix-short-hex-20` | $18.45 | $6.63 |
 | `2026-12-22-helix-short-hex-sonnet-20` | $36.90 | $4.73 |
 
 ```sh
-tokensave-bench agent run --task undecided-calls --arms baseline,tokensave_guided \
-  --repetitions 16 --total-budget-cents 1485 --tokensave /path/to/tokensave --out undecided.jsonl
 tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guided \
   --repetitions 20 --total-budget-cents 1845 --tokensave /path/to/tokensave --out hex.jsonl
 tokensave-bench agent run --task helix-short-hex --arms baseline,tokensave_guided \
@@ -303,8 +305,8 @@ own, later runs replaced the earlier caller searches, and the skill was never op
   no information, and it cannot affect another trial.
 - **Training data:** the repositories are public, so a model may know the fixes.
 - **Claude Code in the sandbox:** search sessions and their file tools work there since the
-  [run of 2026-12-27](results/2026-12-27-helix-isolated-rc8). Tasks in which the agent edits files
-  have not run there with a model yet. An npm installation that needs Node.js is not supported.
+  [run of 2026-12-27](results/2026-12-27-helix-isolated-rc8), and a task in which the agent edits files
+  since the [bug fix of the same day](results/2026-12-27-undecided-calls-isolated-rc8). An npm installation that needs Node.js is not supported.
 - **Without the sandbox** (`--allow-unsandboxed`), only Claude Code's own rules keep an agent in its
   checkout, and nothing holds graded code. The runner still ignores Git settings of a trial and
   grades from new copies, but a patch can undo that.
