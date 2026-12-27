@@ -225,9 +225,8 @@ and run no code.
 
 ### Runs to repeat
 
-**Eight runs with TokenSave were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless
-noted. All three savings
-on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
+**Eight runs with TokenSave were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with
+Haiku 4.5 unless noted. All three savings on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
 feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the
 rerun), both as before. The two impact tasks show no cost difference, as before:
@@ -261,11 +260,15 @@ The search tasks:
 
 The Rust module of the [instruction runs](INSTRUCTIONS.md) was affected only because its grader ran the
 agents' code. It compares instruction files and does not use TokenSave, so it is not in the first table.
-Its [repeat](results/2026-12-27-instructions-module-isolated) confirms the saving with split files: 0.42 (0.35
-to 0.51), before 0.48 (0.41 to 0.55). All 10 trials passed again. Charged: $0.65 with the calibration.
+Its [repeat](results/2026-12-27-instructions-module-isolated) confirms the saving with split files:
+0.42 (0.35 to 0.51), before 0.48 (0.41 to 0.55). All 10 trials passed again. Charged: $0.65 with the
+calibration.
 
 The remaining affected runs need no repeat: calibrations and pilots support no conclusion of their
 own, later runs replaced the earlier caller searches, and the skill was never opened.
+
+The comparisons of rc.7 with rc.5 and of rc.8 with rc.7 were not repeated, because newer releases
+replace these. Their results stay marked as not verified.
 
 ## What is left
 
