@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **ripgrep impact task with 8.0.0-rc.9.** The ripgrep impact question repeated in the sandbox with
+  Haiku 4.5, 20 repetitions. No cost difference to native tools is shown (1.02, 0.88 to 1.18). 10
+  against 17 of 20 trials passed, which is no significant difference (p = 0.065) (Refs #104, #52, #3).
 - **Field impact task with 8.0.0-rc.9.** The Helix impact question repeated in the sandbox with
   Haiku 4.5, 20 repetitions. No cost difference to native tools is shown (0.99, 0.83 to 1.18), and 9
   against 8 of 20 trials passed (Refs #104, #52, #3).

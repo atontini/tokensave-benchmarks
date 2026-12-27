@@ -3,6 +3,9 @@
 > **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout.
 > No record shows that one did, and the records cannot rule it out. See
 > [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated on 2026-12-27** in the sandbox with rc.9: again no difference is shown in cost, and 10
+> against 17 of 20 trials passed (p = 0.065). See the [new run](../2026-12-27-ripgrep-impact-rc9).
 
 The first main run of `ripgrep-loop-error-impact` (Refs #3, #71). The agent reads ripgrep
 without changing it and answers an impact question. One kind of the traversal library's error

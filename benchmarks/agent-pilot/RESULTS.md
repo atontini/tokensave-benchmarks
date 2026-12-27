@@ -70,6 +70,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release vs Baseline | 20 | 19 vs 14 | 0.091 | 0.062 | 0.29 (0.24 to 0.35) | lower | 0.18 (0.13 to 0.24) | 0.39 (0.31 to 0.50) | 0.45 (0.36 to 0.56) |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Guided vs Previous release | 20 | 18 vs 19 | 1.000 | 1.000 | 1.08 (0.81 to 1.46) | no difference shown | 1.17 (0.77 to 1.77) | 0.96 (0.75 to 1.24) | 0.97 (0.78 to 1.21) |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided vs Baseline | 20 | 9 vs 8 | 1.000 | 1.000 | 0.99 (0.83 to 1.18) | no difference shown | 1.08 (0.76 to 1.54) | n/a | n/a |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided vs Baseline | 20 | 10 vs 17 | 0.041 | 0.065 | 1.02 (0.88 to 1.18) | no difference shown | 1.13 (0.87 to 1.46) | 1.02 (0.83 to 1.27) | 1.04 (0.84 to 1.29) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -125,6 +126,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9) | Previous release | 19 of 20 | 1 `malformed_answer`, 19 `pass` | 20 of 20 | $1.052 | $0.055 | 126,414 | 14.5 | 0.0 | 27.9 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Baseline | 8 of 20 | 8 `pass`, 12 `wrong_answer` | n/a | $3.761 | $0.470 | 691,640 | 24.0 | 23.0 | 86.6 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | Guided | 9 of 20 | 3 `agent_failed`, 9 `pass`, 8 `wrong_answer` | 20 of 20 | $3.768 | $0.419 | 712,368 | 30.5 | 8.5 | 94.6 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Baseline | 17 of 20 | 1 `agent_failed`, 17 `pass`, 2 `wrong_answer` | n/a | $2.894 | $0.170 | 406,256 | 19.5 | 18.5 | 74.4 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | Guided | 10 of 20 | 10 `pass`, 10 `wrong_answer` | 19 of 20 | $2.874 | $0.287 | 523,190 | 24.0 | 13.0 | 80.0 |
 
 ## Pilots
 
@@ -196,6 +199,7 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 1 of 1 | 1 `pass`, 1 `harness_error` (not counted) | 1 of 1 | $0.037 | $0.037 | 51,903 | 4.0 | 0.0 | 20.0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.106 | n/a | 218,267 | 11.0 | 10.0 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.138 | $0.138 | 384,244 | 28.0 | 4.0 | 58.6 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | 0 of 0 | 1 `harness_error` (not counted) | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 ## Calibrations
 
@@ -284,6 +288,8 @@ These check a task and its limits. They do not compare the arms.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-rc9](results/2026-12-27-source-reader-rc9), `calibration` | Previous release | 1 of 1 | 1 `pass` | 1 of 1 | $0.043 | $0.043 | 97,578 | 11.0 | 5.0 | 25.8 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.255 | n/a | 995,587 | 28.0 | 27.0 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.080 | n/a | 203,624 | 11.0 | 0.0 | n/a |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.144 | $0.144 | 515,322 | 23.0 | 22.0 | 78.0 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.169 | n/a | 696,890 | 30.0 | 23.0 | n/a |
 
 ## Notes on single runs
 
@@ -308,6 +314,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted`: Stopped at trial 5 of 60 by the account's usage limit. Not pooled with the complete run.
 - [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns`: Used 30 turns instead of the planned 40. Not pooled with the complete run.
 - [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns`: Stopped during trial 3 of 40, because it used 30 turns instead of the planned 40. Not pooled with the complete run.
+- [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted`: Stopped in trial 1 of 40 by the account's usage limit. Not pooled with the complete run.
 
 ## Reach outside the trial
 
@@ -399,6 +406,9 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-field-impact` | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns` | no | no | no | no | n/a | no known leak |
 | `helix-field-impact` | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | no | no | no | no | n/a | no known leak |
 | `helix-field-impact` | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9) | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

@@ -316,5 +316,18 @@
   {
     "file": "results/2026-12-27-helix-field-impact-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-ripgrep-impact-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-ripgrep-impact-rc9/interrupted.jsonl",
+    "kind": "pilot",
+    "note": "Stopped in trial 1 of 40 by the account's usage limit. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-27-ripgrep-impact-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]
