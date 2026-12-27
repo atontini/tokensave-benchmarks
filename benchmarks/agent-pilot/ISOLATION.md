@@ -225,9 +225,8 @@ and run no code.
 
 ### Runs to repeat
 
-**Eight were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with Haiku 4.5 unless
-noted. All three savings
-on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
+**Eight runs with TokenSave were repeated on 2026-12-27,** with rc.8 or rc.9 as noted, and with
+Haiku 4.5 unless noted. All three savings on caller searches remained. The bug fix showed no saving before and shows a fragile one now. The
 intervals overlap, and its first run used an rc.6 build, so this is no evidence of a change. For the
 feature task, no difference is shown with Haiku and a cost increase with Sonnet 5.6 (fragile in the
 rerun), both as before. The two impact tasks show no cost difference, as before:
@@ -243,8 +242,8 @@ rerun), both as before. The two impact tasks show no cost difference, as before:
 | [`helix-field-impact`](results/2026-12-27-helix-field-impact-rc9), rc.9 | 1.00 (0.85 to 1.18) | 0.99 (0.83 to 1.18) | 8 and 9 of 20 (3 and 8 before) | $8.34, with a start with wrong settings |
 | [`ripgrep-loop-error-impact`](results/2026-12-27-ripgrep-impact-rc9), rc.9 | 1.06 (0.89 to 1.26) | 1.02 (0.88 to 1.18) | 17 and 10 of 20 (18 and 16 before) | $6.34, with the calibration and an interrupted start |
 
-**Every main run with the held-out tests in reach and the latest main run of each search task are now
-repeated. One affected run, [below](#still-to-repeat), was not started. It costs money.** The results
+**Every run on this list is now repeated:** the main runs with the held-out tests in reach, the latest
+main run of each search task and the Rust module of the instruction runs. The results
 replace the old ones and must not be pooled with them. "At most" is the limit that the runner
 enforces, with the setup check. "Earlier" is the estimated cost of the published trials of these
 arms.
@@ -259,18 +258,17 @@ The search tasks:
 | `2026-12-22-helix-field-impact-20` (**repeated**) | $18.45 | $7.19 |
 | `2026-12-22-ripgrep-loop-error-impact-20` (**repeated**) | $18.45 | $5.38 |
 
-#### Still to repeat
-
-The Rust module of the instruction runs, only for the graded code, at most $5.40 (earlier
-$0.37 for the published trials). All its trials passed:
-
-```sh
-tokensave-bench agent run --task instructions-module --repetitions 5 \
-  --trial-budget-cents 45 --total-budget-cents 540 --out module.jsonl
-```
+The Rust module of the [instruction runs](INSTRUCTIONS.md) was affected only because its grader ran the
+agents' code. It compares instruction files and does not use TokenSave, so it is not in the first table.
+Its [repeat](results/2026-12-27-instructions-module-isolated) confirms the saving with split files:
+0.42 (0.35 to 0.51), before 0.48 (0.41 to 0.55). All 10 trials passed again. Charged: $0.65 with the
+calibration.
 
 The remaining affected runs need no repeat: calibrations and pilots support no conclusion of their
 own, later runs replaced the earlier caller searches, and the skill was never opened.
+
+The comparisons of rc.7 with rc.5 and of rc.8 with rc.7 were not repeated, because newer releases
+replace these. Their results stay marked as not verified.
 
 ## What is left
 

@@ -70,6 +70,9 @@ cost, tokens, calls and time, but not in the rules.
 > **Isolation of the Rust module not verified** (added on 2026-12-24): the grader ran the agents'
 > code with all rights of the operator. No record shows that it did anything else, and the records
 > cannot rule it out. The other three tasks run no code. See [`ISOLATION.md`](ISOLATION.md).
+>
+> **Repeated on 2026-12-27** with the grader in the sandbox: the cost ratio is 0.42 (0.35 to 0.51),
+> and all 10 trials passed again. See the [new run](results/2026-12-27-instructions-module-isolated). The table below is unchanged.
 
 Pilot with five trials per version and task, Claude Haiku 4.5 and Claude Code 2.1.354. The cost
 ratio compares split files with the single file. Below 1.00, split files cost less.
