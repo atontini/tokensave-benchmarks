@@ -1,0 +1,36 @@
+{
+  "tokio": {
+    "url": "https://github.com/tokio-rs/tokio.git",
+    "commit": "c0187b1b035d88c25f42d1fc3e60011791ad8196",
+    "queries": [],
+    "edges": [
+      {
+        "id": "sleep-constructs-timeout",
+        "source": ["tokio/src/time/sleep.rs", "sleep"],
+        "source_line": 123,
+        "target": ["tokio/src/time/sleep.rs", "new_timeout"],
+        "target_line": 250,
+        "kind": "calls",
+        "expected": true
+      },
+      {
+        "id": "doc-equivalence-is-not-a-call",
+        "source": ["tokio/src/time/sleep.rs", "sleep"],
+        "source_line": 123,
+        "target": ["tokio/src/time/sleep.rs", "sleep_until"],
+        "target_line": 62,
+        "kind": "calls",
+        "expected": false
+      },
+      {
+        "id": "sleep-until-constructs-timeout",
+        "source": ["tokio/src/time/sleep.rs", "sleep_until"],
+        "source_line": 62,
+        "target": ["tokio/src/time/sleep.rs", "new_timeout"],
+        "target_line": 250,
+        "kind": "calls",
+        "expected": true
+      }
+    ]
+  }
+}

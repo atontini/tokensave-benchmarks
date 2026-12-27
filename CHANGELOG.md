@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Tokio sleep calls.** The Rust corpus CI job checks both calls to `Sleep::new_timeout`
+  and rejects a spurious edge from `sleep` to `sleep_until` implied only by documentation.
+  The supplemental corpus has its own rc.8 baseline (Refs #8).
 - **Paired agent inference.** `agent inference` reports median cost ratios, pass-rate
   differences, simultaneous confidence intervals and planning power for main runs.
   Decisions use prospective cost and correctness margins. Earlier records without
