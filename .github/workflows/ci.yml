@@ -55,6 +55,8 @@ jobs:
             lockfile_commit: 011f031a8965b99c333e9afe56b2c011987841f8
             lockfile_sha256: b23b5aad5cd31519fd43dae2fac7a88f4c2c691f3dc5a3d349033c0f6ea0dcdb
             baseline: benchmarks/rust/baseline-8.0.0-rc.8.json
+            supplemental_corpus: benchmarks/rust/tokio-sleep.json
+            supplemental_baseline: benchmarks/rust/tokio-sleep-baseline-8.0.0-rc.8.json
             features: full
             db_backend: patched
             extraction_mode: subprocess
@@ -301,19 +303,25 @@ jobs:
           ONLY: ${{ matrix.only }}
           BINARY_LABEL: ${{ matrix.binary_label }}
           BASELINE: ${{ matrix.baseline }}
+          SUPPLEMENTAL_CORPUS: ${{ matrix.supplemental_corpus }}
+          SUPPLEMENTAL_BASELINE: ${{ matrix.supplemental_baseline }}
           FEATURES: ${{ matrix.features }}
           DB_BACKEND: ${{ matrix.db_backend }}
           EXTRACTION_MODE: ${{ matrix.extraction_mode }}
           RUSTC_VERSION: ${{ matrix.rustc_version }}
         run: |
-          ./target/debug/tokensave-bench corpus \
-            --language "$LANGUAGE" ${ONLY:+--only "$ONLY"} \
-            --external-bin "$RUNNER_TEMP/tokensave" \
-            --features "$FEATURES" --db-backend "$DB_BACKEND" \
-            --extraction-mode "$EXTRACTION_MODE" \
-            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version "$RUSTC_VERSION" \
-            --baseline "$BASELINE" \
+          corpus=(./target/debug/tokensave-bench corpus
+            --language "$LANGUAGE" ${ONLY:+--only "$ONLY"}
+            --external-bin "$RUNNER_TEMP/tokensave"
+            --features "$FEATURES" --db-backend "$DB_BACKEND"
+            --extraction-mode "$EXTRACTION_MODE"
+            --lockfile "$RUNNER_TEMP/Cargo.lock" --rustc-version "$RUSTC_VERSION")
+          "${corpus[@]}" --baseline "$BASELINE" \
             --output "artifacts/corpus/$LANGUAGE/$BINARY_LABEL.json"
+          if [ -n "$SUPPLEMENTAL_CORPUS" ]; then
+            "${corpus[@]}" --corpus "$SUPPLEMENTAL_CORPUS" --baseline "$SUPPLEMENTAL_BASELINE" \
+              --output "artifacts/corpus/$LANGUAGE/$BINARY_LABEL-supplemental.json"
+          fi
 
       - name: Upload the corpus report
         if: always()
