@@ -3,6 +3,10 @@
 > **Isolation not verified** (added on 2026-12-24): agents could open files outside their checkout,
 > including the held-out tests. No record shows that one did, and the records cannot rule it out.
 > See [`ISOLATION.md`](../../ISOLATION.md).
+>
+> **Repeated in the sandbox on 2026-12-27** with
+> [8.0.0-rc.8](../2026-12-27-helix-short-hex-isolated-rc8): no difference shown there either, cost
+> ratio 0.95 (0.77 to 1.16).
 
 The first main run of `helix-short-hex` (Refs #3, #52), with the prompt from #63. The agent
 adds the CSS shorthand hex colors `#RGB` and `#RGBA` to Helix's themes. Five held-out tests

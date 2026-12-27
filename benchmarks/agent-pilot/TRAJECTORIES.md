@@ -43,6 +43,7 @@ columns do not show its effect.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-isolated-rc8](results/2026-12-27-helix-isolated-rc8) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided | 16 | 16 | 0 | 0 | 9 of 16 | 0 of 0 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided | 20 | 20 | 0 | 0 | 3 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -57,6 +58,7 @@ columns do not show its effect.
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-20](results/2026-12-20) | TokenSave | 3 | 0 | 3 | 0 | 0 of 0 | 2 of 3 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 6 | 6 | 0 | 0 | 6 of 6 | 0 of 0 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 6 | 6 | 0 | 0 | 4 of 6 | 0 of 0 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided | 12 | 12 | 0 | 0 | 2 of 12 | 0 of 0 |
 
 ## Redundant searches and errors
 
@@ -106,6 +108,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | Guided | 12.5 | 0.0 | 21 | 0 | 21 | 0 | 13 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Baseline | n/a | 23.5 | 403 | 0 | n/a | 28 | n/a |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided | 7.5 | 18.0 | 282 | 1 | 282 | 15 | 7 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Baseline | n/a | 9.0 | 196 | 0 | n/a | 16 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided | 2.0 | 14.0 | 272 | 0 | 272 | 29 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -135,6 +139,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Baseline | n/a | 12.0 | 79 | 0 | n/a | 5 | n/a |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 6.5 | 0.0 | 0 | 0 | 0 | 0 | 2 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 5.0 | 0.0 | 0 | 0 | 0 | 0 | 0 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Baseline | n/a | 9.0 | 132 | 0 | n/a | 13 | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided | 2.0 | 14.0 | 167 | 0 | 167 | 11 | 1 |
 
 ## Where the time goes
 
@@ -188,6 +194,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `source-reader-callers` | Haiku 4.5 | [2026-12-27-source-reader-isolated-rc8](results/2026-12-27-source-reader-isolated-rc8) | Guided | 26.6 | 0.6 | 25.5 | 0.30 | 0.29 | 0.9 | 1.9 |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Baseline | 95.9 | 0.6 | 93.5 | 0.87 | n/a | n/a | n/a |
 | `undecided-calls` | Haiku 4.5 | [2026-12-27-undecided-calls-isolated-rc8](results/2026-12-27-undecided-calls-isolated-rc8) | Guided | 91.9 | 0.7 | 89.5 | 1.02 | 0.52 | 0.8 | 1.6 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Baseline | 85.3 | 0.6 | 84.4 | 0.30 | n/a | n/a | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8) | Guided | 85.3 | 0.6 | 84.1 | 0.42 | 0.10 | 0.1 | 1.3 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -217,6 +225,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Baseline | 34.5 | 0.4 | 33.9 | 0.28 | n/a | n/a | n/a |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Guided | 22.6 | 0.5 | 21.9 | 0.14 | 0.13 | 0.6 | 0.9 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-24-release-rc8](results/2026-12-24-release-rc8), `helix-home-path-callers-interrupted` | Previous release | 24.8 | 0.5 | 24.1 | 0.17 | 0.16 | 0.6 | 1.0 |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Baseline | 84.4 | 0.6 | 83.4 | 0.34 | n/a | n/a | n/a |
+| `helix-short-hex` | Haiku 4.5 | [2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8), `interrupted` | Guided | 98.0 | 0.6 | 96.7 | 0.52 | 0.12 | 0.1 | 0.5 |
 
 ## Representative pairs
 
@@ -563,3 +573,22 @@ Repetition 2: first in which only Guided passed.
 
 - Baseline, `agent_failed`, $0.378, 1,870,888 input tokens: Glob → Read ×3 → Grep ×2 (1 failed) → Read → Grep ×3 → Read ×2 → Grep → Read → Grep → Read → Grep → Read → Grep → Read → Grep ×2 → Read ×2 → Grep → Read ×5 → Grep ×3 → Read → Grep ×2 → Edit → Grep ×3 → Read
 - Guided, `pass`, $0.227, 991,047 input tokens: **status** → Glob → **context** → **search** ×2 → Read ×2 → Grep ×2 (1 failed) → Read ×2 → Grep ×3 → Read ×2 → Grep → Read ×2 → Grep → Read ×2 (1 repeated) → Edit ×2 → Read ×2 → Grep ×2
+
+### `helix-short-hex`, Haiku 4.5
+
+[2026-12-27-helix-short-hex-isolated-rc8](results/2026-12-27-helix-short-hex-isolated-rc8)
+
+Repetition 9: median cost ratio.
+
+- Baseline, `check_failed`, $0.138, 221,457 input tokens: Glob → Read ×2 → Edit ×2 → Read ×2
+- Guided, `check_failed`, $0.132, 310,703 input tokens: **context** → **search** → Read ×2 → Edit ×4 → Read ×3
+
+Repetition 1: first in which only Baseline passed.
+
+- Baseline, `pass`, $0.241, 646,770 input tokens: Glob → Grep ×2 (1 failed) → Read ×2 → Edit ×2 → Read ×3 → Edit → Read ×3 → Edit → Read ×3
+- Guided, `check_failed`, $0.077, 225,545 input tokens: **context** → **search** → Read ×4 → Grep → Edit ×2 → Read ×3
+
+Repetition 5: first in which only Guided passed.
+
+- Baseline, `check_failed`, $0.158, 450,470 input tokens: Glob → Read ×3 → Grep ×2 → Read ×2 → Edit ×4 → Grep → Read ×3
+- Guided, `pass`, $0.247, 933,507 input tokens: **context** → **search** → Read ×6 → Edit ×3 (1 failed) → Read → Edit → Read ×3 (1 failed) → Edit → Read ×2 → Grep → Read ×3 (1 failed) → Grep ×2 → Read ×6 (2 failed)

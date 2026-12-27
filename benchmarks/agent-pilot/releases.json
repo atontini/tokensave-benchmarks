@@ -28,10 +28,10 @@
     {
       "task": "helix-short-hex",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 20,
-      "log_cost_deviation": 0.20190885551887938,
+      "trials": 40,
+      "log_cost_deviation": 0.27950094096997347,
       "pairs": 20,
-      "cost_ratio": 1.2060791168658787
+      "cost_ratio": 1.2961280732515037
     },
     {
       "task": "helix-short-hex",
