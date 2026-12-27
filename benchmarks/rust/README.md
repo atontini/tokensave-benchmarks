@@ -55,6 +55,10 @@ the standard library. CI does that on every pull request to keep the job short.
 the published Linux x86-64 build. [`baseline-8.0.0-rc.8.json`](baseline-8.0.0-rc.8.json) records
 its misses. Pass it with `--baseline` to fail only on new ones.
 
+CI also runs [`tokio-sleep.json`](tokio-sleep.json), three checks on the calls of Tokio's `sleep`
+functions, with `--corpus` and its own
+[baseline](tokio-sleep-baseline-8.0.0-rc.8.json).
+
 | | `tokio` | `rust-library` |
 | --- | --- | --- |
 | Rust files indexed | 816 of 816 | 2,092 of 2,098 |
