@@ -10,7 +10,8 @@ was posted before any paid call for this task.
 
 - **rc.9 against rc.8, the deciding comparison: no difference in cost is shown.** The ratio is 1.08
   (95% interval 0.81 to 1.46). The interval is wide: it allows a saving of 19% or an increase of 46%,
-  so this run does not show that the two cost the same.
+  so this run does not show that the two cost the same. In total rc.9 cost 14% more. Most of that is
+  repetition 7: without it the totals are $1.053 and $1.025.
 - **The saving against native tools is confirmed.** rc.9 cost 0.31 times as much (0.25 to 0.40). The
   plan required an upper end below 0.90. It cost less in all 20 repetitions.
 - **Correctness: no regression shown.** rc.9 passed 18 of 20 trials, rc.8 19 and native tools 14.
@@ -36,7 +37,7 @@ between 0.30 and 0.33.
 | Passed (all 8 callers, nothing else, in the requested form) | 14 of 20 | 18 of 20 | 19 of 20 |
 | Used TokenSave | n/a | 20 of 20 | 20 of 20 |
 | Estimated cost, all trials | $3.465 | $1.195 | $1.052 |
-| Cost per pass | $0.247 | $0.066 | $0.055 |
+| Cost per pass | $0.248 | $0.066 | $0.055 |
 | Cost of a trial | $0.126 to $0.214 | $0.026 to $0.141 | $0.020 to $0.086 |
 | Median input tokens | 665,546 | 115,212 | 126,414 |
 | of these, read from the cache | 628,747 | 103,157 | 112,986 |
@@ -79,7 +80,8 @@ skips the search does not know its parameters:
 
 - **What still fails:** each of the 4 messages has 333 bytes. The records keep neither the text nor the
   arguments. When rc.9 rejects one unknown parameter with a name of three letters, such as `len`, its
-  message has exactly this length. That is the likely reason, but the name is not known.
+  message has exactly this length. No other message that we tried has it. So that is the likely reason,
+  but the name is not known.
 - **The effect:** one agent (repetition 14) failed three times, then read successfully and passed. The
   other (repetition 3) switched to the native `Read` and passed.
 - **A free check of the two releases** with guessed parameters: rc.9 accepts `file_path` with
@@ -92,7 +94,7 @@ The plan had no decision rule for this count.
 
 - One caller search, one model, one repository. The task repository is TokenSave's own engine.
 - The spread between the releases was larger than usual here: the ratio of a pair went from 0.47 to
-  5.24. With this spread, 20 repetitions find a cost increase of about 48% in four of five cases, not the
+  5.24. With this spread, 20 repetitions find a cost increase of about 51% in four of five cases, not the
   32% of the [threshold table](../../RELEASES.md#cost-thresholds). The generated release page calls the
   cost comparison inconclusive, because the interval also contains that threshold.
 - The rc.8 arm is a new measurement and is not pooled with earlier runs.
