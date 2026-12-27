@@ -76,7 +76,10 @@ pattern without `..`, so a third field would break it.
   two trials have a search response with the size of that cut-off list (1,366 bytes). One passed and
   one failed.
 - **Agents failed with the complete list too.** Seven trials have a response with the size of a complete
-  list that contains `fmt` (1,423 or 1,459 bytes). Four passed and three failed.
+  list that contains `fmt`: 1,459 bytes for `Loop {` or 1,423 for `Error::Loop`, each with a higher limit.
+  Four passed and three failed. The other 11 trials, six of them failed, have no search response of either
+  size.
+- **The cut-off list omits another function too:** `check_symlink_loop`, which no wrong answer missed.
 
 A matching size does not prove that the response was the same. The records do not show why agents left
 `fmt` out.
@@ -85,6 +88,7 @@ A matching size does not prove that the response was the same. The records do no
 
 - **Mostly to read files:** 129 of the 216 TokenSave calls were `tokensave_read`. Agents made 65 searches,
   19 context calls, and one call each for callers, a function body and the status.
+- **One trial never called TokenSave** (repetition 7). It failed too.
 - **1 of 129 reads failed.** The records do not keep the text.
 - **Agents kept using native tools,** with 126 `Grep`, 101 `Read` and 15 `Glob` calls.
 
