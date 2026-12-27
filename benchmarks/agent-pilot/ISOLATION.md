@@ -226,8 +226,8 @@ and run no code.
 ### Runs to repeat
 
 **Three were repeated on 2026-12-27,** with Haiku 4.5 and rc.8. Both savings on caller searches
-remained. The bug fix, which had shown no saving, now shows a fragile one. Its first run used an rc.6
-build, so the isolation alone does not explain the change:
+remained. The bug fix showed no saving before and shows a fragile one now. The intervals overlap, and
+its first run used an rc.6 build, so this is no evidence of a change:
 
 | Task | Cost ratio before | Cost ratio in the sandbox | Passed, native and rc.8 | Charged |
 |---|---:|---:|---:|---:|

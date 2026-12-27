@@ -58,9 +58,11 @@ None of these checks was planned, except the last one, which the
 - **The protocol's decision is "inconclusive"** in both rows. It uses the median, corrects for the
   number of comparisons and also requires proof that rc.8 passes no less often. The list of its runs was
   not fixed in advance, so neither row is a decision.
-- **The turn limit hides cost.** It stopped 3 rc.8 trials and 1 native trial, which would probably
-  have cost more without it. That could favor rc.8. Leaving out these pairs selects on the outcome, so
-  the third row does not settle it.
+- **The turn limit hides cost, and that matters here.** It stopped 3 rc.8 trials and 1 native trial. If
+  these 4 had cost about 10% more, the interval would reach 1.00. With 25% more, the ratio would be 0.77
+  (0.57 to 1.04).
+- **The third and fourth rows do not support the saving,** because they select on the outcome. Both
+  leave out the three pairs in which rc.8 was stopped, and rc.8 was the more expensive arm in all three.
 
 ## Failures
 

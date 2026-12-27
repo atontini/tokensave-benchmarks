@@ -6,7 +6,7 @@
 >
 > **Repeated in the sandbox on 2026-12-27** with
 > [8.0.0-rc.8](../2026-12-27-undecided-calls-isolated-rc8): cost ratio 0.75 (0.58 to 0.97), a fragile
-> saving.
+> saving. The two results do not contradict each other, and TokenSave and Claude Code also changed.
 
 Sixteen live repetitions of `undecided-calls` (Refs #3) with Claude Haiku 4.5. The
 baseline has native tools only. The guided arm adds TokenSave and the rules text

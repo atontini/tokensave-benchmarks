@@ -32,9 +32,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **Third agent pilot rerun under strict isolation.** Publish 16 repetitions of the bug fix
   `undecided-calls` with 8.0.0-rc.8 and native tools in the sandbox. By the rule fixed before the run,
-  rc.8 saves money (cost ratio 0.75, 0.58 to 0.97), but leaving out one of 6 pairs would undo that.
-  rc.8 passed 9 of 16 trials and native tools 10. The release threshold of this task moves from 1.20 to
-  1.26 (Refs #104, #52).
+  this is a saving on this task (cost ratio 0.75, 0.58 to 0.97), but a fragile one: leaving out any one
+  of 6 of the 16 pairs would undo it, and the inference protocol gives "inconclusive". rc.8 passed 9 of
+  16 trials and native tools 10. The release threshold of this task moves from 1.20 to 1.26
+  (Refs #104, #52).
 - **Second agent pilot rerun under strict isolation.** Publish 20 repetitions of
   `source-reader-callers` with 8.0.0-rc.8 and native tools in the sandbox. The saving remains: cost
   ratio 0.28 (0.24 to 0.34). rc.8 passed 20 of 20 trials and native tools 7, after 16 in the unverified
