@@ -273,5 +273,13 @@
   {
     "file": "results/2026-12-27-helix-short-hex-sonnet-isolated-rc8/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-helix-sonnet-isolated-rc8/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-helix-sonnet-isolated-rc8/trials.jsonl",
+    "kind": "main"
   }
 ]
