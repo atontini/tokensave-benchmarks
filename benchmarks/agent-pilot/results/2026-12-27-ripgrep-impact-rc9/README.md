@@ -18,8 +18,9 @@ a difference.**
   1.18).
 - **Correctness: no difference is shown.** rc.9 passed 10 of 20 trials and native tools 17. Only rc.9
   passed in 2 repetitions and only native tools in 9 (exact McNemar p = 0.065, above the planned 0.05).
-- **The lower pass count is still a warning.** The earlier run pointed the same way, with 16 against 18
-  passes. This run can neither confirm nor rule out that TokenSave makes answers worse here.
+- **The lower pass count is still a warning.** Fisher's exact test, which ignores the pairing and was not
+  the planned test, gives p = 0.041. The earlier run pointed the same way, with 16 against 18 passes. This
+  run can neither confirm nor rule out that TokenSave makes answers worse here.
 
 | rc.9 divided by native tools, paired by repetition | Ratio | 95% interval | Lower in |
 |---|---:|---:|---:|
@@ -90,7 +91,7 @@ A matching size does not prove that the response was the same. The records do no
 ## Limits
 
 - One question, one model, one repository. Agents could not compile the code.
-- 20 repetitions find a cost increase of about 30% in four of five cases
+- 20 repetitions find a cost increase of about 25% in four of five cases
   ([thresholds](../../RELEASES.md#cost-thresholds)). Smaller differences can stay hidden.
 - The release and the sandbox both changed since the earlier run, so a difference between the two runs
   cannot be assigned to either. They are not pooled.
