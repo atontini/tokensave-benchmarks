@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **Rust module of the instruction benchmark in the sandbox.** Repeated with Haiku 4.5, 5 repetitions,
+  without TokenSave. Split instruction files again cost less than one large file (0.42, 0.35 to 0.51),
+  and all 10 trials passed. This completes the list of runs to repeat in `ISOLATION.md` (Refs #104, #26).
 - **ripgrep impact task with 8.0.0-rc.9.** The ripgrep impact question repeated in the sandbox with
   Haiku 4.5, 20 repetitions. No cost difference to native tools is shown (1.02, 0.88 to 1.18). 10
   against 17 of 20 trials passed, which is no significant difference (p = 0.065) (Refs #104, #52, #3).

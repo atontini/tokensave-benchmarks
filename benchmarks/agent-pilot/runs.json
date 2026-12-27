@@ -329,5 +329,13 @@
   {
     "file": "results/2026-12-27-ripgrep-impact-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-27-instructions-module-isolated/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-27-instructions-module-isolated/trials.jsonl",
+    "kind": "pilot"
   }
 ]

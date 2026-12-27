@@ -12156,6 +12156,75 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-27-instructions-module-isolated/trials.jsonl",
+      "kind": "pilot",
+      "task": "instructions-module",
+      "model": "claude-haiku-4-5-20251001",
+      "arms": {
+        "monolithic_instructions": {
+          "trials": 5,
+          "first_retrieval": {},
+          "used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "never_used_tokensave": {
+            "trials": 5,
+            "passed": 5
+          },
+          "median_tokensave_calls": 0.0,
+          "median_native_calls": 0.0,
+          "native_calls": 0,
+          "native_repeats": 0,
+          "native_after_tokensave": 0,
+          "native_errors": 0,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 9.558,
+            "startup": 0.584,
+            "model": 8.852,
+            "tools": 0.05,
+            "tokensave": 0.0,
+            "tail": 0.035,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
+        },
+        "split_instructions": {
+          "trials": 5,
+          "first_retrieval": {},
+          "used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "never_used_tokensave": {
+            "trials": 5,
+            "passed": 5
+          },
+          "median_tokensave_calls": 0.0,
+          "median_native_calls": 0.0,
+          "native_calls": 0,
+          "native_repeats": 0,
+          "native_after_tokensave": 0,
+          "native_errors": 0,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 9.518,
+            "startup": 0.599,
+            "model": 8.867,
+            "tools": 0.03,
+            "tokensave": 0.0,
+            "tail": 0.031,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
+        }
+      },
+      "examples": []
     }
   ]
 }

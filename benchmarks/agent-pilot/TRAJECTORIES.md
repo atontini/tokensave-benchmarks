@@ -172,6 +172,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | n/a | 10.0 | 10 | 0 | n/a | 1 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 22.0 | 4.0 | 4 | 0 | 4 | 1 | 0 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | 0 | 0 | n/a | 0 | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
 
 ## Where the time goes
 
@@ -278,6 +280,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | 67.1 | 0.5 | 66.3 | 0.28 | n/a | n/a | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 58.6 | 0.5 | 57.0 | 1.02 | 0.81 | 1.4 | 1.4 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | 9.6 | 0.6 | 8.9 | 0.05 | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 9.5 | 0.6 | 8.9 | 0.03 | n/a | n/a | n/a |
 
 ## Representative pairs
 

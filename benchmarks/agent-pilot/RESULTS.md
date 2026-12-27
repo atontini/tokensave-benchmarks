@@ -158,6 +158,7 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release vs Baseline | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided vs Previous release | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided vs Baseline | 1 | 1 vs 0 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.42 (0.35 to 0.51) | lower | 0.46 (0.45 to 0.47) | 1.00 (0.65 to 1.53) | 1.00 (0.65 to 1.53) |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -200,6 +201,8 @@ Too few trials for most questions. The columns are the same.
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.106 | n/a | 218,267 | 11.0 | 10.0 | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.138 | $0.138 | 384,244 | 28.0 | 4.0 | 58.6 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | 0 of 0 | 1 `harness_error` (not counted) | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.245 | $0.049 | 50,036 | 2.0 | 0.0 | 9.6 |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.104 | $0.021 | 23,016 | 2.0 | 0.0 | 9.5 |
 
 ## Calibrations
 
@@ -290,6 +293,8 @@ These check a task and its limits. They do not compare the arms.
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.080 | n/a | 203,624 | 11.0 | 0.0 | n/a |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.144 | $0.144 | 515,322 | 23.0 | 22.0 | 78.0 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.169 | n/a | 696,890 | 30.0 | 23.0 | n/a |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | One instruction file | 1 of 1 | 1 `pass` | n/a | $0.052 | $0.052 | 50,519 | 2.0 | 0.0 | 11.8 |
+| `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | Split instructions | 1 of 1 | 1 `pass` | n/a | $0.034 | $0.034 | 67,662 | 5.0 | 3.0 | 13.3 |
 
 ## Notes on single runs
 
@@ -409,6 +414,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `calibration` | no | no | no | no | n/a | no known leak |
 | `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | no | no | no | no | n/a | no known leak |
 | `ripgrep-loop-error-impact` | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
+| `instructions-module` | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated), `calibration` | no | no | no | no | n/a | no known leak |
+| `instructions-module` | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 
