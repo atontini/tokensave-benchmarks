@@ -194,10 +194,13 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **First agent run of a refactoring.** `helix-terminal-config`, 20 pairs with Haiku 4.5 and 8.0.0-rc.9: no cost difference
+  is shown (ratio 1.01, 95% interval 0.90 to 1.12). TokenSave with its rules passed 14 of 20 trials and native tools
+  17 of 20, which is not a clear difference (p 0.51) (Refs #107).
 - **First refactoring task.** `helix-terminal-config` removes a parameter from two operations of the Helix
   editor at every level, ten functions in five files, without changing the output to the terminal. It is part of
-  a real upstream commit. The held-out tests run the terminal backend and the real editor in a pseudo-terminal.
-  No live trial has run yet (Refs #107).
+  a real upstream commit. The held-out tests run the terminal backend and the real editor in a pseudo-terminal
+  (Refs #107).
 - **First agent task outside Rust.** `gh-clone-address-callers` asks for the callers of one function in the
   Go repository of the GitHub CLI 2.108.0: ten functions in seven files. The Go type checker and compiler
   confirmed the list (Refs #107).

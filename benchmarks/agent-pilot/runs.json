@@ -392,5 +392,26 @@
     "file": "results/2026-12-28-gh-clone-address-callers-core-15a4b6d/trials.jsonl",
     "kind": "main",
     "note": "The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9."
+  },
+  {
+    "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-1.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-2.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-3.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-helix-terminal-config-rc9/stopped.jsonl",
+    "kind": "pilot",
+    "note": "Stopped at trial 8 of 40 by the account's usage limit. Not pooled with the complete run."
+  },
+  {
+    "file": "results/2026-12-28-helix-terminal-config-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

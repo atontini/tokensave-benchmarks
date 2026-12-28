@@ -58,6 +58,14 @@
       "cost_ratio": 1.1341132706549328
     },
     {
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.21137552031777676,
+      "pairs": 20,
+      "cost_ratio": 1.216721464983165
+    },
+    {
       "task": "ripgrep-loop-error-impact",
       "model": "claude-haiku-4-5-20251001",
       "trials": 40,

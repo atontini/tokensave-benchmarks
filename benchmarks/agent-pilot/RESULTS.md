@@ -79,6 +79,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Baseline | 30 | 14 vs 16 | 0.797 | 0.774 | 0.36 (0.30 to 0.43) | lower | 0.34 (0.24 to 0.47) | 0.43 (0.33 to 0.58) | 0.59 (0.44 to 0.77) |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release vs Baseline | 30 | 14 vs 16 | 0.797 | 0.754 | 0.41 (0.32 to 0.52) | lower | 0.40 (0.27 to 0.59) | 0.53 (0.38 to 0.75) | 0.73 (0.54 to 0.99) |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Previous release | 30 | 14 vs 14 | 1.000 | 1.000 | 0.89 (0.72 to 1.09) | no difference shown | 0.84 (0.61 to 1.14) | 0.81 (0.40 to 1.65) | 0.85 (0.48 to 1.50) |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided vs Baseline | 20 | 14 vs 17 | 0.451 | 0.508 | 1.01 (0.90 to 1.12) | no difference shown | 1.05 (0.92 to 1.19) | 0.96 (0.83 to 1.12) | 0.99 (0.85 to 1.15) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -148,6 +149,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Baseline | 16 of 30 | 16 `pass`, 14 `wrong_answer` | n/a | $3.994 | $0.250 | 368,855 | 25.0 | 24.0 | 55.4 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided | 14 of 30 | 14 `pass`, 16 `wrong_answer` | 30 of 30 | $1.369 | $0.098 | 107,672 | 8.0 | 0.0 | 25.2 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 14 of 30 | 14 `pass`, 16 `wrong_answer` | 30 of 30 | $1.724 | $0.123 | 119,688 | 9.5 | 0.0 | 27.5 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Baseline | 17 of 20 | 3 `grader_compile_failed`, 17 `pass` | n/a | $6.431 | $0.378 | 1,392,376 | 40.0 | 29.5 | 139.3 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 14 of 20 | 3 `check_failed`, 3 `grader_compile_failed`, 14 `pass` | 20 of 20 | $6.543 | $0.467 | 1,443,844 | 42.5 | 27.5 | 138.6 |
 
 ## Pilots
 
@@ -180,6 +183,7 @@ Too few trials for most questions. The columns are the same.
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided vs Baseline | 1 | 1 vs 0 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.42 (0.35 to 0.51) | lower | 0.46 (0.45 to 0.47) | 1.00 (0.65 to 1.53) | 1.00 (0.65 to 1.53) |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided vs Baseline | 5 (1 left out) | 5 vs 5 | 1.000 | 1.000 | 1.08 (0.96 to 1.22) | no difference shown | 1.32 (0.98 to 1.79) | 1.15 (0.95 to 1.38) | 1.33 (1.11 to 1.58) |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Guided vs Baseline | 3 (1 left out) | 2 vs 3 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -226,6 +230,8 @@ Too few trials for most questions. The columns are the same.
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.104 | $0.021 | 23,016 | 2.0 | 0.0 | 9.5 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 5 of 5 | 5 `pass`, 1 `harness_error` (not counted) | n/a | $0.816 | $0.163 | 159,578 | 13.0 | 9.0 | 32.4 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 of 6 | 6 `pass` | 6 of 6 | $1.055 | $0.176 | 204,524 | 17.0 | 1.5 | 38.2 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Baseline | 3 of 3 | 3 `pass`, 1 `harness_error` (not counted) | n/a | $0.999 | $0.333 | 1,484,975 | 43.0 | 33.0 | 145.6 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Guided | 2 of 4 | 2 `grader_compile_failed`, 2 `pass` | 4 of 4 | $1.302 | $0.651 | 1,521,344 | 42.0 | 26.0 | 161.4 |
 
 ## Calibrations
 
@@ -334,6 +340,12 @@ These check a task and its limits. They do not compare the arms.
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.192 | $0.192 | 582,627 | 22.0 | 21.0 | 62.5 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.051 | n/a | 92,816 | 8.0 | 1.0 | n/a |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Previous release | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.034 | n/a | 80,452 | 6.0 | 1.0 | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-1` | Baseline | 0 of 1 | 1 `agent_failed` | n/a | $0.306 | n/a | 1,465,390 | 41.0 | 31.0 | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-1` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.292 | $0.292 | 1,305,515 | 38.0 | 20.0 | 97.2 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-2` | Baseline | 0 of 1 | 1 `grader_compile_failed` | n/a | $0.308 | n/a | 1,362,838 | 40.0 | 28.0 | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-2` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.397 | $0.397 | 2,075,991 | 52.0 | 35.0 | 162.3 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.317 | $0.317 | 1,353,650 | 38.0 | 27.0 | 144.4 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.317 | $0.317 | 1,371,286 | 40.0 | 18.0 | 148.4 |
 
 ## Notes on single runs
 
@@ -362,6 +374,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped`: Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run.
 - [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration`: The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.
 - [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d): The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.
+- [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped`: Stopped at trial 8 of 40 by the account's usage limit. Not pooled with the complete run.
 
 ## Reach outside the trial
 
@@ -471,6 +484,11 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | no | no | no | no | n/a | no known leak |
+| `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-1` | no | no | no | no | n/a | no known leak |
+| `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-2` | no | no | no | no | n/a | no known leak |
+| `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | no | no | no | no | n/a | no known leak |
+| `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | no | no | no | no | n/a | no known leak |
+| `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

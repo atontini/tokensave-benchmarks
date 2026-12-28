@@ -59,6 +59,7 @@ columns do not show its effect.
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Guided | 20 | 20 | 0 | 0 | 6 of 20 | 0 of 0 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided | 30 | 30 | 0 | 0 | 14 of 30 | 0 of 0 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 30 | 30 | 0 | 0 | 14 of 30 | 0 of 0 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 20 | 20 | 0 | 0 | 14 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -78,6 +79,7 @@ columns do not show its effect.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 | 6 | 0 | 0 | 6 of 6 | 0 of 0 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Guided | 4 | 4 | 0 | 0 | 2 of 4 | 0 of 0 |
 
 ## Redundant searches and errors
 
@@ -155,6 +157,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Baseline | n/a | 24.0 | 741 | 0 | n/a | 13 | n/a |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided | 6.0 | 0.0 | 39 | 0 | 39 | 0 | 2 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 6.0 | 0.0 | 99 | 0 | 99 | 1 | 0 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Baseline | n/a | 29.5 | 601 | 0 | n/a | 26 | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 3.0 | 27.5 | 561 | 0 | 561 | 24 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -196,6 +200,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | n/a | 9.0 | 47 | 0 | n/a | 0 | n/a |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 10.0 | 1.5 | 17 | 0 | 17 | 0 | 0 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Baseline | n/a | 33.0 | 100 | 0 | n/a | 6 | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Guided | 3.0 | 26.0 | 103 | 0 | 103 | 3 | 0 |
 
 ## Where the time goes
 
@@ -277,6 +283,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Baseline | 55.4 | 0.5 | 54.2 | 0.59 | n/a | n/a | n/a |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided | 24.7 | 0.6 | 23.5 | 0.30 | 0.28 | 1.1 | 2.3 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 26.0 | 0.6 | 25.0 | 0.32 | 0.25 | 1.0 | 1.7 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Baseline | 152.9 | 0.6 | 150.7 | 0.96 | n/a | n/a | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 142.5 | 0.7 | 140.1 | 1.06 | 0.14 | 0.1 | 0.2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -318,6 +326,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 9.5 | 0.6 | 8.9 | 0.03 | n/a | n/a | n/a |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 32.4 | 0.6 | 31.1 | 0.41 | n/a | n/a | n/a |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 38.2 | 0.8 | 36.1 | 1.06 | 0.72 | 1.7 | 19.6 |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Baseline | 145.6 | 0.5 | 144.1 | 1.19 | n/a | n/a | n/a |
+| `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | Guided | 161.4 | 0.6 | 159.4 | 1.30 | 0.16 | 0.1 | 0.1 |
 
 ## Representative pairs
 
@@ -957,3 +967,22 @@ Repetition 0: first in which only Guided passed.
 
 - Previous release, `wrong_answer`, $0.048, 143,736 input tokens: **context** → **search** ×4 → Read → **callers** → Read → Grep
 - Guided, `pass`, $0.039, 92,267 input tokens: **context** → **search** → **read** → **search** → **read** → **callers**
+
+### `helix-terminal-config`, Haiku 4.5
+
+[2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9)
+
+Repetition 6: median cost ratio.
+
+- Baseline, `pass`, $0.301, 1,479,091 input tokens: Glob ×2 → Grep ×4 (2 failed) → Read ×4 → Grep → Read ×3 → Edit ×9 → Read ×5 → Grep ×2 → Edit → Grep ×2 → Read ×3 → Grep ×2 → Read ×2 (1 failed) → Edit → Grep → Read ×3 (1 failed) → Grep ×2
+- Guided, `pass`, $0.297, 1,464,987 input tokens: **context** → **search** ×2 → Read (1 failed) → Glob → Read → Grep → Read → Grep → Read ×2 → Glob → Read ×2 → Grep ×2 → Read → Grep → Read ×2 → Grep → Edit ×9 → Grep ×2 → Read ×8 (1 failed) → Glob → Grep → Read ×3
+
+Repetition 1: first in which only Baseline passed.
+
+- Baseline, `pass`, $0.380, 1,612,937 input tokens: Glob → Read ×5 → Grep ×2 (1 failed) → Read ×4 → Edit ×11 → Grep → Read ×8 → Glob → Read → Grep ×2 → Read ×3
+- Guided, `check_failed`, $0.258, 1,167,566 input tokens: **context** → **search** ×2 → Glob → Grep ×2 (1 failed) → Read ×4 → Grep → Read ×3 → Grep → Read → Edit ×11 → Grep → Read ×8 → Grep ×2 → Read
+
+Repetition 0: first in which only Guided passed.
+
+- Baseline, `grader_compile_failed`, $0.328, 1,410,557 input tokens: Glob ×2 → Read ×4 → Grep → Read → Grep → Read ×2 → Edit ×7 → Read → Edit → Grep ×2 → Read ×5 → Grep ×4 → Read → Grep → Read → Grep → Read ×2 → Grep → Read ×3
+- Guided, `pass`, $0.358, 1,899,119 input tokens: **context** → **search** ×3 → Read (1 failed) → Glob → Grep ×3 → Read ×2 → Grep → Glob → Read ×3 → Grep → Read → Grep ×2 → Read → Edit ×9 → Grep ×2 → Read ×6 → Grep ×2 → Read → Edit → Grep ×4 (1 failed) → Read ×7 (2 failed)
