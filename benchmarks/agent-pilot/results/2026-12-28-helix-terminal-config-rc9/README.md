@@ -10,8 +10,10 @@ tests run the terminal backend and the real editor in a pseudo-terminal.
 ## Result
 
 **No cost difference is shown: the ratio is 1.01, with an interval from 0.90 to 1.12.** Neither the planned criterion for a
-saving nor the one for a higher cost is met. TokenSave passed 14 of 20 trials and native tools 17 of 20, which is not a clear
-difference either.
+saving nor the one for a higher cost is met.
+
+**TokenSave passed 14 of 20 trials and native tools 17 of 20.** That is 15 percentage points less, with a rough 95% interval
+from 44 points less to 14 points more, which was not planned. So a real disadvantage is not shown, but it remains possible.
 
 | Compared with native tools, paired by repetition | Result |
 |---|---:|
@@ -42,11 +44,17 @@ The higher cost per pass comes from the three fewer passes, so it is as uncertai
 
 ## What the trials show
 
-- **TokenSave hardly replaced other calls.** The agents used it 77 times in 20 trials, 57 searches and 20 calls of
-  `tokensave_context`, and always before the first edit. They still read and searched almost as much with native tools (561
-  calls instead of 601). None of them asked for callers or impact, although the task goes through several levels of callers.
+- **TokenSave was mostly additional work at the start.** The agents used it 77 times in 20 trials, 57 searches and 20 calls of
+  `tokensave_context`, and always before the first edit. They made 638 retrieval calls in total, 561 of them native, instead
+  of 601 with native tools alone. The median number of calls before the first edit was 16 instead of 11.
+- **The call graph was not tested.** In the main run, no agent asked for callers or impact, although the task goes through
+  several levels of callers. So the run does not show whether the graph would help. Only the trial in the third
+  calibration asked for callers, three times, and it passed.
+- **A weakness known before the run:** `tokensave_context` does not list the functions for a paraphrase of the prompt. All 20
+  agents called it once.
 - **Most of the work is the same in both setups.** The agents made about 10 edits per trial and read the files for them.
-- **This matches the expectation in the plan:** text search finds the same function names.
+- **No clear cost advantage was expected.** The plan's reason was that text search finds the same function names. The author
+  of the task had expected 50 to 75% passes. The result was 85% with native tools and 70% with TokenSave.
 
 The nine failed patches:
 
@@ -55,7 +63,7 @@ The nine failed patches:
 | The patch does not compile | 3 | 3 |
 | The patch compiles, but held-out tests fail | 0 | 3 |
 
-In all three patches with failed tests, the application still prepares a configuration. One also keeps functions that accept it,
+In all three patches with failed tests, the application still prepares a configuration, according to the source check. One also keeps functions that accept it,
 and in the other two the editor does not follow a changed option correctly. The records do not hold the patches, so the
 exact mistakes are not known. Three cases are too few to say that TokenSave causes such mistakes.
 
