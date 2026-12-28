@@ -15,6 +15,7 @@
   },
   "seed": "107",
   "rejected": [],
+  "considered": "cloneLibraryItems is a wrapper around cloneJSON, but accepts only library items. cloneJSON was kept under R2, because the prompt asks for a function that takes any value and makes the copy itself, so the question has one right answer.",
   "candidates": [
     {"draw": 1, "function": "packages/excalidraw/utils.ts::cloneJSON", "sha256": "00a1e254dfb535ad288d7ddb259756f0deb2a075a372d9de3e1374c2c21bbe66", "callers": 6, "files": 5, "calls": 9, "similar_neighbours": []},
     {"draw": 2, "function": "packages/excalidraw/element/textElement.ts::getBoundTextElementId", "sha256": "01ee0805ee8a847c6f094f401fdce2144db5a5e9dd2b9988a7af36c431496c0a", "callers": 8, "files": 4, "calls": 9, "similar_neighbours": ["packages/excalidraw/element/collision.ts::hitElementBoundText", "packages/excalidraw/element/textElement.ts::getBoundTextElement", "packages/excalidraw/element/textElement.ts::getTextElementAngle", "packages/excalidraw/element/textElement.ts::getBoundTextElementPosition", "packages/excalidraw/element/typeChecks.ts::hasBoundTextElement", "packages/excalidraw/shapes.tsx::getBoundTextShape"]},

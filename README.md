@@ -278,12 +278,19 @@ It omits the answer text. Use a separate output file
 for each task.
 
 The function of `excalidraw-json-copy-callers` was chosen without TokenSave and drawn at random. The
-[criteria](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/CRITERIA.md) were written before any function was
-listed. They ask for an exported function with 6 to 15 callers outside tests, in at least 4 files, that is only ever
-called directly. The TypeScript compiler found 65 such functions among 866 exported ones. The first function drawn,
-`cloneJSON`, was usable, so none was rejected. The [whole draw](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/candidates.json)
+[criteria](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/CRITERIA.md) (SHA-256 `954235b6…`) were written before any
+function was listed, but the time is only recorded locally. They ask for an exported function with 6 to 15 callers outside
+tests, in at least 4 files, that is only ever called directly. The TypeScript compiler found 65 such functions among 866
+exported ones. The first function drawn was `cloneJSON`. The [whole draw](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/candidates.json)
 also records functions with similar names: `cloneJSON` has none by the rule fixed in advance, 40 of the 65 have some.
-The task is an easy case for a text search, because the prompt has to say that the copy goes through JSON.
+
+One rule rejects a function if a copy or pure wrapper of it would give the question two right answers. `cloneLibraryItems` is a
+wrapper around `cloneJSON`, but it accepts only library items. `cloneJSON` was kept, because the prompt asks for a function that
+takes any value and makes the copy itself. The prompt was written after the draw.
+
+**What the task can show:** the criteria leave out indirect uses, so the task does not test them. It is an easy case for a text
+search: the prompt has to say that the copy goes through JSON, and `JSON.parse(JSON.stringify(` occurs only once in the
+repository. If nearly all answers are correct in both setups, the task says something about cost and little about correctness.
 
 Each bug task, and the feature task, starts from the parent of an upstream fix
 or feature and uses held-out tests from or adapted from that commit, which the
