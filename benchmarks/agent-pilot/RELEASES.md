@@ -57,3 +57,4 @@ thresholds.
 | `source-reader-callers` | Haiku 4.5 | 40 | 0.30 | 1.32 |
 | `undecided-calls` | Haiku 4.5 | 32 | 0.25 | 1.26 |
 | `worktree-config` | Haiku 4.5 | 20 | 0.27 | 1.28 |
+| `worktree-config` | Sonnet 5.6 | 20 | 0.16 | 1.16 |
