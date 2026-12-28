@@ -6536,6 +6536,231 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-28-worktree-config-sonnet-rc9/calibration.jsonl",
+      "kind": "calibration",
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1948322,
+          "estimated_cost_per_pass_usd": 0.1948322,
+          "median_input_tokens": 180942.0,
+          "median_turns": 17.0,
+          "median_native_retrieval_calls": 11.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 43.055
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.2094977,
+          "estimated_cost_per_pass_usd": 0.2094977,
+          "median_input_tokens": 230386.0,
+          "median_turns": 22.0,
+          "median_native_retrieval_calls": 2.0,
+          "median_tokensave_calls": 15.0,
+          "median_passed_wall_seconds": 42.249
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-worktree-config-sonnet-rc9/stopped.jsonl",
+      "kind": "pilot",
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 20,
+      "note": "Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 5,
+          "passed": 5,
+          "outcomes": {
+            "pass": 5
+          },
+          "harness_errors": 1,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.8160151999999999,
+          "estimated_cost_per_pass_usd": 0.16320304,
+          "median_input_tokens": 159578.0,
+          "median_turns": 13.0,
+          "median_native_retrieval_calls": 9.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 32.362
+        },
+        "tokensave_guided": {
+          "trials": 6,
+          "passed": 6,
+          "outcomes": {
+            "pass": 6
+          },
+          "harness_errors": 0,
+          "tokensave_used": 6,
+          "estimated_cost_usd": 1.0545193,
+          "estimated_cost_per_pass_usd": 0.17575321666666666,
+          "median_input_tokens": 204524.5,
+          "median_turns": 17.0,
+          "median_native_retrieval_calls": 1.5,
+          "median_tokensave_calls": 10.0,
+          "median_passed_wall_seconds": 38.171
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 1,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 1.0838971648335118,
+            "low": 0.9618343564246628,
+            "high": 1.2214505086938492
+          },
+          "input_tokens": {
+            "mean": 1.3249065471577808,
+            "low": 0.980680077657751,
+            "high": 1.7899592320607582
+          },
+          "wall": {
+            "mean": 1.1462581519472783,
+            "low": 0.9543821190128123,
+            "high": 1.3767103602744162
+          },
+          "wall_with_index": {
+            "mean": 1.3275240170515692,
+            "low": 1.113114666789983,
+            "high": 1.5832331281115362
+          }
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-28-worktree-config-sonnet-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 19,
+          "outcomes": {
+            "check_failed": 1,
+            "pass": 19
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.4856561000000004,
+          "estimated_cost_per_pass_usd": 0.18345558421052632,
+          "median_input_tokens": 171321.5,
+          "median_turns": 13.5,
+          "median_native_retrieval_calls": 9.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 33.396
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 3.2299258,
+          "estimated_cost_per_pass_usd": 0.16149629000000001,
+          "median_input_tokens": 181364.5,
+          "median_turns": 16.5,
+          "median_native_retrieval_calls": 2.0,
+          "median_tokensave_calls": 8.0,
+          "median_passed_wall_seconds": 33.7945
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 19,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 1,
+          "fisher_p": 0.9999999999999999,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.9333676516408758,
+            "low": 0.8244998089388474,
+            "high": 1.0566105215364794
+          },
+          "input_tokens": {
+            "mean": 1.0921627859435292,
+            "low": 0.9312186005126372,
+            "high": 1.2809232443845973
+          },
+          "wall": {
+            "mean": 1.076352523624131,
+            "low": 0.9676529196611449,
+            "high": 1.1972627081182516
+          },
+          "wall_with_index": {
+            "mean": 1.2322517268444007,
+            "low": 1.1115860191772522,
+            "high": 1.3660160276528972
+          }
+        }
+      ]
     }
   ]
 }

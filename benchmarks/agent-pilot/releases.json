@@ -80,6 +80,14 @@
       "log_cost_deviation": 0.26820070876223867,
       "pairs": 20,
       "cost_ratio": 1.2826068595620617
+    },
+    {
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.16074283957577784,
+      "pairs": 20,
+      "cost_ratio": 1.160872603980159
     }
   ],
   "comparisons": [

@@ -54,8 +54,10 @@ second result depends on single tasks, and neither shows a saving for coding wor
 - **Real work has other shares.** Each task counts once here. A mix with more caller searches saves more, and one
   with none saves less.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
-- One model, Haiku 4.5. For Sonnet, the sandbox has only two tasks with this comparison: the caller search in Helix
-  was cheaper with TokenSave (0.63) and the feature dearer (1.14).
+- **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only three tasks with this comparison. The caller search in
+  Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
+  [`worktree-config`](results/2026-12-28-worktree-config-sonnet-rc9), which gave a clear saving with Haiku, shows none
+  with Sonnet and rc.9 (0.93, 0.82 to 1.06).
 - **Missing from #107:** refactoring, writing tests and reviews, other languages, and the other configurations, such as
   a connected but unused TokenSave. For that one see the
   [separate run](results/2026-12-27-connected-unused-rc9).

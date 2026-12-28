@@ -200,6 +200,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
+- **The second bug fix with Sonnet 5.6.** `worktree-config`, 20 pairs with 8.0.0-rc.9: no cost difference is shown
+  (ratio 0.93, 95% interval 0.82 to 1.06). With Haiku 4.5, TokenSave had cost 38% less on the same task (Refs #107,
+  #52).
 - **A mix of eight agent tasks.** `benchmarks/agent-pilot/AGGREGATE.md` combines the sandbox runs of
   2026-12-27 with Haiku 4.5, counting each task once. TokenSave with its rules cost 25% less (ratio 0.75, 95%
   interval 0.70 to 0.81). Without the two caller searches the ratio is 0.85, and no saving per correct answer is

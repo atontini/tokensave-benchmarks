@@ -55,6 +55,7 @@ columns do not show its effect.
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | TokenSave | 20 | 0 | 20 | 0 | 0 of 0 | 2 of 20 |
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided | 20 | 17 | 3 | 0 | 4 of 17 | 0 of 3 |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -73,6 +74,7 @@ columns do not show its effect.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided | 2 | 2 | 0 | 0 | 1 of 2 | 0 of 0 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 | 6 | 0 | 0 | 6 of 6 | 0 of 0 |
 
 ## Redundant searches and errors
 
@@ -143,6 +145,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided | 1.0 | 1.0 | 27 | 0 | 17 | 0 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Baseline | n/a | 13.0 | 279 | 0 | n/a | 20 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided | 8.0 | 8.0 | 179 | 0 | 179 | 7 | 0 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Baseline | n/a | 9.0 | 178 | 0 | n/a | 0 | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided | 8.0 | 2.0 | 71 | 0 | 71 | 0 | 3 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -182,6 +186,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | 0 | 0 | n/a | 0 | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | n/a | 9.0 | 47 | 0 | n/a | 0 | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 10.0 | 1.5 | 17 | 0 | 17 | 0 | 0 |
 
 ## Where the time goes
 
@@ -256,6 +262,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided | 35.2 | 0.6 | 34.5 | 0.11 | 0.03 | 0.1 | 0.2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Baseline | 54.2 | 0.6 | 52.8 | 0.75 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided | 59.5 | 0.6 | 58.0 | 0.66 | 0.38 | 0.7 | 3.1 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Baseline | 33.5 | 0.5 | 32.5 | 0.28 | n/a | n/a | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided | 33.8 | 0.6 | 32.4 | 0.66 | 0.45 | 1.3 | 8.6 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -295,6 +303,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | 9.6 | 0.6 | 8.9 | 0.05 | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 9.5 | 0.6 | 8.9 | 0.03 | n/a | n/a | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 32.4 | 0.6 | 31.1 | 0.41 | n/a | n/a | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 38.2 | 0.8 | 36.1 | 1.06 | 0.72 | 1.7 | 19.6 |
 
 ## Representative pairs
 
@@ -852,3 +862,17 @@ Repetition 10: median cost ratio.
 
 - Baseline, `pass`, $0.158, 414,533 input tokens: Read (1 failed) → Glob → Read ×2 → Grep → Read ×2 → Grep → Edit → Read
 - Guided, `pass`, $0.100, 246,446 input tokens: **context** → Glob → Read → Grep ×2 (1 failed) → Read → Grep → Read → Edit
+
+### `worktree-config`, Sonnet 5.6
+
+[2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9)
+
+Repetition 6: median cost ratio.
+
+- Baseline, `pass`, $0.175, 198,823 input tokens: Grep ×2 → Read ×3 → Grep → Read → Grep → Edit ×3
+- Guided, `pass`, $0.151, 179,728 input tokens: **context** → **search** ×2 → **read** ×3 → **search** ×2 → **read** → Read → Edit ×3
+
+Repetition 15: first in which only Guided passed.
+
+- Baseline, `check_failed`, $0.202, 234,031 input tokens: Grep ×3 → Read ×4 → Grep → Edit → Grep → Edit → Read → Edit
+- Guided, `pass`, $0.113, 120,481 input tokens: **context** → **search** → Read ×2 → **context** → **search** → Edit ×3
