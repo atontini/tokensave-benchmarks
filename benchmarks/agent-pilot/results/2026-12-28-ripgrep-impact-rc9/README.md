@@ -103,7 +103,8 @@ No trial read the whole file at once with `tokensave_read` either. With TokenSav
 - **Against it:** within the TokenSave setup, the link is weak. In this run, 4 of 6 trials with a whole read passed and 21 of 34
   without one. Native agents also missed `fmt` in 5 trials after reading the whole file.
 
-A test would have to change only this, for example with a rule to read all of a function before leaving it out.
+A test would have to change only this. A [first attempt](../2026-12-28-ripgrep-impact-rules-rc9) with a rule to read all of a
+function before leaving it out did not help: 23 of 40 trials passed with it and 32 of 40 with the installed rules (p 0.093).
 
 ## Limits
 

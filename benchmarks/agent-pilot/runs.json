@@ -417,5 +417,13 @@
   {
     "file": "results/2026-12-28-ripgrep-impact-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-28-ripgrep-impact-rules-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-ripgrep-impact-rules-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]
