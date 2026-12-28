@@ -74,6 +74,7 @@ columns do not show its effect.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided | 2 | 2 | 0 | 0 | 1 of 2 | 0 of 0 |
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Previous release | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided | 1 | 1 | 0 | 0 | 1 of 1 | 0 of 0 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 | 6 | 0 | 0 | 6 of 6 | 0 of 0 |
 
 ## Redundant searches and errors
 
@@ -185,6 +186,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | 0 | 0 | n/a | 0 | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | n/a | 0.0 | 0 | 0 | n/a | 0 | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | n/a | 9.0 | 47 | 0 | n/a | 0 | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 10.0 | 1.5 | 17 | 0 | 17 | 0 | 0 |
 
 ## Where the time goes
 
@@ -300,6 +303,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | 9.6 | 0.6 | 8.9 | 0.05 | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 9.5 | 0.6 | 8.9 | 0.03 | n/a | n/a | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 32.4 | 0.6 | 31.1 | 0.41 | n/a | n/a | n/a |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 38.2 | 0.8 | 36.1 | 1.06 | 0.72 | 1.7 | 19.6 |
 
 ## Representative pairs
 

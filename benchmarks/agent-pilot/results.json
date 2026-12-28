@@ -6588,11 +6588,11 @@
     },
     {
       "file": "results/2026-12-28-worktree-config-sonnet-rc9/stopped.jsonl",
-      "kind": "calibration",
+      "kind": "pilot",
       "task": "worktree-config",
       "model": "claude-sonnet-5-6",
       "planned_repetitions": 20,
-      "note": "The first main run, stopped after five complete pairs by the account's usage limit. Repeated completely in `trials.jsonl`.",
+      "note": "Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run.",
       "exposure": {
         "held_out_tests": false,
         "other_files": false,
@@ -6634,7 +6634,45 @@
           "median_passed_wall_seconds": 38.171
         }
       },
-      "comparisons": []
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 5,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 1,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 5,
+          "treatment_passed": 5,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 1.0838971648335118,
+            "low": 0.9618343564246628,
+            "high": 1.2214505086938492
+          },
+          "input_tokens": {
+            "mean": 1.3249065471577808,
+            "low": 0.980680077657751,
+            "high": 1.7899592320607582
+          },
+          "wall": {
+            "mean": 1.1462581519472783,
+            "low": 0.9543821190128123,
+            "high": 1.3767103602744162
+          },
+          "wall_with_index": {
+            "mean": 1.3275240170515692,
+            "low": 1.113114666789983,
+            "high": 1.5832331281115362
+          }
+        }
+      ]
     },
     {
       "file": "results/2026-12-28-worktree-config-sonnet-rc9/trials.jsonl",

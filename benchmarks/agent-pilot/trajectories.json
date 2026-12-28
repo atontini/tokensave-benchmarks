@@ -12844,6 +12844,79 @@
       ]
     },
     {
+      "file": "results/2026-12-28-worktree-config-sonnet-rc9/stopped.jsonl",
+      "kind": "pilot",
+      "task": "worktree-config",
+      "model": "claude-sonnet-5-6",
+      "arms": {
+        "baseline": {
+          "trials": 5,
+          "first_retrieval": {
+            "native": 5
+          },
+          "used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "never_used_tokensave": {
+            "trials": 5,
+            "passed": 5
+          },
+          "median_tokensave_calls": 0.0,
+          "median_native_calls": 9.0,
+          "native_calls": 47,
+          "native_repeats": 0,
+          "native_after_tokensave": 0,
+          "native_errors": 0,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 32.362,
+            "startup": 0.595,
+            "model": 31.136,
+            "tools": 0.414,
+            "tokensave": 0.0,
+            "tail": 0.014,
+            "tokensave_percent_of_wall": 0.0,
+            "max_tokensave_percent_of_wall": 0.0
+          }
+        },
+        "tokensave_guided": {
+          "trials": 6,
+          "first_retrieval": {
+            "tokensave": 6
+          },
+          "used_tokensave": {
+            "trials": 6,
+            "passed": 6
+          },
+          "never_used_tokensave": {
+            "trials": 0,
+            "passed": 0
+          },
+          "median_tokensave_calls": 10.0,
+          "median_native_calls": 1.5,
+          "native_calls": 17,
+          "native_repeats": 0,
+          "native_after_tokensave": 17,
+          "native_errors": 0,
+          "tokensave_errors": 0,
+          "unprefixed_calls": 0,
+          "median_seconds": {
+            "wall": 38.171,
+            "startup": 0.8165,
+            "model": 36.057500000000005,
+            "tools": 1.0550000000000002,
+            "tokensave": 0.7175,
+            "tail": 0.1265,
+            "tokensave_percent_of_wall": 1.7443199948580768,
+            "max_tokensave_percent_of_wall": 19.625840936319232
+          }
+        }
+      },
+      "examples": []
+    },
+    {
       "file": "results/2026-12-28-worktree-config-sonnet-rc9/trials.jsonl",
       "kind": "main",
       "task": "worktree-config",

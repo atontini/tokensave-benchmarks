@@ -40,7 +40,8 @@ shows 1.08 and 1.23.
 
 - **Sonnet needs less text without help.** With native tools it wrote 29,538 tokens to the cache on average, against
   62,511 with Haiku. TokenSave brought Haiku down to 28,642, about where Sonnet starts. This fits the missing saving,
-  but the run does not prove the reason.
+  but the run does not prove the reason. The two models count tokens differently, so the comparison is rough.
+- **TokenSave reduced the new text less.** With Sonnet it wrote 14% less to the cache, with Haiku 54% less.
 - **TokenSave replaced native searches, but not steps.** 13 of the 20 pairs were cheaper with it, and 7 were dearer.
 - **One native patch failed** the held-out tests. One trial is no evidence of a difference in correctness.
 
@@ -57,7 +58,8 @@ shows 1.08 and 1.23.
   TokenSave. Not pooled.
 - [`stopped.jsonl`](stopped.jsonl): the first main run ended after 5 complete pairs, when the account reached its
   5-hour usage limit. The plan allowed one complete restart for this. The 5 pairs had a cost ratio of 1.08 (0.96 to
-  1.22). They were known before the restart and are not used in the result.
+  1.22). They were known before the restart and are not used in the result. The limit cut off the native trial of the sixth
+  pair, which is in the file as `harness_error`. A first note on the issue counted 6 pairs by mistake.
 
 ## Setup
 

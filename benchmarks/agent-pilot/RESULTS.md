@@ -170,6 +170,7 @@ Too few trials for most questions. The columns are the same.
 | `helix-home-path-callers` | Haiku 4.5 | [2026-12-27-helix-rc9](results/2026-12-27-helix-rc9), `interrupted` | Guided vs Previous release | 1 (1 left out) | 1 vs 1 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 | `helix-field-impact` | Haiku 4.5 | [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns` | Guided vs Baseline | 1 | 1 vs 0 | 1.000 | 1.000 | n/a | n/a | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions vs One instruction file | 5 | 5 vs 5 | 1.000 | 1.000 | 0.42 (0.35 to 0.51) | lower | 0.46 (0.45 to 0.47) | 1.00 (0.65 to 1.53) | 1.00 (0.65 to 1.53) |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided vs Baseline | 5 (1 left out) | 5 vs 5 | 1.000 | 1.000 | 1.08 (0.96 to 1.22) | no difference shown | 1.32 (0.98 to 1.79) | 1.15 (0.95 to 1.38) | 1.33 (1.11 to 1.58) |
 
 ### Pilots: outcomes and metrics per arm
 
@@ -214,6 +215,8 @@ Too few trials for most questions. The columns are the same.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted` | Baseline | 0 of 0 | 1 `harness_error` (not counted) | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | One instruction file | 5 of 5 | 5 `pass` | n/a | $0.245 | $0.049 | 50,036 | 2.0 | 0.0 | 9.6 |
 | `instructions-module` | Haiku 4.5 | [2026-12-27-instructions-module-isolated](results/2026-12-27-instructions-module-isolated) | Split instructions | 5 of 5 | 5 `pass` | n/a | $0.104 | $0.021 | 23,016 | 2.0 | 0.0 | 9.5 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 5 of 5 | 5 `pass`, 1 `harness_error` (not counted) | n/a | $0.816 | $0.163 | 159,578 | 13.0 | 9.0 | 32.4 |
+| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 of 6 | 6 `pass` | 6 of 6 | $1.055 | $0.176 | 204,524 | 17.0 | 1.5 | 38.2 |
 
 ## Calibrations
 
@@ -313,8 +316,6 @@ These check a task and its limits. They do not compare the arms.
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.133 | $0.133 | 477,954 | 18.0 | 12.0 | 55.0 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.195 | $0.195 | 180,942 | 17.0 | 11.0 | 43.1 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.209 | $0.209 | 230,386 | 22.0 | 2.0 | 42.2 |
-| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Baseline | 5 of 5 | 5 `pass`, 1 `harness_error` (not counted) | n/a | $0.816 | $0.163 | 159,578 | 13.0 | 9.0 | 32.4 |
-| `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | Guided | 6 of 6 | 6 `pass` | 6 of 6 | $1.055 | $0.176 | 204,524 | 17.0 | 1.5 | 38.2 |
 
 ## Notes on single runs
 
@@ -340,7 +341,7 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `calibration-30-turns`: Used 30 turns instead of the planned 40. Not pooled with the complete run.
 - [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns`: Stopped during trial 3 of 40, because it used 30 turns instead of the planned 40. Not pooled with the complete run.
 - [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted`: Stopped in trial 1 of 40 by the account's usage limit. Not pooled with the complete run.
-- [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped`: The first main run, stopped after five complete pairs by the account's usage limit. Repeated completely in `trials.jsonl`.
+- [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped`: Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run.
 
 ## Reach outside the trial
 

@@ -360,8 +360,8 @@
   },
   {
     "file": "results/2026-12-28-worktree-config-sonnet-rc9/stopped.jsonl",
-    "kind": "calibration",
-    "note": "The first main run, stopped after five complete pairs by the account's usage limit. Repeated completely in `trials.jsonl`."
+    "kind": "pilot",
+    "note": "Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run."
   },
   {
     "file": "results/2026-12-28-worktree-config-sonnet-rc9/trials.jsonl",
