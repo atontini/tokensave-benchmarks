@@ -49,14 +49,17 @@ The ratios are geometric means with a 95% t interval on their logarithms, over a
   ignores the pairs and was not planned either, gives p 0.041.
 - **All three runs of this task point the same way.** They are not pooled, and the release and the sandbox changed after the first:
 
-| Run | Native tools | TokenSave and rules |
-|---|---:|---:|
-| [22 December](../2026-12-22-ripgrep-loop-error-impact-20) | 18 of 20 | 16 of 20 |
-| [27 December](../2026-12-27-ripgrep-impact-rc9) | 17 of 20 | 10 of 20 |
-| This run | 34 of 40 | 25 of 40 |
+| Run | Native tools | TokenSave and rules | Cost ratio |
+|---|---:|---:|---:|
+| [22 December](../2026-12-22-ripgrep-loop-error-impact-20) | 18 of 20 | 16 of 20 | 1.06 (0.89 to 1.26) |
+| [27 December](../2026-12-27-ripgrep-impact-rc9) | 17 of 20 | 10 of 20 | 1.02 (0.88 to 1.18) |
+| This run | 34 of 40 | 25 of 40 | 1.13 (1.01 to 1.26) |
 
-**For a release decision, a disadvantage on this kind of question should be treated as possible,** although no single run shows
-it.
+Only this run shows a higher cost. The plan named the cost as an additional result, not as the main question.
+
+**For a release decision, a disadvantage on this question should be treated as possible,** although no single run shows it. The
+other impact question, [`helix-field-impact`](../2026-12-27-helix-field-impact-rc9), did not show one: 9 of 20 with TokenSave
+and 8 of 20 without.
 
 ## Why trials failed
 
@@ -74,11 +77,33 @@ after the results were known:
 
 - **The default limit of the literal search does not explain it.** With that limit of 10, a search for `Loop {` leaves out the line in
   `fmt`. No trial of this run has a result with the size of that list (1,366 bytes).
-- **Agents failed with the complete list too.** 11 trials have a result with the size of a list that contains the line
-  (1,423 or 1,459 bytes). Seven passed and four failed. Of the other 29, 18 passed and 11 failed.
+- **Agents failed with the complete list too.** 12 trials have a result with the size of a list that contains the line
+  (1,423, 1,459 or 1,559 bytes). Eight passed and four failed. Of the other 28, 17 passed and 11 failed. These can have seen
+  the line in another way, for example with `Grep`.
 - **TokenSave was mostly used to read and search, not for the graph:** 234 reads, 138 searches, 36 context calls, 4 status
   calls and one call for callers.
 - **Failed trials were longer,** with 29.3 turns on average, against 23.7 in passed ones.
+
+### A clear difference: who read the whole file
+
+`crates/ignore/src/lib.rs` holds `fmt` and two of the other four functions. A native `Read` of the whole file gives exactly
+20,254 bytes. Trials with such a result:
+
+| Run | Native tools | TokenSave and rules |
+|---|---:|---:|
+| 22 December | 20 of 20 | 10 of 20 |
+| 27 December | 20 of 20 | 0 of 20 |
+| This run | 39 of 40 | 6 of 40 |
+
+No trial read the whole file at once with `tokensave_read` either. With TokenSave, the agents mostly read parts of it.
+
+**An idea, not a finding:** an agent that sees only one line of `fmt` in a list may not check whether its pattern breaks.
+
+- **For it:** no agent with TokenSave read the whole file on 27 December, the run with the worst result.
+- **Against it:** within the TokenSave setup, the link is weak. In this run, 4 of 6 trials with a whole read passed and 21 of 34
+  without one. Native agents also missed `fmt` in 5 trials after reading the whole file.
+
+A test would have to change only this, for example with a rule to read all of a function before leaving it out.
 
 ## Limits
 
