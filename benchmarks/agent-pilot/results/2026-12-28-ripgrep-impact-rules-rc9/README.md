@@ -40,17 +40,18 @@ The ratios are geometric means with a 95% t interval on their logarithms, over a
 
 ## What this says about the idea
 
-- **The rule did not change what it was meant to change.** Whole reads of the file stayed rare, and agents did not work longer.
-  The records do not show whether agents read more of each function.
-- **So the idea itself is not tested.** The run shows that this rule does not help. It does not show whether reading the
-  whole file would.
+- **There is no sign that the rule changed how agents read.** In total they did not clearly read more (21,768 bytes per trial on average
+  instead of 23,402, paired ratio 0.98, 0.83 to 1.16, calculated after the results were known). Whole reads of the file stayed
+  rare, and agents did not work longer. The records do not show which functions they read completely.
+- **So it stays open** whether reading `fmt` completely, or the whole file, would help.
 - **The cause of the missed function is still unknown.**
 
 ## The same setup varies a lot between runs
 
 TokenSave with its installed rules passed 25 of 40 trials a few hours earlier and 32 of 40 here, with the same program,
 task, prompt and limits. The runs are not pooled, and this run has no native setup. So the warning of the earlier runs is
-neither confirmed nor removed by it. It does show that a difference of several passes between two runs of this task can be chance.
+neither confirmed nor removed by it. A difference of this size between two runs can be
+chance (Fisher p 0.14, not planned).
 
 ## Limits
 
