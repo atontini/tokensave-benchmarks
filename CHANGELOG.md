@@ -200,7 +200,7 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
-- **The search fix does not help the agent in the Go task.** `gh-clone-address-callers` with 30 repetitions, native tools,
+- **No improvement by the search fix is shown in the Go task.** `gh-clone-address-callers` with 30 repetitions, native tools,
   8.0.0-rc.9 and a build of Core `15a4b6d` with tokensave-core#174. Both TokenSave versions passed 14 of 30 trials,
   native tools 16. The lower number of passes in the first run is not confirmed, the lower cost is (Refs #107).
 - **First agent run outside Rust.** `gh-clone-address-callers` in GitHub CLI (Go), 20 pairs with Haiku 4.5 and

@@ -35,21 +35,22 @@ problem of the wrong function.
 
 The ratios are geometric means over all 30 repetitions, with a 95% t interval on their logarithms.
 
-## The first run showed fewer correct answers. This one does not
+## This run does not confirm the lower number of correct answers
 
 | Passed | Native tools | rc.9 and rules |
 |---|---:|---:|
 | First run, 20 pairs | 13 (65%) | 6 (30%) |
 | This run, 30 repetitions | 16 (53%) | 14 (47%) |
 
-- **The lower number of passes is not confirmed.** The first run had p 0.04, this one 0.75. The runs are not pooled. The
-  first difference may have been partly chance.
+- **The first run had p 0.04, this one 0.75.** The runs are not pooled. The first difference may have been partly chance.
 - **That does not show that both are equally good.** With 30 repetitions, only a large difference would be visible.
-- **The kind of error is the same as before.** A wrong TokenSave answer mostly names none of the ten callers. A wrong
-  native answer mostly misses one or a few.
+- **The kind of error is mostly the same.** All but one of the 32 wrong TokenSave answers name none of the ten callers. Of the
+  14 wrong native answers, 10 miss only one or two.
+- **Native agents can probably choose the similar function too.** Four native trials found none of the ten callers and
+  named one wrong function. In the first run, no native trial did that.
 - **The lower cost is confirmed:** 0.41 here and 0.28 in the first run.
 
-## Why the fix does not help here
+## Why no improvement is shown
 
 **The agents still choose the wrong function.** The size of the recorded results shows whose callers they asked for, as in
 the first report:
@@ -62,12 +63,27 @@ the first report:
 In one failed trial, the test build's agent asked for the right function and still gave a wrong answer. In one passed
 trial, it asked for the wrong function first and then for the right one.
 
-- **The fix works as built.** With the test build, `FormatRemoteURL` is 4th for `clone url` and 2nd for
-  `clone url protocol`. With rc.9 it is not in the first 10 results.
-- **Not known: whether the agents' searches showed the right function.** The records hold no search text. The fix does not
-  apply to searches of one word, and at least some searches had the size of a search for `CloneURL`.
-- **The agent has to compare the two functions,** and the result list does not say how they are related. A note such as
-  "called by `remoteURL`" in the search result, or a rule to compare similar functions first, has not been tested.
+**Probable reason: many searches of the agents do not trigger the fix.** It adds the called function only if the name of the
+matching function contains a word of the search. The name `remoteURL` contains neither "clone" nor "protocol" nor "ssh". So
+with the test build, too, these searches do not show the right function (limit 20):
+
+| Search | Size of the result | `remoteURL` | `FormatRemoteURL` |
+|---|---:|---:|---:|
+| `clone protocol ssh` | 2,587 bytes | 1 | not listed |
+| `clone protocol repository` | 2,602 bytes | 1 | not listed |
+| `clone protocol` | 2,434 bytes | 1 | not listed |
+| `clone protocol repo` | 2,724 bytes | 1 | not listed |
+| `clone repository` | 2,661 bytes | 2 | not listed |
+
+- **How often:** with the test build, a result of one of these sizes comes before the first request for callers in 8 of 16
+  failed and 3 of 14 passed trials. The size 3,374 counts too, which is `clone protocol` with IDs.
+- **Limits of this evidence:** the records hold no search text, and other searches can have the same size.
+- **This is a gap in the fix.** The searches in the issue that led to it nearly all contain "url", so they did not show it.
+  For `clone url` and `clone url protocol`, the fix works as built: the right function is 4th and 2nd.
+- **Agents that looked at the right function mostly passed.** Before the first request for callers, 13 trials of both TokenSave
+  versions had a result with the size of a search for `FormatRemoteURL` (396 or 540 bytes). 12 of them passed. This was not
+  planned and is only a correlation. It fits the idea of a note such as "calls `FormatRemoteURL`" in the
+  search result, which has not been tested.
 
 ## Limits
 
