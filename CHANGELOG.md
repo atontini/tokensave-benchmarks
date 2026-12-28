@@ -205,6 +205,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   editor at every level, ten functions in five files, without changing the output to the terminal. It is part of
   a real upstream commit. The held-out tests run the terminal backend and the real editor in a pseudo-terminal
   (Refs #107).
+- **First agent task in TypeScript.** `excalidraw-json-copy-callers` asks for the callers of one function in
+  Excalidraw 0.18.1: six functions in five files. The function was drawn at random from 65 candidates, by criteria fixed
+  before. The TypeScript compiler confirmed the list in two ways. No live trial has run yet (Refs #107).
 - **First agent task outside Rust.** `gh-clone-address-callers` asks for the callers of one function in the
   Go repository of the GitHub CLI 2.108.0: ten functions in seven files. The Go type checker and compiler
   confirmed the list (Refs #107).
