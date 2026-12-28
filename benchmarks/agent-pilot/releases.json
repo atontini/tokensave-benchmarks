@@ -10,6 +10,14 @@
       "cost_ratio": 1.2947060179204355
     },
     {
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "trials": 20,
+      "log_cost_deviation": 0.4140437500908488,
+      "pairs": 20,
+      "cost_ratio": 1.468496852238917
+    },
+    {
       "task": "helix-field-impact",
       "model": "claude-haiku-4-5-20251001",
       "trials": 40,

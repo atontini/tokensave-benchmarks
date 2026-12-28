@@ -196,10 +196,14 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 - **First agent task outside Rust.** `gh-clone-address-callers` asks for the callers of one function in the
   Go repository of the GitHub CLI 2.108.0: ten functions in seven files. The Go type checker and compiler
-  confirmed the list. No live trial has run yet (Refs #107).
+  confirmed the list (Refs #107).
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
+- **First agent run outside Rust.** `gh-clone-address-callers` in GitHub CLI (Go), 20 pairs with Haiku 4.5 and
+  8.0.0-rc.9. TokenSave with its rules cost 72% less (ratio 0.28, 95% interval 0.23 to 0.35), but only 6 of 20 answers
+  were correct, against 13 of 20 with native tools. Its search probably led the agents to a similar function (Refs
+  #107).
 - **The second bug fix with Sonnet 5.6.** `worktree-config`, 20 pairs with 8.0.0-rc.9: no cost difference is shown
   (ratio 0.93, 95% interval 0.82 to 1.06). With Haiku 4.5, TokenSave had cost 38% less on the same task (Refs #107,
   #52).

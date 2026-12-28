@@ -75,6 +75,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `build-lock-package-fields` | Haiku 4.5 | [2026-12-27-connected-unused-rc9](results/2026-12-27-connected-unused-rc9) | Guided vs Baseline | 20 | 4 vs 5 | 1.000 | 1.000 | 0.99 (0.83 to 1.19) | no difference shown | 1.31 (1.13 to 1.51) | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.62 (0.53 to 0.73) | lower | 0.69 (0.54 to 0.87) | 1.12 (0.99 to 1.28) | 1.20 (1.06 to 1.36) |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided vs Baseline | 20 | 20 vs 19 | 1.000 | 1.000 | 0.93 (0.82 to 1.06) | no difference shown | 1.09 (0.93 to 1.28) | 1.08 (0.97 to 1.20) | 1.23 (1.11 to 1.37) |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Guided vs Baseline | 20 | 6 vs 13 | 0.056 | 0.039 | 0.28 (0.23 to 0.35) | lower | 0.20 (0.15 to 0.28) | 0.48 (0.33 to 0.68) | 0.64 (0.51 to 0.80) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -139,6 +140,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $2.822 | $0.141 | 473,948 | 21.0 | 8.0 | 59.5 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Baseline | 19 of 20 | 1 `check_failed`, 19 `pass` | n/a | $3.486 | $0.183 | 171,322 | 13.5 | 9.0 | 33.4 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $3.230 | $0.161 | 181,364 | 16.5 | 2.0 | 33.8 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Baseline | 13 of 20 | 13 `pass`, 7 `wrong_answer` | n/a | $3.152 | $0.242 | 626,293 | 29.5 | 28.5 | 72.0 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Guided | 6 of 20 | 6 `pass`, 14 `wrong_answer` | 20 of 20 | $0.949 | $0.158 | 107,609 | 8.0 | 0.0 | 26.5 |
 
 ## Pilots
 
@@ -316,6 +319,12 @@ These check a task and its limits. They do not compare the arms.
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.133 | $0.133 | 477,954 | 18.0 | 12.0 | 55.0 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.195 | $0.195 | 180,942 | 17.0 | 11.0 | 43.1 |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.209 | $0.209 | 230,386 | 22.0 | 2.0 | 42.2 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-1` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.158 | $0.158 | 579,504 | 26.0 | 25.0 | 74.3 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-1` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.063 | $0.063 | 124,172 | 9.0 | 0.0 | 25.0 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-2` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.168 | n/a | 735,255 | 31.0 | 30.0 | n/a |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-2` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.042 | $0.042 | 106,886 | 8.0 | 0.0 | 24.3 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.159 | n/a | 725,213 | 35.0 | 34.0 | n/a |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.041 | n/a | 121,622 | 9.0 | 4.0 | n/a |
 
 ## Notes on single runs
 
@@ -445,6 +454,10 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `worktree-config` | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `calibration` | no | no | no | no | n/a | no known leak |
 | `worktree-config` | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped` | no | no | no | no | n/a | no known leak |
 | `worktree-config` | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-1` | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-2` | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

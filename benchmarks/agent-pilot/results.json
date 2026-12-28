@@ -6761,6 +6761,242 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-1.jsonl",
+      "kind": "calibration",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1580799,
+          "estimated_cost_per_pass_usd": 0.1580799,
+          "median_input_tokens": 579504.0,
+          "median_turns": 26.0,
+          "median_native_retrieval_calls": 25.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 74.336
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0629526,
+          "estimated_cost_per_pass_usd": 0.0629526,
+          "median_input_tokens": 124172.0,
+          "median_turns": 9.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 8.0,
+          "median_passed_wall_seconds": 25.034
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-2.jsonl",
+      "kind": "calibration",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.16755869999999998,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 735255.0,
+          "median_turns": 31.0,
+          "median_native_retrieval_calls": 30.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0415312,
+          "estimated_cost_per_pass_usd": 0.0415312,
+          "median_input_tokens": 106886.0,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": 24.343
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-3.jsonl",
+      "kind": "calibration",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.15864590000000006,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 725213.0,
+          "median_turns": 35.0,
+          "median_native_retrieval_calls": 34.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0405125,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 121622.0,
+          "median_turns": 9.0,
+          "median_native_retrieval_calls": 4.0,
+          "median_tokensave_calls": 4.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 13,
+          "outcomes": {
+            "pass": 13,
+            "wrong_answer": 7
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.1518810999999998,
+          "estimated_cost_per_pass_usd": 0.24245239230769228,
+          "median_input_tokens": 626293.0,
+          "median_turns": 29.5,
+          "median_native_retrieval_calls": 28.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 71.977
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 6,
+          "outcomes": {
+            "pass": 6,
+            "wrong_answer": 14
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 0.9494429,
+          "estimated_cost_per_pass_usd": 0.15824048333333332,
+          "median_input_tokens": 107609.0,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": 26.495
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 13,
+          "treatment_passed": 6,
+          "only_reference_passed": 8,
+          "only_treatment_passed": 1,
+          "fisher_p": 0.05616092643224234,
+          "mcnemar_p": 0.0390625,
+          "cost": {
+            "mean": 0.28173035371335997,
+            "low": 0.2277601820381584,
+            "high": 0.348489325452669
+          },
+          "input_tokens": {
+            "mean": 0.20361476638455128,
+            "low": 0.14965481569513844,
+            "high": 0.27703066484871025
+          },
+          "wall": {
+            "mean": 0.4770872649419067,
+            "low": 0.3327479292462983,
+            "high": 0.6840380911920615
+          },
+          "wall_with_index": {
+            "mean": 0.6410895514463207,
+            "low": 0.5112861094304952,
+            "high": 0.8038470151896743
+          }
+        }
+      ]
     }
   ]
 }
