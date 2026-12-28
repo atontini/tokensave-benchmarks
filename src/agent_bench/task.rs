@@ -571,6 +571,8 @@ const RIPGREP_POSIX_CLASSES: Task = Task {
 /// is a new configuration, `force_restore`, which has no configuration, and
 /// `Document::restore` in `helix-view`, which goes back to a savepoint. The
 /// type `TerminalConfig` in `helix-view` is for an external terminal program.
+///
+/// The README says how the task was chosen and what the tests cannot see.
 const HELIX_TERMINAL_CONFIG: Task = Task {
     id: "helix-terminal-config",
     repository: "https://github.com/helix-editor/helix.git",
@@ -612,8 +614,8 @@ const HELIX_TERMINAL_CONFIG: Task = Task {
         // Of `helix-tui`. The other files there hold only comments.
         regression: &["terminal"],
         lib_tests: Some(49),
-        passes_before: 3,
-        passes_after: 6,
+        passes_before: 5,
+        passes_after: 8,
     }),
     // The limits of the other patch tasks. No live trial has tested them here.
     max_turns: 40,
