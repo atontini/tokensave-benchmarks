@@ -57,7 +57,7 @@ thresholds.
 | `helix-short-hex` | Haiku 4.5 | 40 | 0.28 | 1.30 |
 | `helix-short-hex` | Sonnet 5.6 | 40 | 0.14 | 1.13 |
 | `helix-terminal-config` | Haiku 4.5 | 20 | 0.21 | 1.22 |
-| `ripgrep-loop-error-impact` | Haiku 4.5 | 80 | 0.24 | 1.25 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | 120 | 0.23 | 1.24 |
 | `source-reader-callers` | Haiku 4.5 | 40 | 0.30 | 1.32 |
 | `undecided-calls` | Haiku 4.5 | 32 | 0.25 | 1.26 |
 | `worktree-config` | Haiku 4.5 | 20 | 0.27 | 1.28 |

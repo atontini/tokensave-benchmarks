@@ -81,6 +81,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Previous release | 30 | 14 vs 14 | 1.000 | 1.000 | 0.89 (0.72 to 1.09) | no difference shown | 0.84 (0.61 to 1.14) | 0.81 (0.40 to 1.65) | 0.85 (0.48 to 1.50) |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided vs Baseline | 20 | 14 vs 17 | 0.451 | 0.508 | 1.01 (0.90 to 1.12) | no difference shown | 1.05 (0.92 to 1.19) | 0.96 (0.83 to 1.12) | 0.99 (0.85 to 1.15) |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided vs Baseline | 40 | 25 vs 34 | 0.041 | 0.064 | 1.13 (1.01 to 1.26) | higher | 1.35 (1.13 to 1.61) | 1.01 (0.87 to 1.17) | 1.03 (0.89 to 1.19) |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules vs Guided | 40 | 23 vs 32 | 0.053 | 0.093 | 0.94 (0.85 to 1.03) | no difference shown | 0.94 (0.79 to 1.11) | 0.95 (0.85 to 1.06) | 0.95 (0.85 to 1.06) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -154,6 +155,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 14 of 20 | 3 `check_failed`, 3 `grader_compile_failed`, 14 `pass` | 20 of 20 | $6.543 | $0.467 | 1,443,844 | 42.5 | 27.5 | 138.6 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Baseline | 34 of 40 | 34 `pass`, 6 `wrong_answer` | n/a | $5.519 | $0.162 | 440,814 | 20.0 | 19.0 | 77.4 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided | 25 of 40 | 25 `pass`, 15 `wrong_answer` | 40 of 40 | $6.211 | $0.248 | 563,274 | 25.0 | 14.0 | 83.1 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Guided | 32 of 40 | 32 `pass`, 8 `wrong_answer` | 40 of 40 | $6.406 | $0.200 | 635,850 | 27.0 | 12.0 | 80.9 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules | 23 of 40 | 23 `pass`, 17 `wrong_answer` | 40 of 40 | $5.976 | $0.260 | 523,170 | 24.0 | 9.0 | 73.5 |
 
 ## Pilots
 
@@ -349,6 +352,8 @@ These check a task and its limits. They do not compare the arms.
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-2` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.397 | $0.397 | 2,075,991 | 52.0 | 35.0 | 162.3 |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.317 | $0.317 | 1,353,650 | 38.0 | 27.0 | 144.4 |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.317 | $0.317 | 1,371,286 | 40.0 | 18.0 | 148.4 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.114 | $0.114 | 388,960 | 20.0 | 3.0 | 67.9 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | Candidate rules | 1 of 1 | 1 `pass` | 1 of 1 | $0.158 | $0.158 | 495,887 | 22.0 | 18.0 | 105.5 |
 
 ## Notes on single runs
 
@@ -493,6 +498,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | no | no | no | no | n/a | no known leak |
 | `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | no | no | no | no | n/a | no known leak |
 | `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

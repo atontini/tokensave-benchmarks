@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **A rule against the missed function did not help.** `ripgrep-loop-error-impact`, 40 pairs with Haiku 4.5 and 8.0.0-rc.9: with a rule
+  to read each function completely, 23 trials passed, and 32 with the installed rules (p 0.093). The rule is not proposed for
+  TokenSave (Refs #52).
 - **The warning about the ripgrep impact question stays open.** `ripgrep-loop-error-impact`, 40 pairs with Haiku 4.5 and 8.0.0-rc.9:
   TokenSave with its rules passed 25 trials and native tools 34. By the planned test this is not a shown difference (p 0.064),
   but all three runs of the task point the same way. TokenSave cost 13% more (ratio 1.13, 95% interval 1.01 to 1.26)
