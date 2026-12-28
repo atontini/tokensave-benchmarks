@@ -585,12 +585,12 @@ const HELIX_TERMINAL_CONFIG: Task = Task {
         from its own configuration for every call. Remove this argument at every level. The \
         backend for real terminals must instead use the configuration it was created with or, \
         if the editor has given it a new one since then, the latest one. The terminal must \
-        receive the same output as now, also when the user switches mouse support on or off \
-        while the editor is running and then suspends, resumes or quits it. Afterwards no \
-        function for these two operations may accept a configuration, not even under a new \
-        name beside the changed one, and the application may no longer build one for them. Keep \
-        the names of these functions, except that you may remove helper functions of the \
-        application that are no longer needed. Keep the names and parameters of all other \
+        receive exactly the same output as now, in the same order, also when the user switches \
+        mouse support on or off while the editor is running and then suspends, resumes or quits \
+        it. Afterwards no function for these two operations may accept a configuration, not even \
+        under a new name beside the changed one, and the application may no longer build one for \
+        them. Keep the names of these functions, except that you may remove helper functions of \
+        the application that are no longer needed. Keep the names and parameters of all other \
         functions, including those that create a backend or give it a new configuration. Change \
         only Rust files under helix-tui/src/ and helix-term/src/. You cannot compile or run \
         code, so check your edit against the surrounding code.",

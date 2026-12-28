@@ -711,9 +711,15 @@ fn function(code: &str) -> Function {
     }
 }
 
+/// The functions that take a configuration at the unpatched revision and must
+/// keep it.
+const KEEP_CONFIGURATION: [&str; 4] = ["new", "reconfigure", "from", "from_env_or_default"];
+
 /// The old form must not live on under another name in the terminal library. A
 /// function belongs to the two operations if it switches the terminal itself or
-/// uses a function that does, by name and through any number of others.
+/// uses a function that does, by name and through any number of others. The
+/// names in [`KEEP_CONFIGURATION`] never belong to them: a function that is
+/// called `new` for another type says nothing about the backend's `new`.
 #[test]
 fn no_other_function_takes_a_configuration_to_switch_the_terminal() {
     let functions = functions("helix-tui/src");
@@ -730,7 +736,8 @@ fn no_other_function_takes_a_configuration_to_switch_the_terminal() {
     loop {
         let known = switching.len();
         for function in &functions {
-            if function.mentions(&switching) {
+            let keeps = KEEP_CONFIGURATION.contains(&function.name.as_str());
+            if !keeps && function.mentions(&switching) {
                 switching.insert(function.name.clone());
             }
         }

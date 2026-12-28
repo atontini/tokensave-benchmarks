@@ -300,7 +300,10 @@ has no tests. Its held-out tests check three things:
 
 The last check and the search for other functions read the source code and go by names. They miss a configuration that is
 passed in a type of another name or as a single value, and one that the application prepares in a separate function
-without a further call of `reconfigure`. The tests do not cover Windows, a crash of the editor or `SIGTERM`.
+without a further call of `reconfigure`. The search for other functions leaves out the names `new`, `reconfigure`, `from` and
+`from_env_or_default`, whose functions keep their configuration. It misses a function that takes over the terminal or gives
+it back under one of these names or only through one of them. The tests do not cover Windows, a crash of the editor,
+`SIGTERM`, or the repeated attempts to take over the terminal again after a failure when the editor resumes.
 
 How the task was chosen: a filter over the history of Helix and ripgrep listed the commits without merges that change 3 to
 14 Rust files and 16 to 140 lines, with about as many added as deleted ones. For Helix it also asked for a word such as
