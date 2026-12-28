@@ -7244,6 +7244,316 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-1.jsonl",
+      "kind": "calibration",
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "agent_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.3060699,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 1465390.0,
+          "median_turns": 41.0,
+          "median_native_retrieval_calls": 31.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.2919533,
+          "estimated_cost_per_pass_usd": 0.2919533,
+          "median_input_tokens": 1305515.0,
+          "median_turns": 38.0,
+          "median_native_retrieval_calls": 20.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": 97.182
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-2.jsonl",
+      "kind": "calibration",
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "grader_compile_failed": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.30793929999999997,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 1362838.0,
+          "median_turns": 40.0,
+          "median_native_retrieval_calls": 28.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.397363,
+          "estimated_cost_per_pass_usd": 0.397363,
+          "median_input_tokens": 2075991.0,
+          "median_turns": 52.0,
+          "median_native_retrieval_calls": 35.0,
+          "median_tokensave_calls": 4.0,
+          "median_passed_wall_seconds": 162.336
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-helix-terminal-config-rc9/calibration-3.jsonl",
+      "kind": "calibration",
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.3165829,
+          "estimated_cost_per_pass_usd": 0.3165829,
+          "median_input_tokens": 1353650.0,
+          "median_turns": 38.0,
+          "median_native_retrieval_calls": 27.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 144.359
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.31681519999999996,
+          "estimated_cost_per_pass_usd": 0.31681519999999996,
+          "median_input_tokens": 1371286.0,
+          "median_turns": 40.0,
+          "median_native_retrieval_calls": 18.0,
+          "median_tokensave_calls": 12.0,
+          "median_passed_wall_seconds": 148.45
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-helix-terminal-config-rc9/stopped.jsonl",
+      "kind": "pilot",
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "note": "Stopped at trial 8 of 40 by the account's usage limit. Not pooled with the complete run.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 3,
+          "passed": 3,
+          "outcomes": {
+            "pass": 3
+          },
+          "harness_errors": 1,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.9988982,
+          "estimated_cost_per_pass_usd": 0.33296606666666667,
+          "median_input_tokens": 1484975.0,
+          "median_turns": 43.0,
+          "median_native_retrieval_calls": 33.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 145.634
+        },
+        "tokensave_guided": {
+          "trials": 4,
+          "passed": 2,
+          "outcomes": {
+            "grader_compile_failed": 2,
+            "pass": 2
+          },
+          "harness_errors": 0,
+          "tokensave_used": 4,
+          "estimated_cost_usd": 1.3021217000000003,
+          "estimated_cost_per_pass_usd": 0.6510608500000001,
+          "median_input_tokens": 1521344.5,
+          "median_turns": 42.0,
+          "median_native_retrieval_calls": 26.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 161.353
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 3,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 1,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 3,
+          "treatment_passed": 2,
+          "only_reference_passed": 1,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": null,
+          "input_tokens": null,
+          "wall": null,
+          "wall_with_index": null
+        }
+      ]
+    },
+    {
+      "file": "results/2026-12-28-helix-terminal-config-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "helix-terminal-config",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 17,
+          "outcomes": {
+            "grader_compile_failed": 3,
+            "pass": 17
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 6.4311876,
+          "estimated_cost_per_pass_usd": 0.3783051529411765,
+          "median_input_tokens": 1392376.0,
+          "median_turns": 40.0,
+          "median_native_retrieval_calls": 29.5,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 139.344
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 14,
+          "outcomes": {
+            "check_failed": 3,
+            "grader_compile_failed": 3,
+            "pass": 14
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 6.5434447,
+          "estimated_cost_per_pass_usd": 0.46738890714285714,
+          "median_input_tokens": 1443843.5,
+          "median_turns": 42.5,
+          "median_native_retrieval_calls": 27.5,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 138.6305
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 17,
+          "treatment_passed": 14,
+          "only_reference_passed": 6,
+          "only_treatment_passed": 3,
+          "fisher_p": 0.45057645057645507,
+          "mcnemar_p": 0.5078125,
+          "cost": {
+            "mean": 1.0067098489948192,
+            "low": 0.9017576244107323,
+            "high": 1.123877073648738
+          },
+          "input_tokens": {
+            "mean": 1.0465673775681115,
+            "low": 0.9208567737868818,
+            "high": 1.1894393427606853
+          },
+          "wall": {
+            "mean": 0.9636887755607965,
+            "low": 0.8268973135654084,
+            "high": 1.1231092916936976
+          },
+          "wall_with_index": {
+            "mean": 0.9891659130384903,
+            "low": 0.8514273966816216,
+            "high": 1.1491868917193728
+          }
+        }
+      ]
     }
   ]
 }
