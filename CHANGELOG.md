@@ -200,6 +200,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 - **8.0.0-rc.9 on all language corpora.** Compared with rc.8, it fixes 32 of 168 wrong answers in 16 languages,
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
+- **Speed of 8.0.0-rc.9 against rc.8** on three large projects, in `benchmarks/corpora-rc9.md`. Indexing is not slower, and
+  the Rust standard library is about 15% faster with a quarter less memory. A search restricted to one file takes about
+  17 ms instead of 8 ms in Spring. `benchmarks/java/search-scope.json` holds the searches (Refs #8).
 - **First agent run outside Rust.** `gh-clone-address-callers` in GitHub CLI (Go), 20 pairs with Haiku 4.5 and
   8.0.0-rc.9. TokenSave with its rules cost 72% less (ratio 0.28, 95% interval 0.23 to 0.35), but only 6 of 20 answers
   were correct, against 13 of 20 with native tools. Its search favoured a similar function, and the agents did
