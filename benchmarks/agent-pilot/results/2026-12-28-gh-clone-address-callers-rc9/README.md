@@ -8,6 +8,9 @@ The task is `gh-clone-address-callers`, in GitHub CLI 2.108.0. The prompt descri
 address from which Git can clone a repository. The agent has to find that function and then the ten functions that call it.
 An answer passes only if it names exactly these ten.
 
+> **Later run:** a [second run with 30 repetitions](../2026-12-28-gh-clone-address-callers-core-15a4b6d) confirms the lower
+> cost, but not the lower number of correct answers (14 of 30, against 16 of 30 with native tools).
+
 ## Result
 
 **TokenSave with its rules cost 72% less, but it gave fewer correct answers: 6 of 20 instead of 13 of 20.** The planned

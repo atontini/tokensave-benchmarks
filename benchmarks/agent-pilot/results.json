@@ -6997,6 +6997,253 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-core-15a4b6d/calibration.jsonl",
+      "kind": "calibration",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 1,
+      "note": "The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.1915978,
+          "estimated_cost_per_pass_usd": 0.1915978,
+          "median_input_tokens": 582627.0,
+          "median_turns": 22.0,
+          "median_native_retrieval_calls": 21.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 62.478
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0508198,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 92816.0,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": null
+        },
+        "tokensave_previous": {
+          "trials": 1,
+          "passed": 0,
+          "outcomes": {
+            "wrong_answer": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0341428,
+          "estimated_cost_per_pass_usd": null,
+          "median_input_tokens": 80452.0,
+          "median_turns": 6.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 4.0,
+          "median_passed_wall_seconds": null
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-core-15a4b6d/trials.jsonl",
+      "kind": "main",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 30,
+      "note": "The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.",
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 30,
+          "passed": 16,
+          "outcomes": {
+            "pass": 16,
+            "wrong_answer": 14
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 3.9943812,
+          "estimated_cost_per_pass_usd": 0.249648825,
+          "median_input_tokens": 368855.0,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 24.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 55.369
+        },
+        "tokensave_guided": {
+          "trials": 30,
+          "passed": 14,
+          "outcomes": {
+            "pass": 14,
+            "wrong_answer": 16
+          },
+          "harness_errors": 0,
+          "tokensave_used": 30,
+          "estimated_cost_usd": 1.3693034999999998,
+          "estimated_cost_per_pass_usd": 0.09780739285714284,
+          "median_input_tokens": 107671.5,
+          "median_turns": 8.0,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": 25.1995
+        },
+        "tokensave_previous": {
+          "trials": 30,
+          "passed": 14,
+          "outcomes": {
+            "pass": 14,
+            "wrong_answer": 16
+          },
+          "harness_errors": 0,
+          "tokensave_used": 30,
+          "estimated_cost_usd": 1.7240341000000003,
+          "estimated_cost_per_pass_usd": 0.12314529285714289,
+          "median_input_tokens": 119688.5,
+          "median_turns": 9.5,
+          "median_native_retrieval_calls": 0.0,
+          "median_tokensave_calls": 6.0,
+          "median_passed_wall_seconds": 27.5475
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 30,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 16,
+          "treatment_passed": 14,
+          "only_reference_passed": 7,
+          "only_treatment_passed": 5,
+          "fisher_p": 0.796545637818428,
+          "mcnemar_p": 0.7744140625,
+          "cost": {
+            "mean": 0.3592465578959465,
+            "low": 0.29694224449291706,
+            "high": 0.4346235396060801
+          },
+          "input_tokens": {
+            "mean": 0.33514505802426525,
+            "low": 0.23817913970660937,
+            "high": 0.4715871006018721
+          },
+          "wall": {
+            "mean": 0.4332913364157635,
+            "low": 0.3255487484775284,
+            "high": 0.5766920717433431
+          },
+          "wall_with_index": {
+            "mean": 0.5866304983236108,
+            "low": 0.44416832171793996,
+            "high": 0.7747858744909414
+          }
+        },
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_previous",
+          "pairs": 30,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 16,
+          "treatment_passed": 14,
+          "only_reference_passed": 6,
+          "only_treatment_passed": 4,
+          "fisher_p": 0.796545637818428,
+          "mcnemar_p": 0.75390625,
+          "cost": {
+            "mean": 0.4057979120378115,
+            "low": 0.3161471293565759,
+            "high": 0.520871234065571
+          },
+          "input_tokens": {
+            "mean": 0.40131799505578075,
+            "low": 0.2716771068638874,
+            "high": 0.5928218796745439
+          },
+          "wall": {
+            "mean": 0.5342197203369657,
+            "low": 0.38302851786677217,
+            "high": 0.7450899770762569
+          },
+          "wall_with_index": {
+            "mean": 0.7265876851458929,
+            "low": 0.5358609652480656,
+            "high": 0.9851989572729435
+          }
+        },
+        {
+          "reference": "tokensave_previous",
+          "treatment": "tokensave_guided",
+          "pairs": 30,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 14,
+          "treatment_passed": 14,
+          "only_reference_passed": 8,
+          "only_treatment_passed": 8,
+          "fisher_p": 0.9999999999999964,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 0.885284392154469,
+            "low": 0.7196890542305441,
+            "high": 1.0889820407651345
+          },
+          "input_tokens": {
+            "mean": 0.8351109647542271,
+            "low": 0.6128050916004433,
+            "high": 1.1380622207810511
+          },
+          "wall": {
+            "mean": 0.8094890016679278,
+            "low": 0.3974149140640921,
+            "high": 1.6488370733758146
+          },
+          "wall_with_index": {
+            "mean": 0.8468720434043956,
+            "low": 0.47819873285035935,
+            "high": 1.4997786665494244
+          }
+        }
+      ]
     }
   ]
 }
