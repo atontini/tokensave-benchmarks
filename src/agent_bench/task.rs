@@ -35,6 +35,9 @@ pub(super) enum TaskId {
     /// Implement a small parser feature in a second unrelated repository.
     /// The change is local, so a code graph has no obvious advantage.
     RipgrepPosixClasses,
+    /// Remove a parameter from two operations at every level of a repository
+    /// unrelated to TokenSave. The only refactoring.
+    HelixTerminalConfig,
     /// Four small tasks that compare one large instruction file with
     /// task-specific files: a Rust module,
     InstructionsModule,
@@ -554,6 +557,69 @@ const RIPGREP_POSIX_CLASSES: Task = Task {
     trial_budget_cents: 45,
 };
 
+/// The revision is the parent of the upstream refactoring `9cc912a6`, which has
+/// no tests. The two operations are `claim` and `restore` of the trait
+/// `Backend`, its implementations `CrosstermBackend` and `TestBackend`, and
+/// `Terminal`, all in `helix-tui/src/`, and `claim_term` and `restore_term` in
+/// `helix-term/src/application.rs`: ten functions in five files. The real
+/// backend also has to keep the configuration and to update it in
+/// `reconfigure`, which the compiler does not check. The task leaves out the
+/// rest of the upstream commit, such as the new parameter of
+/// `CrosstermBackend::new`, so the prompt fixes all other signatures.
+///
+/// Similar functions that must stay as they are: `reconfigure`, whose purpose
+/// is a new configuration, `force_restore`, which has no configuration, and
+/// `Document::restore` in `helix-view`, which goes back to a savepoint. The
+/// type `TerminalConfig` in `helix-view` is for an external terminal program.
+const HELIX_TERMINAL_CONFIG: Task = Task {
+    id: "helix-terminal-config",
+    repository: "https://github.com/helix-editor/helix.git",
+    revision: "fe1393cec85678682efe970343188113c2ff8ab8",
+    prompt: "Refactor this Rust workspace, a text editor, without changing what it does. The \
+        editor takes over the terminal when it starts or resumes, and gives it back when it is \
+        suspended or quits. Each of these two operations has a function at several levels, from \
+        the interface that all terminal backends implement up to the editor application. Most \
+        of them take the terminal configuration as an argument, so the application builds one \
+        from its own configuration for every call. Remove this argument at every level. The \
+        backend for real terminals must instead use the configuration it was created with or, \
+        if the editor has given it a new one since then, the latest one. The terminal must \
+        receive the same output as now, also when the user switches mouse support on or off \
+        while the editor is running and then suspends, resumes or quits it. Afterwards no \
+        function for these two operations may accept a configuration, not even under a new \
+        name beside the changed one, and the application may no longer build one for them. Keep \
+        the names of these functions, except that you may remove helper functions of the \
+        application that are no longer needed. Keep the names and parameters of all other \
+        functions, including those that create a backend or give it a new configuration. Change \
+        only Rust files under helix-tui/src/ and helix-term/src/. You cannot compile or run \
+        code, so check your edit against the surrounding code.",
+    tools: "Read,Grep,Glob,Edit,Write,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::CargoTests(CargoTests {
+        // Building the tests of the application also compiles every caller.
+        crate_dir: "helix-term",
+        editable: &["helix-tui/src/", "helix-term/src/"],
+        cargo_args: &[
+            "-p",
+            "helix-term",
+            "-p",
+            "helix-tui",
+            // The build script otherwise downloads and compiles all grammars.
+            "--config",
+            "env.HELIX_DISABLE_AUTO_GRAMMAR_BUILD='1'",
+        ],
+        held_out: include_str!("held_out/helix_terminal_config_test.rs"),
+        // Of `helix-tui`. The other files there hold only comments.
+        regression: &["terminal"],
+        lib_tests: Some(49),
+        passes_before: 3,
+        passes_after: 6,
+    }),
+    // The limits of the other patch tasks. No live trial has tested them here.
+    max_turns: 40,
+    trial_budget_cents: 45,
+};
+
 /// Repository of the four instruction tasks, at the commit that split its instructions.
 const INSTRUCTIONS_REPOSITORY: &str = "https://github.com/tokensave-dev/tokensave-cli.git";
 const INSTRUCTIONS_REVISION: &str = "3b0e0fb62069ac586395fca41cff169a0d4dfd6e";
@@ -636,6 +702,7 @@ impl TaskId {
             Self::UndecidedCalls => &UNDECIDED_CALLS,
             Self::HelixShortHex => &HELIX_SHORT_HEX,
             Self::RipgrepPosixClasses => &RIPGREP_POSIX_CLASSES,
+            Self::HelixTerminalConfig => &HELIX_TERMINAL_CONFIG,
             Self::InstructionsModule => &INSTRUCTIONS_MODULE,
             Self::InstructionsReleasePage => &INSTRUCTIONS_RELEASE_PAGE,
             Self::InstructionsGuidePage => &INSTRUCTIONS_GUIDE_PAGE,
@@ -693,8 +760,8 @@ mod tests {
     }
 
     #[test]
-    fn bug_prompts_describe_the_symptom_without_locating_it() {
-        let cases: [(TaskId, &[&str]); 5] = [
+    fn patch_prompts_describe_the_goal_without_locating_it() {
+        let cases: [(TaskId, &[&str]); 6] = [
             (
                 TaskId::JavaEnumMembers,
                 &["java_extractor", "extract", "enum_body", ".rs"],
@@ -727,6 +794,18 @@ mod tests {
             (
                 TaskId::RipgrepPosixClasses,
                 &["glob.rs", "Parser", "parse_class", "Token", "posix_class"],
+            ),
+            (
+                TaskId::HelixTerminalConfig,
+                &[
+                    "claim",
+                    "restore",
+                    "reconfigure",
+                    "rossterm",
+                    "TestBackend",
+                    "Capture",
+                    ".rs",
+                ],
             ),
         ];
         for (id, hints) in cases {
