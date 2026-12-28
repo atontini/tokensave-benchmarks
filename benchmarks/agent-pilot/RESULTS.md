@@ -76,6 +76,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `worktree-config` | Haiku 4.5 | [2026-12-27-worktree-config-rc9](results/2026-12-27-worktree-config-rc9) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.62 (0.53 to 0.73) | lower | 0.69 (0.54 to 0.87) | 1.12 (0.99 to 1.28) | 1.20 (1.06 to 1.36) |
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided vs Baseline | 20 | 20 vs 19 | 1.000 | 1.000 | 0.93 (0.82 to 1.06) | no difference shown | 1.09 (0.93 to 1.28) | 1.08 (0.97 to 1.20) | 1.23 (1.11 to 1.37) |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Guided vs Baseline | 20 | 6 vs 13 | 0.056 | 0.039 | 0.28 (0.23 to 0.35) | lower | 0.20 (0.15 to 0.28) | 0.48 (0.33 to 0.68) | 0.64 (0.51 to 0.80) |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Baseline | 30 | 14 vs 16 | 0.797 | 0.774 | 0.36 (0.30 to 0.43) | lower | 0.34 (0.24 to 0.47) | 0.43 (0.33 to 0.58) | 0.59 (0.44 to 0.77) |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release vs Baseline | 30 | 14 vs 16 | 0.797 | 0.754 | 0.41 (0.32 to 0.52) | lower | 0.40 (0.27 to 0.59) | 0.53 (0.38 to 0.75) | 0.73 (0.54 to 0.99) |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Previous release | 30 | 14 vs 14 | 1.000 | 1.000 | 0.89 (0.72 to 1.09) | no difference shown | 0.84 (0.61 to 1.14) | 0.81 (0.40 to 1.65) | 0.85 (0.48 to 1.50) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -142,6 +145,9 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `worktree-config` | Sonnet 5.6 | [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $3.230 | $0.161 | 181,364 | 16.5 | 2.0 | 33.8 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Baseline | 13 of 20 | 13 `pass`, 7 `wrong_answer` | n/a | $3.152 | $0.242 | 626,293 | 29.5 | 28.5 | 72.0 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | Guided | 6 of 20 | 6 `pass`, 14 `wrong_answer` | 20 of 20 | $0.949 | $0.158 | 107,609 | 8.0 | 0.0 | 26.5 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Baseline | 16 of 30 | 16 `pass`, 14 `wrong_answer` | n/a | $3.994 | $0.250 | 368,855 | 25.0 | 24.0 | 55.4 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided | 14 of 30 | 14 `pass`, 16 `wrong_answer` | 30 of 30 | $1.369 | $0.098 | 107,672 | 8.0 | 0.0 | 25.2 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 14 of 30 | 14 `pass`, 16 `wrong_answer` | 30 of 30 | $1.724 | $0.123 | 119,688 | 9.5 | 0.0 | 27.5 |
 
 ## Pilots
 
@@ -325,6 +331,9 @@ These check a task and its limits. They do not compare the arms.
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-2` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.042 | $0.042 | 106,886 | 8.0 | 0.0 | 24.3 |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | Baseline | 0 of 1 | 1 `wrong_answer` | n/a | $0.159 | n/a | 725,213 | 35.0 | 34.0 | n/a |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.041 | n/a | 121,622 | 9.0 | 4.0 | n/a |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.192 | $0.192 | 582,627 | 22.0 | 21.0 | 62.5 |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Guided | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.051 | n/a | 92,816 | 8.0 | 1.0 | n/a |
+| `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | Previous release | 0 of 1 | 1 `wrong_answer` | 1 of 1 | $0.034 | n/a | 80,452 | 6.0 | 1.0 | n/a |
 
 ## Notes on single runs
 
@@ -351,6 +360,8 @@ These check a task and its limits. They do not compare the arms.
 - [2026-12-27-helix-field-impact-rc9](results/2026-12-27-helix-field-impact-rc9), `stopped-30-turns`: Stopped during trial 3 of 40, because it used 30 turns instead of the planned 40. Not pooled with the complete run.
 - [2026-12-27-ripgrep-impact-rc9](results/2026-12-27-ripgrep-impact-rc9), `interrupted`: Stopped in trial 1 of 40 by the account's usage limit. Not pooled with the complete run.
 - [2026-12-28-worktree-config-sonnet-rc9](results/2026-12-28-worktree-config-sonnet-rc9), `stopped`: Stopped at trial 12 of 40 by the account's usage limit. Not pooled with the complete run.
+- [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration`: The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.
+- [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d): The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9.
 
 ## Reach outside the trial
 
@@ -458,6 +469,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-2` | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9), `calibration-3` | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-rc9](results/2026-12-28-gh-clone-address-callers-rc9) | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d), `calibration` | no | no | no | no | n/a | no known leak |
+| `gh-clone-address-callers` | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

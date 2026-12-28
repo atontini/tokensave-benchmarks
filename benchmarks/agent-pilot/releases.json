@@ -237,6 +237,27 @@
       },
       "cost_threshold": 1.324004991684521,
       "cost_result": "inconclusive"
+    },
+    {
+      "file": "results/2026-12-28-gh-clone-address-callers-core-15a4b6d/trials.jsonl",
+      "task": "gh-clone-address-callers",
+      "model": "claude-haiku-4-5-20251001",
+      "previous": "tokensave 8.0.0-rc.9",
+      "candidate": "tokensave 8.0.0-rc.9",
+      "pairs": 30,
+      "left_out": 0,
+      "previous_passed": 14,
+      "candidate_passed": 14,
+      "mcnemar_p": 1.0,
+      "pass_result": "no_regression_shown",
+      "cost": {
+        "mean": 0.885284392154469,
+        "low": 0.7196890542305441,
+        "high": 1.0889820407651345
+      },
+      "cost_threshold": 1.3615457096954109,
+      "cost_result": "no_regression_shown",
+      "note": "The candidate is a test build of Core 15a4b6d that also reports 8.0.0-rc.9. The previous release is the published rc.9."
     }
   ]
 }
