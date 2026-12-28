@@ -234,7 +234,7 @@ leaves that flag out and the manifest records it. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for each search task and 315 cents for each bug or feature task. Set
+cents for each search task and 315 cents for each bug, feature or refactoring task. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 `--model sonnet-5-6` runs every call, including the preflight, with
 `claude-sonnet-5-6` instead of `claude-haiku-4-5-20251001`. The model is recorded in
@@ -260,8 +260,9 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
 | `helix-short-hex` | `helix` | Implement shorthand hexadecimal theme colors, a real upstream feature that spans two files | Held-out Cargo tests |
 | `ripgrep-posix-classes` | `ripgrep` | Add POSIX character classes such as `[[:digit:]]` to globset's bracket expressions, a real upstream feature local to one parser | Held-out Cargo tests |
+| `helix-terminal-config` | `helix` | Refactor: remove a parameter from two operations at every level, ten functions in five files, part of a real upstream commit | Held-out and existing Cargo tests |
 
-For the search, bug and feature tasks, the TokenSave arms get only the
+For the search, bug, feature and refactoring tasks, the TokenSave arms get only the
 server's nine core read-only tools. The search tasks are read-only in every arm.
 The grader reads the last JSON array in a search answer. A partial or extra
 answer is `wrong_answer`. `helix-field-impact` and `ripgrep-loop-error-impact`
@@ -283,6 +284,33 @@ pins, network access for crates that are not cached, and about 1.5 GB in the
 temporary directory. Set `TMPDIR` if that directory is small. When a patch
 fails, the grader checks the unpatched revision again. If that fails too, the
 trial is a `harness_error`: the run stops, and reports count it against no arm.
+
+The refactoring task `helix-terminal-config` also starts from the parent of an upstream commit, which
+has no tests. Its held-out tests check three things:
+
+- **Output:** a test runs the terminal backend in a pseudo-terminal and compares its complete output and the raw mode
+  after each step with those of the unpatched revision. It also runs the real editor there: start, suspend, resume and
+  quit, with mouse support changed by a command or by a new configuration file. For the editor it compares only the
+  parts that take over the terminal or give it back, not the rest of the screen, and the terminal settings when the
+  editor is suspended or has quit.
+- **Signatures:** the changed functions of the terminal library must have the new form. No other function there may
+  take a configuration and take over the terminal or give it back.
+- **Preparation in the application:** a function that takes over the terminal or gives it back may not read the
+  configuration or pass one to the terminal.
+
+The last check and the search for other functions read the source code and go by names. They miss a configuration that is
+passed in a type of another name or as a single value, and one that the application prepares in a separate function
+without a further call of `reconfigure`. The search for other functions leaves out the names `new`, `reconfigure`, `from` and
+`from_env_or_default`, whose functions keep their configuration. It misses a function that takes over the terminal or gives
+it back under one of these names or only through one of them. The tests do not cover Windows, a crash of the editor,
+`SIGTERM`, or the repeated attempts to take over the terminal again after a failure when the editor resumes.
+
+How the task was chosen: a filter over the history of Helix and ripgrep listed the commits without merges that change 3 to
+14 Rust files and 16 to 140 lines, with about as many added as deleted ones. For Helix it also asked for a word such as
+"refactor", "remove" or "take" in the title, and some lists had wider limits. The choice from these lists was made by hand. The
+criteria were set before TokenSave was tried on any candidate, but not saved beforehand. The first pick, `22f4f313`, was
+dropped because its old toolchain and package index were too costly to build with, also before TokenSave was tried. A
+change through several levels of callers may favour a code graph.
 
 Each task graded with Cargo sets the crate that receives its held-out tests, the
 directories whose `.rs` files a patch may change, and the package and feature
@@ -321,8 +349,8 @@ not that they cover the code. A test that inspected the source text instead of
 its behavior could also pass.
 
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
-and 22 cents for each search task, and 40 turns and 45 cents for each bug or
-feature task. Set `--max-turns` on `run` to change
+and 22 cents for each search task, and 40 turns and 45 cents for each bug,
+feature or refactoring task. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index
