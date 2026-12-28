@@ -234,7 +234,8 @@ leaves that flag out and the manifest records it. Use
 
 By default the plan uses the pinned Haiku 4.5 model for three matched pairs
 and one isolation preflight. It reserves 105 cents for the patch task, 154
-cents for each search task and 315 cents for each bug, feature or refactoring task. Set
+cents for each search task and 315 cents for each bug, feature or refactoring task. Two search tasks,
+`ripgrep-loop-error-impact` and `excalidraw-json-copy-callers`, also reserve 315 cents. Set
 `--trial-budget-cents` and `--total-budget-cents` to change the limits.
 `--model sonnet-5-6` runs every call, including the preflight, with
 `claude-sonnet-5-6` instead of `claude-haiku-4-5-20251001`. The model is recorded in
@@ -255,6 +256,7 @@ Select a pinned task with `--task` on `plan` and `run`:
 | `helix-field-impact` | `helix` | Find a struct from its behavior, then every function that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
 | `ripgrep-loop-error-impact` | `ripgrep` | Find an error variant from its behavior, then every function in either crate that a new required field would break | Exact set of `path::function` entries that the Rust compiler rejects |
 | `gh-clone-address-callers` | [`cli`](https://github.com/cli/cli), the GitHub command line tool, in Go | Same kind of search as `helix-home-path-callers`, in a language other than Rust | Exact set of `path::function` entries in the final answer |
+| `excalidraw-json-copy-callers` | [`excalidraw`](https://github.com/excalidraw/excalidraw), a whiteboard application, in TypeScript | Same kind of search as `gh-clone-address-callers`, for a function drawn at random | Exact set of `path::function` entries in the final answer |
 | `java-enum-members` | `tokensave-core` | Find and fix a real bug in a file that the symptom suggests | Held-out and existing Cargo tests |
 | `worktree-config` | `tokensave-core` | Find and fix a real bug in a file that the symptom does not suggest | Held-out and existing Cargo tests |
 | `undecided-calls` | `tokensave-core` | Fix stale call records after incremental updates and full rebuilds | Held-out and existing Cargo tests |
@@ -274,6 +276,21 @@ unexpected and malformed counts. `names_found` counts how many distinct expected
 function names appeared with any path, out of `names_expected`. It also lists the expected entries that are missing.
 It omits the answer text. Use a separate output file
 for each task.
+
+The function of `excalidraw-json-copy-callers` was chosen without TokenSave and drawn at random. The
+[criteria](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/CRITERIA.md) (SHA-256 `954235b6…`) were written before any
+function was listed, but the time is only recorded locally. They ask for an exported function with 6 to 15 callers outside
+tests, in at least 4 files, that is only ever called directly. The TypeScript compiler found 65 such functions among 866
+exported ones. The first function drawn was `cloneJSON`. The [whole draw](benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/candidates.json)
+also records functions with similar names: `cloneJSON` has none by the rule fixed in advance, 40 of the 65 have some.
+
+One rule rejects a function if a copy or pure wrapper of it would give the question two right answers. `cloneLibraryItems` is a
+wrapper around `cloneJSON`, but it accepts only library items. `cloneJSON` was kept, because the prompt asks for a function that
+takes any value and makes the copy itself. The prompt was written after the draw.
+
+**What the task can show:** the criteria leave out indirect uses, so the task does not test them. It is an easy case for a text
+search: the prompt has to say that the copy goes through JSON, and `JSON.parse(JSON.stringify(` occurs only once in the
+repository. If nearly all answers are correct in both setups, the task says something about cost and little about correctness.
 
 Each bug task, and the feature task, starts from the parent of an upstream fix
 or feature and uses held-out tests from or adapted from that commit, which the
@@ -350,7 +367,8 @@ its behavior could also pass.
 
 Each agent call is limited to 12 turns and 15 cents for the patch task, 30 turns
 and 22 cents for each search task, and 40 turns and 45 cents for each bug,
-feature or refactoring task. Set `--max-turns` on `run` to change
+feature or refactoring task. Two search tasks have higher limits: `ripgrep-loop-error-impact` with 40 turns and 45 cents,
+and `excalidraw-json-copy-callers` with 100 turns and 45 cents. Set `--max-turns` on `run` to change
 the turn limit.
 
 Each arm starts from a fresh checkout. The TokenSave arm builds its index

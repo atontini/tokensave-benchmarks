@@ -23,6 +23,9 @@ pub(super) enum TaskId {
     /// The same kind of search as `helix-home-path-callers` in a Go repository,
     /// the first task in a language other than Rust.
     GhCloneAddressCallers,
+    /// The same kind of search in a TypeScript repository, for a function that
+    /// was drawn at random.
+    ExcalidrawJsonCopyCallers,
     /// Find and fix a real bug from its symptom.
     JavaEnumMembers,
     /// Find and fix a real bug whose symptom does not suggest the file.
@@ -362,6 +365,55 @@ const GH_CLONE_ADDRESS_CALLERS: Task = Task {
     trial_budget_cents: 22,
 };
 
+/// Excalidraw 0.18.1 (the commit of tag `v0.18.1`), in TypeScript. The function
+/// is `cloneJSON` in `packages/excalidraw/utils.ts`, with nine call sites in six
+/// functions of five files. It was drawn at random from 65 candidates. The
+/// criteria, which were fixed first, and the whole draw are in
+/// `benchmarks/agent-pilot/selection/excalidraw-json-copy-callers/`.
+///
+/// Two checks confirmed the set. The TypeScript language service lists every
+/// reference, all of them imports or plain calls. With a second required
+/// parameter, the compiler rejects exactly these nine calls and fifteen in test
+/// code. A text search of the whole repository finds no other use.
+///
+/// The prompt excludes these near misses. `cloneLibraryItems` in
+/// `packages/excalidraw/data/library.ts` only passes its argument on, but it
+/// takes library items, not a value of any type. It is one of the six callers,
+/// and its own callers are not. `deepCopyElement` in
+/// `packages/excalidraw/element/newElement.ts` copies a drawing element property
+/// by property.
+const EXCALIDRAW_JSON_COPY_CALLERS: Task = Task {
+    id: "excalidraw-json-copy-callers",
+    repository: "https://github.com/excalidraw/excalidraw.git",
+    revision: "a2ec2889babf7d2295469c6d90ebe77fae57df84",
+    prompt: "Answer a question about this TypeScript repository, the whiteboard application \
+        Excalidraw, without changing any files. One shared function takes a value of any type \
+        and returns an independent deep copy of it. It makes the copy itself, by writing the \
+        value as JSON text and reading that text back, and it is not limited to one kind of \
+        data, such as drawing elements. Find that function. Then find every function or method \
+        in the repository that calls it directly, excluding test code. A React component or an \
+        arrow function assigned to a variable counts as a function. Attribute a call inside an \
+        inner function or a callback to the function declared at the top level of the file \
+        that contains it, or, in a class, to the method. End your reply with a JSON array of \
+        strings, one per calling function, each written as \
+        path/from/repository/root.ts::function_name, with the real file extension and the bare \
+        function, variable or method name.",
+    tools: "Read,Grep,Glob,ToolSearch",
+    mcp_allowed: READ_ONLY_TOOLS,
+    mcp_denied: OTHER_TOOLS,
+    check: Check::Answer(&[
+        "packages/excalidraw/components/ImageExportDialog.tsx::ImageExportDialog",
+        "packages/excalidraw/components/Stats/DragInput.tsx::StatsDragInput",
+        "packages/excalidraw/data/index.ts::prepareElementsForExport",
+        "packages/excalidraw/data/library.ts::cloneLibraryItems",
+        "packages/excalidraw/data/transform.ts::bindLinearElementToElement",
+        "packages/excalidraw/data/transform.ts::convertToExcalidrawElements",
+    ]),
+    // The limits of the runs of `gh-clone-address-callers`.
+    max_turns: 100,
+    trial_budget_cents: 45,
+};
+
 /// The revision is the parent of the upstream fix, `0b16a24`. The held-out file
 /// is that commit's regression test.
 const JAVA_ENUM_MEMBERS: Task = Task {
@@ -699,6 +751,7 @@ impl TaskId {
             Self::HelixFieldImpact => &HELIX_FIELD_IMPACT,
             Self::RipgrepLoopErrorImpact => &RIPGREP_LOOP_ERROR_IMPACT,
             Self::GhCloneAddressCallers => &GH_CLONE_ADDRESS_CALLERS,
+            Self::ExcalidrawJsonCopyCallers => &EXCALIDRAW_JSON_COPY_CALLERS,
             Self::JavaEnumMembers => &JAVA_ENUM_MEMBERS,
             Self::WorktreeConfig => &WORKTREE_CONFIG,
             Self::UndecidedCalls => &UNDECIDED_CALLS,
@@ -733,6 +786,7 @@ mod tests {
             (TaskId::HelixFieldImpact, ["rap", "trim"], 8, 3),
             (TaskId::RipgrepLoopErrorImpact, ["Loop", "ancestor"], 5, 5),
             (TaskId::GhCloneAddressCallers, ["emote", "ormat"], 10, 10),
+            (TaskId::ExcalidrawJsonCopyCallers, ["lone", "utils"], 6, 6),
         ];
         for (id, hints, callers, distinct_names) in cases {
             let task = id.task();
