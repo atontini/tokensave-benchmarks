@@ -366,5 +366,21 @@
   {
     "file": "results/2026-12-28-worktree-config-sonnet-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-1.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-2.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-gh-clone-address-callers-rc9/calibration-3.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-28-gh-clone-address-callers-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]

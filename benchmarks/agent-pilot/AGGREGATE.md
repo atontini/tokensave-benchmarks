@@ -53,6 +53,8 @@ second result depends on single tasks, and neither shows a saving for coding wor
   whatever the result was. A small earlier run and the calibration had already pointed to a lower cost.
 - **Real work has other shares.** Each task counts once here. A mix with more caller searches saves more, and one
   with none saves less.
+- **A later task shows fewer correct answers.** In a [caller search in Go](results/2026-12-28-gh-clone-address-callers-rc9), planned as
+  a separate test, TokenSave cost 72% less, but only 6 of 20 answers were correct, against 13 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
 - **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only three tasks with this comparison. The caller search in
   Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
