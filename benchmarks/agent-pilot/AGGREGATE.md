@@ -28,7 +28,9 @@ second result depends on single tasks, and neither shows a saving for coding wor
 
 - **The saving comes from four tasks:** the two caller searches, and the two bug fixes in which the agent has to find
   the place first. The saving on `undecided-calls` is fragile, as its report explains. The other four show no cost difference.
-- **On the ripgrep impact question, fewer answers were correct** with TokenSave.
+- **On the ripgrep impact question, fewer answers were correct** with TokenSave (p 0.065). A
+  [later run with 40 pairs](results/2026-12-28-ripgrep-impact-rc9) points the same way, with 25 against 34 passes (p 0.064), and
+  TokenSave cost 13% more there (ratio 1.13, 1.01 to 1.26). It is not part of the mix.
 
 ## How much depends on the mix
 

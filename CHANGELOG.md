@@ -194,6 +194,10 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **The warning about the ripgrep impact question stays open.** `ripgrep-loop-error-impact`, 40 pairs with Haiku 4.5 and 8.0.0-rc.9:
+  TokenSave with its rules passed 25 trials and native tools 34. By the planned test this is not a shown difference (p 0.064),
+  but all three runs of the task point the same way. TokenSave cost 13% more (ratio 1.13, 95% interval 1.01 to 1.26)
+  (Refs #52, #107).
 - **First agent run of a refactoring.** `helix-terminal-config`, 20 pairs with Haiku 4.5 and 8.0.0-rc.9: no cost difference
   is shown (ratio 1.01, 95% interval 0.90 to 1.12). TokenSave with its rules passed 14 of 20 trials and native tools
   17 of 20, which is not a clear difference (p 0.51) (Refs #107).

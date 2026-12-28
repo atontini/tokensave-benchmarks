@@ -9,6 +9,9 @@ before this run.
 One variant of the traversal library's error type gains a third named field without a default. The agent
 lists every function that would have to be edited: five, in two crates. Only the exact set passes.
 
+> **Later run:** a [run with 40 pairs](../2026-12-28-ripgrep-impact-rc9) tested the warning below. TokenSave passed 25 of 40
+> trials and native tools 34 (p 0.064), and TokenSave cost 13% more.
+
 ## Result
 
 **TokenSave shows no benefit on this task, as before. It passed fewer trials, but not enough fewer to show

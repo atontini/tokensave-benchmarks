@@ -80,6 +80,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release vs Baseline | 30 | 14 vs 16 | 0.797 | 0.754 | 0.41 (0.32 to 0.52) | lower | 0.40 (0.27 to 0.59) | 0.53 (0.38 to 0.75) | 0.73 (0.54 to 0.99) |
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Guided vs Previous release | 30 | 14 vs 14 | 1.000 | 1.000 | 0.89 (0.72 to 1.09) | no difference shown | 0.84 (0.61 to 1.14) | 0.81 (0.40 to 1.65) | 0.85 (0.48 to 1.50) |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided vs Baseline | 20 | 14 vs 17 | 0.451 | 0.508 | 1.01 (0.90 to 1.12) | no difference shown | 1.05 (0.92 to 1.19) | 0.96 (0.83 to 1.12) | 0.99 (0.85 to 1.15) |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided vs Baseline | 40 | 25 vs 34 | 0.041 | 0.064 | 1.13 (1.01 to 1.26) | higher | 1.35 (1.13 to 1.61) | 1.01 (0.87 to 1.17) | 1.03 (0.89 to 1.19) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -151,6 +152,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `gh-clone-address-callers` | Haiku 4.5 | [2026-12-28-gh-clone-address-callers-core-15a4b6d](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) | Previous release | 14 of 30 | 14 `pass`, 16 `wrong_answer` | 30 of 30 | $1.724 | $0.123 | 119,688 | 9.5 | 0.0 | 27.5 |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Baseline | 17 of 20 | 3 `grader_compile_failed`, 17 `pass` | n/a | $6.431 | $0.378 | 1,392,376 | 40.0 | 29.5 | 139.3 |
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided | 14 of 20 | 3 `check_failed`, 3 `grader_compile_failed`, 14 `pass` | 20 of 20 | $6.543 | $0.467 | 1,443,844 | 42.5 | 27.5 | 138.6 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Baseline | 34 of 40 | 34 `pass`, 6 `wrong_answer` | n/a | $5.519 | $0.162 | 440,814 | 20.0 | 19.0 | 77.4 |
+| `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided | 25 of 40 | 25 `pass`, 15 `wrong_answer` | 40 of 40 | $6.211 | $0.248 | 563,274 | 25.0 | 14.0 | 83.1 |
 
 ## Pilots
 
@@ -489,6 +492,7 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | no | no | no | no | n/a | no known leak |
 | `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `stopped` | no | no | no | no | n/a | no known leak |
 | `helix-terminal-config` | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | no | no | no | no | n/a | no known leak |
+| `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

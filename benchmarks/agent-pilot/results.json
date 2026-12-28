@@ -7554,6 +7554,95 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-28-ripgrep-impact-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "ripgrep-loop-error-impact",
+      "model": "claude-haiku-4-5-20251001",
+      "planned_repetitions": 40,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 40,
+          "passed": 34,
+          "outcomes": {
+            "pass": 34,
+            "wrong_answer": 6
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 5.5189629,
+          "estimated_cost_per_pass_usd": 0.16232243823529413,
+          "median_input_tokens": 440814.5,
+          "median_turns": 20.0,
+          "median_native_retrieval_calls": 19.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 77.4
+        },
+        "tokensave_guided": {
+          "trials": 40,
+          "passed": 25,
+          "outcomes": {
+            "pass": 25,
+            "wrong_answer": 15
+          },
+          "harness_errors": 0,
+          "tokensave_used": 40,
+          "estimated_cost_usd": 6.210637899999999,
+          "estimated_cost_per_pass_usd": 0.24842551599999996,
+          "median_input_tokens": 563274.5,
+          "median_turns": 25.0,
+          "median_native_retrieval_calls": 14.0,
+          "median_tokensave_calls": 8.5,
+          "median_passed_wall_seconds": 83.055
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 40,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 34,
+          "treatment_passed": 25,
+          "only_reference_passed": 14,
+          "only_treatment_passed": 5,
+          "fisher_p": 0.0406092078730529,
+          "mcnemar_p": 0.063568115234375,
+          "cost": {
+            "mean": 1.1305304686269169,
+            "low": 1.0142848911747184,
+            "high": 1.2600987667414971
+          },
+          "input_tokens": {
+            "mean": 1.3482799658160742,
+            "low": 1.125781879044935,
+            "high": 1.6147522891052286
+          },
+          "wall": {
+            "mean": 1.0135318588892652,
+            "low": 0.874755273413741,
+            "high": 1.174324819986153
+          },
+          "wall_with_index": {
+            "mean": 1.0295821154825624,
+            "low": 0.8896292380868601,
+            "high": 1.1915518141030907
+          }
+        }
+      ]
     }
   ]
 }
