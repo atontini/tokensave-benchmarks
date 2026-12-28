@@ -40,19 +40,39 @@ The ratios are geometric means with a 95% t interval on their logarithms, over a
 | Failed tool calls, all trials | 9 | 0 |
 
 **The cost per pass is misleading here.** It is lower with TokenSave, but a wrong answer has to be noticed first, and
-these answers look complete.
+an answer with one caller gives no sign that it is wrong.
+
+**Part of the saving comes from stopping early at the wrong function.** In the 5 pairs in which both answers passed, the
+cost ratio is 0.42 (0.33 to 0.54). This comparison was not planned, and the pairs are few and selected.
 
 ## Why the answers were wrong
 
-**The two arms fail in different ways.** The seven failed native answers each miss one caller. Two of them also name one
-wrong function. The 14 failed TokenSave answers contain none of the ten callers and exactly one wrong function.
+**The two arms fail in different ways.** The seven failed native answers each miss one caller: five miss
+`cmdsForMissingRemote` and two miss `handlePush`. Two of them also name one wrong function. The 14 failed TokenSave
+answers contain none of the ten callers and exactly one wrong function.
 
-**The likely cause: TokenSave's search leads to a similar function.** `remoteURL` in `pkg/cmd/repo/clone/clone.go` also
-takes a repository and a protocol and returns an address. For SSH it returns an address from the API and does not build
-it, so the prompt rules it out. It has exactly one caller, `cloneRun`, which fits the single wrong entry. The records
-do not hold the answers themselves, so this is inferred.
+**All 14 failed TokenSave trials asked for the callers of the wrong function.** `remoteURL` in
+`pkg/cmd/repo/clone/clone.go` also takes a repository and a protocol and returns an address. For SSH it returns an
+address from the API and does not build it, so the prompt rules it out. It has exactly one caller, `cloneRun`, which
+fits the single wrong entry. The records hold no answers or arguments, but they hold the size of each tool result. The
+same calls were repeated on a new index:
 
-A free check after the run supports it. These are the positions in the first 10 results of `tokensave_search`:
+| `tokensave_callers` for | Size of the text | Trials |
+|---|---:|---|
+| `remoteURL`, by name | 3,039 bytes | 12 failed |
+| `remoteURL`, by node ID | 701 bytes | 2 failed |
+| `FormatRemoteURL`, the right function | 8,995 bytes | 5 passed |
+
+The sixth passed trial did not call this tool.
+
+**There are two causes: a misleading search result, and an agent that did not reject it.**
+
+1. **The search favours the wrong function.** The table below shows this.
+2. **The agents read the wrong function and kept it.** In 13 of the 14 failed trials, one result has exactly the size of
+   a range that contains all of `remoteURL`, in 10 of them before the call for its callers. Its nine lines show that it
+   returns an address from the API and calls `FormatRemoteURL` in the other case.
+
+These are the positions in the first 10 results of `tokensave_search`:
 
 | Search | `remoteURL`, the wrong one | `FormatRemoteURL`, the right one |
 |---|---:|---:|
@@ -65,27 +85,31 @@ A free check after the run supports it. These are the positions in the first 10 
 | `remote url` | not listed | 5 |
 | `format remote url` | 7 | 1 |
 
-These searches were chosen after the run. The records do not hold the agents' own searches.
+These searches were chosen after the run. The records do not hold the text of the agents' own searches.
 
 - **The graph itself is right.** For the right function, `tokensave_callers` returns all ten callers.
-- **`remoteURL` itself calls the right function,** and its nine lines show that. In all 14 failed trials, the
-  agent read some code, but the records do not show which, and the wrong choice stayed.
-- **Native search shows all candidates side by side.** That costs more, but here it led all 20 agents to the right
-  function.
+- **All 20 native agents found the right function.** They probably saw the similar functions side by side, at a higher
+  cost.
+- **A third similar function,** `formatRemoteURL` for gists, also ranks high (3, 2, 2 and 8 in the first four searches).
+  The prompt excludes it.
 
 ## What follows
 
-- **A low cost does not mean a good answer.** Of the four other search tasks with Haiku 4.5 in the sandbox, only the
-  ripgrep question also had fewer correct answers with TokenSave (10 instead of 17 of 20).
+- **A low cost does not mean a good answer.** Of the four other search tasks with Haiku 4.5 and rc.9, only the
+  ripgrep question also had fewer correct answers with TokenSave (10 instead of 17 of 20), and that difference is not
+  clearly shown (p 0.065).
 - **A possible improvement** is a search result that shows similar functions together, or a rule that tells the agent to
-  compare candidates before it asks for callers. Neither was tested.
+  compare candidates before it asks for callers. Neither was tested. The passed trials did search more (median 5 calls
+  of `tokensave_search`, against 2 in the failed ones), which is only a correlation.
 
 ## Limits
 
 - One question in one Go repository, one model and one agent. This result says little about Go in general: the
   difficulty is the similar function, not the language.
-- The task was chosen from a list of 126 functions, before TokenSave was used on the repository. The answer list was
-  proven without TokenSave ([program](https://github.com/tokensave-dev/tokensave-benchmarks/pull/136#issuecomment-8131132361)).
+- **The weak search was known before the run.** The task was chosen from a list of 126 functions before TokenSave was used
+  on the repository. A free check then showed that its search does not find the function easily from the description.
+  The plan says so, and the task was not changed because of it. That `remoteURL` misleads was noticed only after the run.
+- The answer list was proven without TokenSave ([program](https://github.com/tokensave-dev/tokensave-benchmarks/pull/136#issuecomment-8131132361)).
 - **Times are unreliable.** Builds and tests of other work ran on the same computer.
 - Costs are Claude Code's estimates.
 - As planned, this run is not part of the [mix of eight tasks](../../AGGREGATE.md).
@@ -93,7 +117,8 @@ These searches were chosen after the run. The records do not hold the agents' ow
 ## Calibrations
 
 Each is one repetition and not pooled. The limits were raised twice before the main run, because a native trial had used
-more than half of its turns. Both changes were posted on the issue first.
+more than half of its limits: first the turns and the budget (from $0.22 to $0.45), then only the turns. Both changes
+were posted on the issue first.
 
 | File | Turns allowed | Native: callers, turns, cost | TokenSave: callers, turns, cost |
 |---|---:|---:|---:|

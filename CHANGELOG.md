@@ -202,8 +202,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
 - **First agent run outside Rust.** `gh-clone-address-callers` in GitHub CLI (Go), 20 pairs with Haiku 4.5 and
   8.0.0-rc.9. TokenSave with its rules cost 72% less (ratio 0.28, 95% interval 0.23 to 0.35), but only 6 of 20 answers
-  were correct, against 13 of 20 with native tools. Its search probably led the agents to a similar function (Refs
-  #107).
+  were correct, against 13 of 20 with native tools. Its search favoured a similar function, and the agents did
+  not reject it (Refs #107).
 - **The second bug fix with Sonnet 5.6.** `worktree-config`, 20 pairs with 8.0.0-rc.9: no cost difference is shown
   (ratio 0.93, 95% interval 0.82 to 1.06). With Haiku 4.5, TokenSave had cost 38% less on the same task (Refs #107,
   #52).
