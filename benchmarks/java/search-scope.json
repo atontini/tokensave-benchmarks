@@ -1,0 +1,70 @@
+{
+  "spring-framework": {
+    "url": "https://github.com/spring-projects/spring-framework.git",
+    "commit": "301377487bac66c8549065561c6571ad9446748b",
+    "queries": [
+      {
+        "id": "search-in-one-file",
+        "tool": "tokensave_search",
+        "args": {
+          "query": "SearchStrategy",
+          "path_include": [
+            "core/annotation/MergedAnnotations.java"
+          ],
+          "limit": 5
+        },
+        "grep": "^\\s+enum SearchStrategy \\{",
+        "grep_paths": [
+          "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java"
+        ],
+        "grep_expected": [
+          "MergedAnnotations\\.java:633:"
+        ],
+        "mcp_expected": [
+          "^spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations\\.java:633(?:-\\d+)?: SearchStrategy \\(enum\\)"
+        ]
+      },
+      {
+        "id": "search-in-a-directory",
+        "tool": "tokensave_search",
+        "args": {
+          "query": "annotation attribute",
+          "path_include": [
+            "spring-core/src/main"
+          ],
+          "limit": 10
+        },
+        "grep": "public class AnnotationAttributes ",
+        "grep_paths": [
+          "spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes.java"
+        ],
+        "grep_expected": [
+          "AnnotationAttributes\\.java:\\d+:"
+        ],
+        "mcp_expected": [
+          "(?m)^spring-core/src/main/java/org/springframework/core/annotation/AnnotationAttributes\\.java:"
+        ]
+      },
+      {
+        "id": "search-without-a-path",
+        "tool": "tokensave_search",
+        "args": {
+          "query": "SearchStrategy",
+          "limit": 5
+        },
+        "grep": "^\\s+enum SearchStrategy \\{",
+        "grep_paths": [
+          "spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations.java"
+        ],
+        "grep_expected": [
+          "MergedAnnotations\\.java:633:"
+        ],
+        "mcp_expected": [
+          "^spring-core/src/main/java/org/springframework/core/annotation/MergedAnnotations\\.java:633(?:-\\d+)?: SearchStrategy \\(enum\\)"
+        ]
+      }
+    ],
+    "symbols": [],
+    "edges": []
+  }
+}
