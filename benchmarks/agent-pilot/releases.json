@@ -68,10 +68,10 @@
     {
       "task": "ripgrep-loop-error-impact",
       "model": "claude-haiku-4-5-20251001",
-      "trials": 40,
-      "log_cost_deviation": 0.23731354047007563,
+      "trials": 80,
+      "log_cost_deviation": 0.23772579521737258,
       "pairs": 20,
-      "cost_ratio": 1.2463643854687414
+      "cost_ratio": 1.2468413096639754
     },
     {
       "task": "source-reader-callers",
