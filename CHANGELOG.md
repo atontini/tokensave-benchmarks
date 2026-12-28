@@ -201,8 +201,8 @@ No benchmark release has been tagged yet. The changes below are on `main`.
   and one answer about the Rust standard library is newly wrong. All wrong answers of ABAP and Java are fixed.
   The corpus job in CI now tests rc.9, also for ABAP (Refs #8).
 - **Speed of 8.0.0-rc.9 against rc.8** on three large projects, in `benchmarks/corpora-rc9.md`. Indexing is not slower, and
-  the Rust standard library is about 15% faster with a quarter less memory. A search restricted to one file takes about
-  17 ms instead of 8 ms in Spring. `benchmarks/java/search-scope.json` holds the searches (Refs #8).
+  the Rust standard library was about 15% faster with a quarter less memory. In Spring, the tested search in a
+  single file takes about 17 ms instead of 8 ms. `benchmarks/java/search-scope.json` holds the searches (Refs #8).
 - **No improvement by the search fix is shown in the Go task.** `gh-clone-address-callers` with 30 repetitions, native tools,
   8.0.0-rc.9 and a build of Core `15a4b6d` with tokensave-core#174. Both TokenSave versions passed 14 of 30 trials,
   native tools 16. The lower number of passes in the first run is not confirmed, the lower cost is (Refs #107).
