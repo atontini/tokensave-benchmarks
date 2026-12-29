@@ -1,5 +1,6 @@
 //! Compares what a command prints with what its rewritten form prints.
 
+use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use serde::Serialize;
@@ -54,15 +55,39 @@ pub(super) fn locations(output: &str) -> BTreeSet<(String, u32)> {
         .collect()
 }
 
+/// Which printed paths count as naming a file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Paths {
+    Full,
+    /// Also a path that the optimizer shortened with `.../`.
+    OrShortened,
+}
+
+impl Paths {
+    fn names(self, printed: &str, path: &str) -> bool {
+        printed == path
+            || (self == Self::OrShortened
+                && printed.split_once(".../").is_some_and(|(head, tail)| {
+                    path.starts_with(head)
+                        && path
+                            .strip_suffix(tail)
+                            .is_some_and(|left_out| left_out.ends_with('/'))
+                }))
+    }
+}
+
 /// How many answers the output names.
-pub(super) fn named(answers: &[Target], locations: &BTreeSet<(String, u32)>) -> usize {
+pub(super) fn named(
+    answers: &[Target],
+    locations: &BTreeSet<(String, u32)>,
+    paths: Paths,
+) -> usize {
     answers
         .iter()
         .filter(|answer| {
-            answer
-                .lines
-                .iter()
-                .any(|&line| locations.contains(&(answer.path.clone(), line)))
+            locations.iter().any(|(printed, line)| {
+                answer.lines.contains(line) && paths.names(printed, &answer.path)
+            })
         })
         .count()
 }
@@ -72,12 +97,13 @@ pub(super) fn named_by_either(
     answers: &[Target],
     by_search: &[bool],
     locations: &BTreeSet<(String, u32)>,
+    paths: Paths,
 ) -> usize {
     answers
         .iter()
         .zip(by_search)
         .filter(|(answer, &by_search)| {
-            by_search || named(std::slice::from_ref(*answer), locations) == 1
+            by_search || named(std::slice::from_ref(*answer), locations, paths) == 1
         })
         .count()
 }
@@ -106,13 +132,15 @@ pub(super) enum Recovery {
 
 /// The recovery commands in the optimizer's notes. Only these two exact forms
 /// are read, because search output holds text of the searched files.
-pub(super) fn recoveries(output: &str) -> Vec<Recovery> {
+pub(super) fn recoveries(output: &str) -> std::result::Result<Vec<Recovery>, String> {
     output
         .lines()
         .map(str::trim_start)
         // The optimizer's notes. A match starts with a path.
         .filter(|line| line.starts_with('+') || line.starts_with("[+"))
-        .filter_map(recovery)
+        .filter(|line| line.contains("rtk recall ") || line.contains("tail -n "))
+        // A note that cannot be followed would pass for lines that are lost.
+        .map(|line| recovery(line).ok_or_else(|| format!("unreadable recovery note: {line}")))
         .collect()
 }
 
@@ -133,8 +161,18 @@ fn recovery(note: &str) -> Option<Recovery> {
 
 /// How many lines of `bare` the rewritten command prints unchanged.
 pub(super) fn kept(bare: &str, rewritten: &str) -> usize {
-    let printed: BTreeSet<&str> = rewritten.lines().collect();
-    bare.lines().filter(|line| printed.contains(line)).count()
+    let mut printed: BTreeMap<&str, usize> = BTreeMap::new();
+    for line in rewritten.lines() {
+        *printed.entry(line).or_insert(0) += 1;
+    }
+    let mut kept = 0;
+    for line in bare.lines() {
+        if let Some(left) = printed.get_mut(line).filter(|left| **left > 0) {
+            *left -= 1;
+            kept += 1;
+        }
+    }
+    kept
 }
 
 #[cfg(test)]
@@ -151,7 +189,7 @@ mod tests {
         let answers = [target(1), target(2), target(3)];
         let printed = locations("a.rs:2:x\n");
         assert_eq!(
-            named_by_either(&answers, &[true, false, false], &printed),
+            named_by_either(&answers, &[true, false, false], &printed, Paths::Full),
             2
         );
     }
@@ -181,7 +219,7 @@ mod tests {
             .collect();
         let found = BTreeSet::from([("a.ts".to_owned(), 67), ("a.ts".to_owned(), 68)]);
 
-        assert_eq!(named(&answers, &found), 1);
+        assert_eq!(named(&answers, &found, Paths::Full), 1);
     }
 
     #[test]
@@ -205,14 +243,22 @@ mod tests {
                     +1 [+1 hidden: rtk recall $(id)]\n";
 
         assert_eq!(
-            recoveries(text),
-            [
+            recoveries("a.rs:3: // [see remaining: x]\n+55 more\n"),
+            Ok(vec![])
+        );
+        for note in text.lines().skip(3) {
+            assert!(recoveries(note).is_err(), "{note}");
+        }
+        let readable: Vec<&str> = text.lines().take(3).collect();
+        assert_eq!(
+            recoveries(&readable.join("\n")),
+            Ok(vec![
                 Recovery::Tail {
                     from: 26,
                     log: "rtk/tee/1_grep.log".into()
                 },
                 Recovery::Recall("bd09117411749a3f".into()),
-            ]
+            ])
         );
     }
 
@@ -220,6 +266,33 @@ mod tests {
     fn counts_the_lines_that_stay_as_they_were() {
         assert_eq!(kept("a\n  b\nc\n", "a\nb\nc\n"), 2);
         assert_eq!(kept("x/a\nx/b\n", "x/ (2 files)\na\nb\n"), 0);
+    }
+
+    #[test]
+    fn counts_a_repeated_line_only_as_often_as_it_is_printed() {
+        assert_eq!(kept("a\n\n\n\n", "a\n\n"), 2);
+    }
+
+    #[test]
+    fn counts_a_shortened_path_only_when_asked() {
+        let answers = ["packages/core/src/components/Suspense.ts:67:f"
+            .parse::<Target>()
+            .expect("target")];
+        for (line, shortened) in [
+            ("./.../components/Suspense.ts:67:x", 1),
+            ("packages/.../components/Suspense.ts:67:x", 1),
+            ("./.../other/Suspense.ts:67:x", 0),
+            ("./.../onents/Suspense.ts:67:x", 0),
+            ("other/.../components/Suspense.ts:67:x", 0),
+        ] {
+            let found = locations(line);
+            assert_eq!(named(&answers, &found, Paths::Full), 0, "{line}");
+            assert_eq!(
+                named(&answers, &found, Paths::OrShortened),
+                shortened,
+                "{line}"
+            );
+        }
     }
 
     #[test]

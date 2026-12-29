@@ -22,7 +22,7 @@ pub(super) fn items(
     let mut found = Items::new();
     for (key, value) in settings.as_object().into_iter().flatten() {
         match key.as_str() {
-            "hooks" => hooks(value, &mut counts),
+            "hooks" => hooks(value, &mut found),
             "permissions" => {
                 for (list, entries) in value.as_object().into_iter().flatten() {
                     let prefix = match list.as_str() {
@@ -47,17 +47,20 @@ pub(super) fn items(
                 }
             }
             _ => {
-                found.insert(format!("setting: {key}"), value.to_string());
+                found.insert(format!("setting: {key}"), sorted(value).to_string());
             }
         }
     }
     for (key, value) in claude_json.as_object().into_iter().flatten() {
         if key == "mcpServers" {
             for (name, server) in value.as_object().into_iter().flatten() {
-                found.insert(format!("server: {name}"), server.to_string());
+                found.insert(format!("server: {name}"), sorted(server).to_string());
             }
         } else {
-            found.insert(format!("setting: .claude.json {key}"), value.to_string());
+            found.insert(
+                format!("setting: .claude.json {key}"),
+                sorted(value).to_string(),
+            );
         }
     }
     for line in instructions.lines().filter(|line| !line.trim().is_empty()) {
@@ -74,8 +77,27 @@ pub(super) fn items(
     found
 }
 
-/// Counts each hook as `Event[matcher] program arguments`.
-fn hooks(events: &Value, counts: &mut BTreeMap<String, usize>) {
+/// The same value with its keys in order, so that rewriting a file is not a
+/// change.
+fn sorted(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let ordered: BTreeMap<&String, &Value> = map.iter().collect();
+            Value::Object(
+                ordered
+                    .into_iter()
+                    .map(|(key, value)| (key.clone(), sorted(value)))
+                    .collect(),
+            )
+        }
+        Value::Array(items) => Value::Array(items.iter().map(sorted).collect()),
+        other => other.clone(),
+    }
+}
+
+/// Lists each hook as `Event[matcher] program arguments`, with its whole
+/// definition, on one line for each time it is installed.
+fn hooks(events: &Value, found: &mut Items) {
     for (event, entries) in events.as_object().into_iter().flatten() {
         for entry in entries.as_array().into_iter().flatten() {
             let matcher = entry["matcher"].as_str().unwrap_or_default();
@@ -93,7 +115,11 @@ fn hooks(events: &Value, counts: &mut BTreeMap<String, usize>) {
                 );
                 words.retain(|word| !word.is_empty());
                 let name = format!("hook: {event}[{matcher}] {}", words.join(" "));
-                *counts.entry(name).or_insert(0) += 1;
+                let definitions = found.entry(name).or_default();
+                if !definitions.is_empty() {
+                    definitions.push('\n');
+                }
+                definitions.push_str(&sorted(hook).to_string());
             }
         }
     }
@@ -126,14 +152,24 @@ pub(super) fn violations(
     owners: &mut Owners,
 ) -> Vec<String> {
     let mut found = Vec::new();
+    let installed = owners.values().any(|&owner| owner == step.owner);
+    let reinstall = installed && step.action == Action::Install;
     for (name, value) in before {
-        if owners.get(name) != Some(&step.owner) && after.get(name) != Some(value) {
+        if after.get(name) == Some(value) {
+            continue;
+        }
+        if owners.get(name) != Some(&step.owner) {
             found.push(format!("changed or removed, though not its own: {name}"));
+        } else if reinstall {
+            found.push(format!("changed by a reinstall: {name}"));
         }
     }
     for name in after.keys().filter(|name| !before.contains_key(*name)) {
         match step.action {
             Action::Install => {
+                if reinstall {
+                    found.push(format!("added by a reinstall: {name}"));
+                }
                 owners.insert(name.clone(), step.owner);
             }
             Action::Remove => found.push(format!("added while removing: {name}")),
@@ -154,9 +190,16 @@ pub(super) fn violations(
                     ));
                 }
             }
-            for (name, count) in after {
-                if name.starts_with("hook: ") && count != "1" {
-                    found.push(format!("installed {count} times: {name}"));
+            for (name, value) in after {
+                let times = if name.starts_with("hook: ") {
+                    value.lines().count()
+                } else if name.starts_with("permission: ") {
+                    value.parse().unwrap_or(1)
+                } else {
+                    1
+                };
+                if times > 1 {
+                    found.push(format!("installed {times} times: {name}"));
                 }
             }
         }
@@ -233,8 +276,14 @@ mod tests {
             items(&settings, &server, "# mine\n\n@RTK.md\n", &files),
             config(&[
                 ("file: RTK.md", "m"),
-                ("hook: PreToolUse[Bash] rtk hook claude", "2"),
-                ("hook: Stop[] tokensave hook-stop", "1"),
+                (
+                    "hook: PreToolUse[Bash] rtk hook claude",
+                    "{\"command\":\"rtk hook claude\"}\n{\"command\":\"rtk hook claude\"}"
+                ),
+                (
+                    "hook: Stop[] tokensave hook-stop",
+                    r#"{"args":["hook-stop"],"command":"/tmp/bin/tokensave"}"#
+                ),
                 ("instruction: # mine", "1"),
                 ("instruction: @RTK.md", "1"),
                 ("permission: Bash(ls:*)", "1"),
@@ -289,14 +338,43 @@ mod tests {
         let mut owners = owned(&OPT, Owner::Optimizer);
         let before = joined(&[&USER, &OPT]);
         let mut twice = before.clone();
-        twice.insert("hook: Bash rtk".to_owned(), "2".to_owned());
+        twice.insert("hook: Bash rtk".to_owned(), "1\n1".to_owned());
 
         assert_eq!(
             violations(INSTALL_OPT, &before, &twice, &mut owners).len(),
-            1
+            2
         );
         assert_eq!(
             violations(REMOVE_OPT, &before, &before, &mut owners).len(),
+            2
+        );
+    }
+
+    #[test]
+    fn tells_a_repointed_hook_from_the_installed_one() {
+        let hooks = |program: &str, timeout: u32| {
+            let settings = json!({"hooks": {"Stop": [{"hooks": [
+                {"command": program, "timeout": timeout}
+            ]}]}});
+            items(&settings, &json!({}), "", &BTreeMap::new())
+        };
+
+        assert_ne!(hooks("/a/tokensave", 5), hooks("/b/tokensave", 5));
+        assert_ne!(hooks("/a/tokensave", 5), hooks("/a/tokensave", 1));
+    }
+
+    #[test]
+    fn reports_a_reinstall_that_changes_anything() {
+        let mut owners = owned(&OPT, Owner::Optimizer);
+        let before = joined(&[&USER, &OPT, &[("instruction: @M.md", "1")]]);
+        owners.insert("instruction: @M.md".to_owned(), Owner::Optimizer);
+        let mut after = before.clone();
+        after.insert("instruction: @M.md".to_owned(), "2".to_owned());
+        after.insert("permission: Bash(x)".to_owned(), "1".to_owned());
+
+        assert!(violations(INSTALL_OPT, &before, &before, &mut owners.clone()).is_empty());
+        assert_eq!(
+            violations(INSTALL_OPT, &before, &after, &mut owners).len(),
             2
         );
     }

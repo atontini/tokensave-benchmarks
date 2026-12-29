@@ -49,8 +49,11 @@ pub(super) fn disclosures() -> Vec<String> {
         "Codex is only partly checked: TokenSave's Codex hook is asked, but not the optimizer's Codex hook or either Codex installation, and no rule for combining them is assumed. Installation and removal are checked for Claude Code.",
         "Each tool is checked with its default settings. The optimizer's proxy daemon and custom filters are not used.",
         "A definition counts as named when the output has its path and line, or when a search result covers it.",
+        "The optimizer shortens long paths to `.../`. An agent cannot open such a path, so it counts only in the column that says so, which matches the line and the parts of the path that are left.",
+        "`proxy` and `bypass` are the optimizer's ways to run a command without filtering. A user may want TokenSave to leave those alone too; the run does not judge that.",
+        "The command missing from the optimizer's count for ripgrep is the read of a file that does not exist. RTK 0.43.0 and 1.4.0 do not record it, which was checked by hand.",
         "The lookups are the exact, look-alike, partial and qualified name queries of search quality. Those limited to a directory or a file are left out.",
-        "For a qualified name grep and the rewritten grep get the bare name, and tokensave_search gets the qualified one, which explains part of the difference in size.",
+        "For a qualified name grep and the rewritten grep get the bare name, and tokensave_search gets the qualified one, so their sizes for these queries are not for the same request.",
         "grep ignores case and reads only files of the repository's language. tokensave_search also returns documentation and configuration files, and at most ten results.",
         "The combined lookup is a fixed rule, not an agent: tokensave_search, then also the rewritten grep if the search returns nothing or says that more matches exist. The rule first waited for an empty result only, which never happened, and was changed after that.",
         "Sizes are bytes of standard output or of the response text, without what the recovery commands print. No tokens were measured.",
@@ -74,6 +77,9 @@ fn decision(decision: &Decision) -> String {
 }
 
 fn together(row: &hooks::Row) -> String {
+    if !row.runs {
+        return "does not run".to_owned();
+    }
     if row.composed.denied {
         return "denied".to_owned();
     }
@@ -218,6 +224,7 @@ struct Total {
     bytes: usize,
     left_out: usize,
     after_notes: usize,
+    with_shortened: usize,
     fell_back: usize,
 }
 
@@ -232,6 +239,7 @@ fn totals<'a>(rows: impl Iterator<Item = &'a Answer>) -> BTreeMap<Arm, Total> {
         total.bytes += row.bytes;
         total.left_out += usize::from(row.says_left_out);
         total.after_notes += row.named_after_notes;
+        total.with_shortened += row.named_with_shortened;
         total.fell_back += usize::from(row.fell_back);
     }
     totals
@@ -241,7 +249,7 @@ fn answer_tables(out: &mut String, rows: &[Answer]) {
     if rows.is_empty() {
         return;
     }
-    out.push_str("\n## Looking up a name\n\n| Queries | Way | n | Definitions named | After the recovery notes | Queries with all named | Mean bytes | Says it is partial | Ran grep too |\n|---|---|--:|--:|--:|--:|--:|--:|--:|\n");
+    out.push_str("\n## Looking up a name\n\n| Queries | Way | n | Definitions named | After the recovery notes | Also counting shortened paths | Queries with all named | Mean bytes | Says it is partial | Ran grep too |\n|---|---|--:|--:|--:|--:|--:|--:|--:|--:|\n");
     let mut groups: Vec<(String, Vec<&Answer>)> = vec![("all".to_owned(), rows.iter().collect())];
     let mut categories: Vec<&str> = rows.iter().map(|row| row.category.as_str()).collect();
     categories.sort_unstable();
@@ -262,9 +270,10 @@ fn answer_tables(out: &mut String, rows: &[Answer]) {
             };
             let share = total.named as f64 / total.answers.max(1) as f64;
             let after = total.after_notes as f64 / total.answers.max(1) as f64;
+            let shortened = total.with_shortened as f64 / total.answers.max(1) as f64;
             let _ = writeln!(
                 out,
-                "| {group} | {way} | {} | {share:.2} | {after:.2} | {} | {} | {} | {} |",
+                "| {group} | {way} | {} | {share:.2} | {after:.2} | {shortened:.2} | {} | {} | {} | {} |",
                 total.queries,
                 total.complete,
                 total.bytes / total.queries.max(1),
@@ -294,7 +303,7 @@ pub(super) fn markdown(run: &RunManifest, measured: &Measured) -> String {
     install_table(&mut out, &measured.install);
     command_table(&mut out, &measured.commands);
     answer_tables(&mut out, &measured.answers);
-    out.push_str("\n## What each savings record holds\n\nThe optimizer counts commands that it ran and TokenSave counts MCP calls, so neither can count the other's work. Their savings figures use different baselines and must not be added.\n\n| Repository | Commands run through the optimizer | It recorded | Set apart as oversized | MCP calls | TokenSave recorded |\n|---|--:|--:|--:|--:|--:|\n");
+    out.push_str("\n## What each savings record holds\n\nThe optimizer counts commands that it ran and TokenSave counts MCP calls, so neither can count the other's work. The run reads these counts and no savings figures.\n\n| Repository | Commands run through the optimizer | It recorded | Set apart as oversized | MCP calls | TokenSave recorded |\n|---|--:|--:|--:|--:|--:|\n");
     for row in &measured.accounting {
         let _ = writeln!(
             out,
@@ -312,4 +321,28 @@ pub(super) fn markdown(run: &RunManifest, measured: &Measured) -> String {
         let _ = writeln!(out, "- {disclosure}");
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn says_that_a_form_the_optimizer_lacks_does_not_run() {
+        let silent = Decision::Silent;
+        let row = hooks::Row {
+            tool: "Bash".to_owned(),
+            call: "rtk bypass grep x".to_owned(),
+            wraps: Some("grep x"),
+            runs: false,
+            composed: hooks::composed(&silent, &silent),
+            tokensave: silent.clone(),
+            codex: silent.clone(),
+            optimizer: silent,
+            tokensave_after_rewrite: None,
+            wraps_twice: false,
+        };
+
+        assert_eq!(together(&row), "does not run");
+    }
 }

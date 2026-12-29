@@ -10,7 +10,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use super::hooks::Decision;
-use super::output::{self, Change, Recovery};
+use super::output::{self, Change, Paths, Recovery};
 use super::report::Accounting;
 use super::{Result, Sandbox};
 use crate::search_quality::responses;
@@ -58,8 +58,8 @@ pub(super) struct Matches {
 /// Runs the recovery commands in the notes of an output.
 async fn recover(sandbox: &Sandbox, root: &Path, printed: &str) -> Result<String> {
     let mut recovered = String::new();
-    for recovery in output::recoveries(printed) {
-        let done = match recovery {
+    for recovery in output::recoveries(printed)? {
+        let done = match &recovery {
             Recovery::Tail { from, log } => {
                 let log = sandbox.iso.home.join(".local/share").join(log);
                 let arguments = [
@@ -71,10 +71,14 @@ async fn recover(sandbox: &Sandbox, root: &Path, printed: &str) -> Result<String
             }
             Recovery::Recall(hash) => {
                 sandbox
-                    .execute(root, "rtk", &["recall", &hash], None)
+                    .execute(root, "rtk", &["recall", hash], None)
                     .await?
             }
         };
+        if done.run.exit != Some(0) {
+            let exit = done.run.exit;
+            return Err(format!("{recovery:?} failed with exit {exit:?}").into());
+        }
         recovered.push_str(&done.run.stdout);
         recovered.push('\n');
     }
@@ -209,6 +213,8 @@ pub(super) struct Answer {
     /// As `named`, after also running the commands that the optimizer's notes
     /// give. Sizes do not include what those commands print.
     pub(super) named_after_notes: usize,
+    /// As `named_after_notes`, also counting shortened paths.
+    pub(super) named_with_shortened: usize,
     pub(super) bytes: usize,
     /// The response says that it holds only part of the matches.
     pub(super) says_left_out: bool,
@@ -235,6 +241,29 @@ struct Search {
     bytes: usize,
     results: usize,
     cut: bool,
+}
+
+/// What the rewritten `grep` shows for one query.
+struct Grep {
+    printed: BTreeSet<(String, u32)>,
+    /// With what the recovery commands print.
+    recoverable: BTreeSet<(String, u32)>,
+    bytes: usize,
+    left_out: bool,
+}
+
+/// The lookup that also ran `grep`, for a search that is empty or partial.
+fn combined(base: Answer, relevant: &[Target], search: &Search, grep: &Grep) -> Answer {
+    let either = |found, paths| output::named_by_either(relevant, &search.named, found, paths);
+    Answer {
+        named: either(&grep.printed, Paths::Full),
+        named_after_notes: either(&grep.recoverable, Paths::Full),
+        named_with_shortened: either(&grep.recoverable, Paths::OrShortened),
+        bytes: search.bytes + grep.bytes,
+        says_left_out: search.cut || grep.left_out,
+        fell_back: true,
+        ..base
+    }
 }
 
 async fn search(server: &mut StdioMcp, query: &str, answers: &[Target]) -> Result<Search> {
@@ -325,6 +354,7 @@ pub(super) async fn answers(
             answers: relevant.len(),
             named,
             named_after_notes: named,
+            named_with_shortened: named,
             bytes,
             says_left_out: false,
             fell_back: false,
@@ -332,15 +362,16 @@ pub(super) async fn answers(
         let by_search = tokensave.named.iter().filter(|&&named| named).count();
         rows.push(of(
             Arm::Native,
-            output::named(&relevant, &native_found),
+            output::named(&relevant, &native_found, Paths::Full),
             native.run.stdout.len(),
         ));
         rows.push(Answer {
-            named_after_notes: output::named(&relevant, &recoverable),
+            named_after_notes: output::named(&relevant, &recoverable, Paths::Full),
+            named_with_shortened: output::named(&relevant, &recoverable, Paths::OrShortened),
             says_left_out: left_out,
             ..of(
                 Arm::Optimizer,
-                output::named(&relevant, &printed),
+                output::named(&relevant, &printed, Paths::Full),
                 optimized.run.stdout.len(),
             )
         });
@@ -350,20 +381,17 @@ pub(super) async fn answers(
         });
         // An agent sees that a search is empty or incomplete. It cannot see
         // that it is wrong.
+        let grep = Grep {
+            bytes: optimized.run.stdout.len(),
+            left_out,
+            printed,
+            recoverable,
+        };
+        let by_both = of(Arm::Combined, by_search, tokensave.bytes);
         rows.push(if tokensave.results == 0 || tokensave.cut {
-            let either = |found| output::named_by_either(&relevant, &tokensave.named, found);
-            Answer {
-                named_after_notes: either(&recoverable),
-                says_left_out: left_out,
-                fell_back: true,
-                ..of(
-                    Arm::Combined,
-                    either(&printed),
-                    tokensave.bytes + optimized.run.stdout.len(),
-                )
-            }
+            combined(by_both, &relevant, &tokensave, &grep)
         } else {
-            of(Arm::Combined, by_search, tokensave.bytes)
+            by_both
         });
     }
     server.close().await;
@@ -411,5 +439,40 @@ mod tests {
             grep("it's", &[".rs".to_owned()]),
             r"grep -rniF --include='*.rs' -e 'it'\''s' ."
         );
+    }
+
+    #[test]
+    fn says_partial_when_the_search_was_cut_and_the_grep_was_not() {
+        let relevant = ["a.rs:1:f".parse::<Target>().expect("target")];
+        let search = Search {
+            named: vec![false],
+            bytes: 10,
+            results: 10,
+            cut: true,
+        };
+        let grep = Grep {
+            printed: output::locations("a.rs:1:x"),
+            recoverable: output::locations("a.rs:1:x"),
+            bytes: 5,
+            left_out: false,
+        };
+        let base = Answer {
+            repo: String::new(),
+            id: String::new(),
+            category: String::new(),
+            arm: Arm::Combined,
+            answers: 1,
+            named: 0,
+            named_after_notes: 0,
+            named_with_shortened: 0,
+            bytes: 10,
+            says_left_out: false,
+            fell_back: false,
+        };
+
+        let row = combined(base, &relevant, &search, &grep);
+
+        assert!(row.says_left_out);
+        assert_eq!((row.named, row.bytes), (1, 15));
     }
 }
