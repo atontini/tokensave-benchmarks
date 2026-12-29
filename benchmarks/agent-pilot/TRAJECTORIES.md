@@ -64,6 +64,7 @@ columns do not show its effect.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Guided | 40 | 40 | 0 | 0 | 32 of 40 | 0 of 0 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules | 40 | 40 | 0 | 0 | 23 of 40 | 0 of 0 |
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
+| `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -169,6 +170,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules | 15.0 | 9.0 | 452 | 4 | 452 | 19 | 4 |
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Baseline | n/a | 16.0 | 338 | 0 | n/a | 11 | n/a |
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided | 4.0 | 0.0 | 24 | 0 | 24 | 4 | 0 |
+| `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Baseline | n/a | 7.0 | 136 | 0 | n/a | 0 | n/a |
+| `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 3.0 | 0.0 | 3 | 0 | 3 | 0 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -301,6 +304,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules | 77.2 | 0.6 | 75.7 | 0.50 | 0.29 | 0.4 | 0.7 |
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Baseline | 44.7 | 0.6 | 43.6 | 0.40 | n/a | n/a | n/a |
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided | 19.4 | 0.7 | 18.7 | 0.14 | 0.12 | 0.6 | 0.9 |
+| `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Baseline | 15.4 | 0.6 | 14.3 | 0.19 | n/a | n/a | n/a |
+| `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 12.0 | 0.6 | 11.2 | 0.14 | 0.13 | 1.1 | 1.5 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -1054,3 +1059,12 @@ Repetition 0: first in which only Guided passed.
 
 - Baseline, `wrong_answer`, $0.131, 462,664 input tokens: Glob → Grep → Read → Grep → Read ×10 → Glob
 - Guided, `pass`, $0.037, 79,803 input tokens: **context** → **search** ×2 → **read** → **callers**
+
+### `excalidraw-json-copy-callers`, Sonnet 5.6
+
+[2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9)
+
+Repetition 5: median cost ratio.
+
+- Baseline, `pass`, $0.042, 38,863 input tokens: Grep ×3 → Read ×3 → Grep ×2
+- Guided, `pass`, $0.058, 39,485 input tokens: **context** → **search** → **callers** → **search**

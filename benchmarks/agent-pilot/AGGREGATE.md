@@ -61,14 +61,15 @@ second result depends on single tasks, and neither shows a saving for coding wor
   rc.9 and 16 of 30 with native tools.
 - **A caller search in TypeScript favoured TokenSave.** In a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
   function drawn at random, TokenSave cost 63% less, and 20 of 20 answers were correct, against 9 of 20 with native tools.
-  All 11 wrong answers missed the same call.
+  All 11 wrong answers missed the same call. **With Sonnet 5.6, the same task [cost 35% more](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9)
+  with TokenSave** (1.35, 1.25 to 1.45), and all answers were correct in both setups.
 - **No saving is shown for a refactoring.** In a [refactoring in Helix](results/2026-12-28-helix-terminal-config-rc9), also planned as a
   separate test, the cost ratio is 1.01 (0.90 to 1.12), with 14 of 20 passes against 17 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
-- **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only three tasks with this comparison. The caller search in
+- **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only four tasks with this comparison. The caller search in
   Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
   [`worktree-config`](results/2026-12-28-worktree-config-sonnet-rc9), which gave a clear saving with Haiku, shows none
-  with Sonnet and rc.9 (0.93, 0.82 to 1.06).
+  with Sonnet and rc.9 (0.93, 0.82 to 1.06). The caller search in TypeScript was dearer (see above).
 - **Missing from #107:** writing tests and reviews, languages other than Rust, Go and TypeScript, and the other configurations, such as
   a connected but unused TokenSave. For that one see the
   [separate run](results/2026-12-27-connected-unused-rc9).

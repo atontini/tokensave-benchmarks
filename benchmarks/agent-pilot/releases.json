@@ -18,6 +18,14 @@
       "cost_ratio": 1.358554031927561
     },
     {
+      "task": "excalidraw-json-copy-callers",
+      "model": "claude-sonnet-5-6",
+      "trials": 20,
+      "log_cost_deviation": 0.04464471668520478,
+      "pairs": 20,
+      "cost_ratio": 1.0423012640812268
+    },
+    {
       "task": "gh-clone-address-callers",
       "model": "claude-haiku-4-5-20251001",
       "trials": 20,
