@@ -2,28 +2,25 @@
 
 use std::collections::BTreeMap;
 use std::fs;
+use std::path::Path;
 
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use super::settings::{self, Owner, State, Step};
+use super::settings::{self, Action, Items, Owner, Owners, Step};
 use super::{InteropArgs, Result, Sandbox};
-
-const USER_HOOK: &str = "PreToolUse[Write] my-own-hook";
-const USER_PERMISSION: &str = "Bash(ls:*)";
-const USER_INSTRUCTION: &str = "keep this line";
 
 const fn add(owner: Owner) -> Step {
     Step {
         owner,
-        install: true,
+        action: Action::Install,
     }
 }
 
 const fn remove(owner: Owner) -> Step {
     Step {
         owner,
-        install: false,
+        action: Action::Remove,
     }
 }
 
@@ -49,61 +46,101 @@ const SEQUENCES: [&[Step]; 2] = [
 pub(super) struct Row {
     pub(super) sequence: usize,
     pub(super) step: Step,
-    pub(super) hooks: BTreeMap<String, usize>,
+    /// Entries of the configuration after the step.
+    pub(super) entries: Vec<String>,
     pub(super) violations: Vec<String>,
 }
 
-fn state(sandbox: &Sandbox) -> Result<State> {
+/// The files under `directory`, apart from the two that are read entry by
+/// entry and the backups that installers write.
+fn files(directory: &Path, root: &Path, found: &mut BTreeMap<String, String>) -> Result<()> {
+    for entry in fs::read_dir(directory)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            files(&path, root, found)?;
+            continue;
+        }
+        let name = path.strip_prefix(root)?.to_string_lossy().into_owned();
+        let backup = path.extension().is_some_and(|extension| extension == "bak");
+        if name != "settings.json" && name != "CLAUDE.md" && !backup {
+            found.insert(
+                name,
+                String::from_utf8_lossy(&fs::read(&path)?).into_owned(),
+            );
+        }
+    }
+    Ok(())
+}
+
+/// A JSON file, or null when there is none.
+fn read_json(path: &Path) -> Result<Value> {
+    if !path.exists() {
+        return Ok(Value::Null);
+    }
+    Ok(serde_json::from_str(&fs::read_to_string(path)?)?)
+}
+
+fn entries(sandbox: &Sandbox) -> Result<Items> {
     let claude = sandbox.iso.home.join(".claude");
-    let settings: Value = serde_json::from_str(&fs::read_to_string(claude.join("settings.json"))?)?;
-    let instructions = fs::read_to_string(claude.join("CLAUDE.md")).unwrap_or_default();
-    Ok(State {
-        hooks: settings::hooks(&settings),
-        user_permission: settings["permissions"]["allow"]
-            .as_array()
-            .is_some_and(|allowed| allowed.iter().any(|entry| entry == USER_PERMISSION)),
-        user_instructions: instructions.contains(USER_INSTRUCTION),
-    })
+    let mut found = BTreeMap::new();
+    files(&claude, &claude, &mut found)?;
+    let instructions = claude.join("CLAUDE.md");
+    Ok(settings::items(
+        &read_json(&claude.join("settings.json"))?,
+        &read_json(&sandbox.iso.home.join(".claude.json"))?,
+        &if instructions.exists() {
+            fs::read_to_string(instructions)?
+        } else {
+            String::new()
+        },
+        &found,
+    ))
+}
+
+/// What the user had before either tool.
+fn user_configuration(claude: &Path) -> Result<()> {
+    fs::create_dir_all(claude.join("rules"))?;
+    let settings = json!({
+        "hooks": {"PreToolUse": [
+            {"matcher": "Write", "hooks": [{"type": "command", "command": "my-own-hook"}]},
+        ]},
+        "permissions": {"allow": ["Bash(ls:*)"]},
+    });
+    fs::write(claude.join("settings.json"), settings.to_string())?;
+    fs::write(claude.join("CLAUDE.md"), "# mine\nkeep this line\n")?;
+    fs::write(claude.join("rules/mine.md"), "my rule\n")?;
+    Ok(())
 }
 
 pub(super) async fn run(args: &InteropArgs) -> Result<Vec<Row>> {
     let mut rows = Vec::new();
     for (sequence, steps) in SEQUENCES.iter().enumerate() {
         let sandbox = Sandbox::new(args)?;
-        let claude = sandbox.iso.home.join(".claude");
-        fs::create_dir_all(&claude)?;
-        let settings = json!({
-            "hooks": {"PreToolUse": [
-                {"matcher": "Write", "hooks": [{"type": "command", "command": "my-own-hook"}]},
-            ]},
-            "permissions": {"allow": [USER_PERMISSION]},
-        });
-        fs::write(claude.join("settings.json"), settings.to_string())?;
-        fs::write(
-            claude.join("CLAUDE.md"),
-            format!("# mine\n{USER_INSTRUCTION}\n"),
-        )?;
+        user_configuration(&sandbox.iso.home.join(".claude"))?;
         let work = sandbox.iso.root().join("work");
         fs::create_dir(&work)?;
 
+        let mut owners = Owners::new();
         for &step in *steps {
-            let (program, arguments): (&str, &[&str]) = match (step.owner, step.install) {
-                (Owner::Optimizer, true) => ("rtk", &["init", "-g", "--auto-patch"]),
-                (Owner::Optimizer, false) => ("rtk", &["init", "-g", "--uninstall"]),
-                (Owner::TokenSave, true) => (
+            let (program, arguments): (&str, &[&str]) = match (step.owner, step.action) {
+                (Owner::Optimizer, Action::Install) => ("rtk", &["init", "-g", "--auto-patch"]),
+                (Owner::Optimizer, Action::Remove) => ("rtk", &["init", "-g", "--uninstall"]),
+                (Owner::TokenSave, Action::Install) => (
                     "tokensave",
                     &["install", "--agent", "claude", "--git-hook", "no"],
                 ),
-                (Owner::TokenSave, false) => ("tokensave", &["uninstall", "--agent", "claude"]),
+                (Owner::TokenSave, Action::Remove) => {
+                    ("tokensave", &["uninstall", "--agent", "claude"])
+                }
             };
-            let before = state(&sandbox)?;
+            let before = entries(&sandbox)?;
             sandbox.step(&work, program, arguments).await?;
-            let after = state(&sandbox)?;
+            let after = entries(&sandbox)?;
             rows.push(Row {
                 sequence: sequence + 1,
                 step,
-                violations: settings::violations(step, &before, &after, USER_HOOK),
-                hooks: after.hooks,
+                violations: settings::violations(step, &before, &after, &mut owners),
+                entries: after.into_keys().collect(),
             });
         }
     }

@@ -21,9 +21,9 @@ use serde_json::{json, Value};
 
 use crate::isolation::IsolatedEnv;
 use crate::manifest;
-use crate::plugin_hooks::{check_out, isolated};
+use crate::plugin_hooks;
 use crate::process;
-use crate::search_quality::{load, Query, Repo, QUERIES};
+use crate::search_quality::{self, Query, Repo, QUERIES};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -86,8 +86,11 @@ impl Sandbox {
         } else {
             PathBuf::from(program)
         };
-        let mut command = isolated(&self.iso, cwd, &program);
+        let mut command = plugin_hooks::isolated(&self.iso, cwd, &program);
         command
+            // Where a real installation has it, so the paths that the
+            // optimizer prints have the same length.
+            .env("XDG_DATA_HOME", self.iso.home.join(".local/share"))
             .env("PATH", &self.path)
             .env("RTK_TELEMETRY_DISABLED", "1")
             .env("LC_ALL", "C");
@@ -173,7 +176,7 @@ fn link(_target: &Path, _link: &Path) -> Result<()> {
 async fn execute(mut args: InteropArgs) -> Result<bool> {
     args.binary = args.binary.canonicalize()?;
     args.optimizer = args.optimizer.canonicalize()?;
-    let suite = load(QUERIES)?;
+    let suite = search_quality::load(QUERIES)?;
     if let Some(name) = args
         .only
         .iter()
@@ -265,7 +268,7 @@ async fn run_repo(args: &InteropArgs, repo: &Repo, queries: &[&Query]) -> Result
     let sandbox = Sandbox::new(args)?;
     let root = sandbox.iso.root().join(&repo.name);
     let source = args.sources.as_ref().map(|path| path.join(&repo.name));
-    check_out(
+    plugin_hooks::check_out(
         &sandbox.iso,
         &root,
         source.as_deref(),
@@ -279,7 +282,7 @@ async fn run_repo(args: &InteropArgs, repo: &Repo, queries: &[&Query]) -> Result
 
     let commands = commands::compare(&sandbox, &root, &repo.name).await?;
     let (answers, mut accounting) = commands::answers(&sandbox, &root, repo, queries).await?;
-    accounting.optimizer_recorded = commands::optimizer_recorded(&sandbox, &root).await?;
+    commands::optimizer_recorded(&sandbox, &root, &mut accounting).await?;
     accounting.tokensave_recorded = commands::tokensave_recorded(&sandbox, &root).await?;
     accounting.optimizer_ran += commands
         .iter()

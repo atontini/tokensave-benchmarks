@@ -1,5 +1,8 @@
 //! What the optimizer's rewrite keeps of a command's output.
 
+use std::collections::BTreeSet;
+use std::ffi::OsString;
+use std::path::Path;
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -7,7 +10,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use super::hooks::Decision;
-use super::output::{self, Change};
+use super::output::{self, Change, Recovery};
 use super::report::Accounting;
 use super::{Result, Sandbox};
 use crate::search_quality::responses;
@@ -41,6 +44,43 @@ const COMMANDS: [&str; 16] = [
     "ls no-such-file",
 ];
 
+/// Matches that an agent can see.
+#[derive(Debug, Serialize)]
+pub(super) struct Matches {
+    /// Those of the command.
+    pub(super) all: usize,
+    /// Those in the rewritten command's output.
+    pub(super) printed: usize,
+    /// Those after also running the commands that its notes give.
+    pub(super) recoverable: usize,
+}
+
+/// Runs the recovery commands in the notes of an output.
+async fn recover(sandbox: &Sandbox, root: &Path, printed: &str) -> Result<String> {
+    let mut recovered = String::new();
+    for recovery in output::recoveries(printed) {
+        let done = match recovery {
+            Recovery::Tail { from, log } => {
+                let log = sandbox.iso.home.join(".local/share").join(log);
+                let arguments = [
+                    OsString::from("-n"),
+                    OsString::from(format!("+{from}")),
+                    log.into_os_string(),
+                ];
+                sandbox.execute(root, "tail", &arguments, None).await?
+            }
+            Recovery::Recall(hash) => {
+                sandbox
+                    .execute(root, "rtk", &["recall", &hash], None)
+                    .await?
+            }
+        };
+        recovered.push_str(&done.run.stdout);
+        recovered.push('\n');
+    }
+    Ok(recovered)
+}
+
 #[derive(Debug, Serialize)]
 pub(super) struct Comparison {
     pub(super) command: String,
@@ -54,15 +94,25 @@ pub(super) struct Comparison {
     pub(super) bytes: usize,
     pub(super) rewritten_bytes: usize,
     pub(super) says_left_out: bool,
+    /// Lines of the command that the rewrite prints unchanged.
+    pub(super) kept: usize,
+    /// The one line of a command that prints one, when the rewrite changes it.
+    pub(super) value: Option<(String, String)>,
+    /// Matches as `path:line` in the output, where there are any.
+    pub(super) matches: Option<Matches>,
     /// The command reported an error and the rewrite prints nothing.
     pub(super) error_lost: bool,
 }
 
-async fn rewrite(
-    sandbox: &Sandbox,
-    root: &std::path::Path,
-    command: &str,
-) -> Result<Option<String>> {
+fn one_line(text: &str) -> Option<String> {
+    let mut lines = text.lines();
+    match (lines.next(), lines.next()) {
+        (Some(line), None) => Some(line.trim().to_owned()),
+        _ => None,
+    }
+}
+
+async fn rewrite(sandbox: &Sandbox, root: &Path, command: &str) -> Result<Option<String>> {
     let input = json!({"command": command});
     let decision = sandbox
         .hook(root, "rtk", &["hook", "claude"], "Bash", &input)
@@ -73,11 +123,7 @@ async fn rewrite(
     })
 }
 
-pub(super) async fn compare(
-    sandbox: &Sandbox,
-    root: &std::path::Path,
-    repo: &str,
-) -> Result<Vec<Comparison>> {
+pub(super) async fn compare(sandbox: &Sandbox, root: &Path, repo: &str) -> Result<Vec<Comparison>> {
     let mut comparisons = Vec::new();
     if repo != "ripgrep" {
         return Ok(comparisons);
@@ -90,16 +136,43 @@ pub(super) async fn compare(
             None => None,
         };
         let after = other.as_ref().unwrap_or(&bare);
+        let change = output::change(&bare.run.stdout, &after.run.stdout);
+        let left_out = rewritten.is_some()
+            && change != Change::Identical
+            && output::says_it_left_lines_out(&after.run.stdout);
+        let all = output::locations(&bare.run.stdout);
+        let matches = if all.is_empty() {
+            None
+        } else {
+            let printed = output::locations(&after.run.stdout);
+            let recovered = recover(sandbox, root, &after.run.stdout).await?;
+            let recoverable: BTreeSet<_> = printed
+                .union(&output::locations(&recovered))
+                .cloned()
+                .collect();
+            Some(Matches {
+                all: all.len(),
+                printed: all.intersection(&printed).count(),
+                recoverable: all.intersection(&recoverable).count(),
+            })
+        };
+        let value = match (one_line(&bare.run.stdout), one_line(&after.run.stdout)) {
+            (Some(bare), Some(after)) if bare != after => Some((bare, after)),
+            _ => None,
+        };
         comparisons.push(Comparison {
             command: command.to_owned(),
-            change: output::change(&bare.run.stdout, &after.run.stdout),
+            change,
+            kept: output::kept(&bare.run.stdout, &after.run.stdout),
+            value,
+            matches,
             exit: bare.run.exit,
             rewritten_exit: after.run.exit,
             lines: bare.run.stdout.lines().count(),
             rewritten_lines: after.run.stdout.lines().count(),
             bytes: bare.run.stdout.len(),
             rewritten_bytes: after.run.stdout.len(),
-            says_left_out: rewritten.is_some() && output::says_it_left_lines_out(&after.run.stdout),
+            says_left_out: left_out,
             error_lost: !bare.stderr.is_empty()
                 && after.stderr.is_empty()
                 && after.run.stdout.is_empty(),
@@ -133,8 +206,14 @@ pub(super) struct Answer {
     pub(super) answers: usize,
     /// How many of them the output names with their line.
     pub(super) named: usize,
+    /// As `named`, after also running the commands that the optimizer's notes
+    /// give. Sizes do not include what those commands print.
+    pub(super) named_after_notes: usize,
     pub(super) bytes: usize,
+    /// The response says that it holds only part of the matches.
     pub(super) says_left_out: bool,
+    /// The combined lookup also ran the `grep`.
+    pub(super) fell_back: bool,
 }
 
 fn quoted(text: &str) -> String {
@@ -146,13 +225,16 @@ fn grep(name: &str, extensions: &[String]) -> String {
         .iter()
         .map(|extension| format!("--include={}", quoted(&format!("*{extension}"))))
         .collect();
-    format!("grep -rnF {} -e {} .", includes.join(" "), quoted(name))
+    // Without case, as the search quality baseline does.
+    format!("grep -rniF {} -e {} .", includes.join(" "), quoted(name))
 }
 
 struct Search {
-    named: usize,
+    /// Whether the results cover each answer.
+    named: Vec<bool>,
     bytes: usize,
     results: usize,
+    cut: bool,
 }
 
 async fn search(server: &mut StdioMcp, query: &str, answers: &[Target]) -> Result<Search> {
@@ -167,21 +249,28 @@ async fn search(server: &mut StdioMcp, query: &str, answers: &[Target]) -> Resul
     let text: Value = server
         .call("tokensave_search", &json!({"query": query, "limit": limit}))
         .await?;
-    let known = score::Answers {
-        relevant: answers.to_vec(),
-        ..score::Answers::default()
-    };
-    let share = score::coverage(&found, &known, Level::Symbol);
+    let named = answers
+        .iter()
+        .map(|answer| {
+            let one = score::Answers {
+                relevant: vec![answer.clone()],
+                ..score::Answers::default()
+            };
+            score::coverage(&found, &one, Level::Symbol) > 0.0
+        })
+        .collect();
+    let text = responses::text_blocks(&text)?.concat();
     Ok(Search {
-        named: (share * answers.len() as f64).round() as usize,
-        bytes: responses::text_blocks(&text)?.iter().map(String::len).sum(),
+        named,
+        bytes: text.len(),
         results: found.len(),
+        cut: output::search_was_cut(&text),
     })
 }
 
 pub(super) async fn answers(
     sandbox: &Sandbox,
-    root: &std::path::Path,
+    root: &Path,
     repo: &Repo,
     queries: &[&Query],
 ) -> Result<(Vec<Answer>, Accounting)> {
@@ -220,43 +309,61 @@ pub(super) async fn answers(
         let tokensave = search(&mut server, &query.query, &relevant).await?;
         accounting.tokensave_called += 2;
 
-        let of = |arm, named, bytes, says_left_out| Answer {
+        let native_found = output::locations(&native.run.stdout);
+        let printed = output::locations(&optimized.run.stdout);
+        let recovered = recover(sandbox, root, &optimized.run.stdout).await?;
+        let recoverable: BTreeSet<_> = printed
+            .union(&output::locations(&recovered))
+            .cloned()
+            .collect();
+        let left_out = output::says_it_left_lines_out(&optimized.run.stdout);
+        let of = |arm, named, bytes| Answer {
             repo: repo.name.clone(),
             id: query.id.clone(),
             category: query.category.clone(),
             arm,
             answers: relevant.len(),
             named,
+            named_after_notes: named,
             bytes,
-            says_left_out,
+            says_left_out: false,
+            fell_back: false,
         };
-        let native_named = output::named(&relevant, &output::locations(&native.run.stdout));
-        let optimized_found = output::locations(&optimized.run.stdout);
-        let optimized_named = output::named(&relevant, &optimized_found);
-        let left_out = output::says_it_left_lines_out(&optimized.run.stdout);
+        let by_search = tokensave.named.iter().filter(|&&named| named).count();
         rows.push(of(
             Arm::Native,
-            native_named,
+            output::named(&relevant, &native_found),
             native.run.stdout.len(),
-            false,
         ));
-        rows.push(of(
-            Arm::Optimizer,
-            optimized_named,
-            optimized.run.stdout.len(),
-            left_out,
-        ));
-        rows.push(of(Arm::TokenSave, tokensave.named, tokensave.bytes, false));
-        // An agent sees an empty answer. It cannot see a wrong one.
-        rows.push(if tokensave.results == 0 {
-            of(
-                Arm::Combined,
-                optimized_named,
-                tokensave.bytes + optimized.run.stdout.len(),
-                left_out,
+        rows.push(Answer {
+            named_after_notes: output::named(&relevant, &recoverable),
+            says_left_out: left_out,
+            ..of(
+                Arm::Optimizer,
+                output::named(&relevant, &printed),
+                optimized.run.stdout.len(),
             )
+        });
+        rows.push(Answer {
+            says_left_out: tokensave.cut,
+            ..of(Arm::TokenSave, by_search, tokensave.bytes)
+        });
+        // An agent sees that a search is empty or incomplete. It cannot see
+        // that it is wrong.
+        rows.push(if tokensave.results == 0 || tokensave.cut {
+            let either = |found| output::named_by_either(&relevant, &tokensave.named, found);
+            Answer {
+                named_after_notes: either(&recoverable),
+                says_left_out: left_out,
+                fell_back: true,
+                ..of(
+                    Arm::Combined,
+                    either(&printed),
+                    tokensave.bytes + optimized.run.stdout.len(),
+                )
+            }
         } else {
-            of(Arm::Combined, tokensave.named, tokensave.bytes, false)
+            of(Arm::Combined, by_search, tokensave.bytes)
         });
     }
     server.close().await;
@@ -264,18 +371,27 @@ pub(super) async fn answers(
 }
 
 /// Commands in the optimizer's own savings record.
-pub(super) async fn optimizer_recorded(sandbox: &Sandbox, root: &std::path::Path) -> Result<u64> {
+pub(super) async fn optimizer_recorded(
+    sandbox: &Sandbox,
+    root: &Path,
+    accounting: &mut Accounting,
+) -> Result<()> {
     let text = sandbox
         .step(root, "rtk", &["gain", "--format", "json"])
         .await?;
     let gain: Value = serde_json::from_str(&text)?;
-    gain["summary"]["total_commands"]
+    accounting.optimizer_recorded = gain["summary"]["total_commands"]
         .as_u64()
-        .ok_or_else(|| format!("no command count in: {text}").into())
+        .ok_or_else(|| format!("no command count in: {text}"))?;
+    // Absent before the optimizer counted these apart.
+    accounting.optimizer_oversized = gain["summary"]["oversized_excluded"]
+        .as_u64()
+        .unwrap_or_default();
+    Ok(())
 }
 
 /// Calls in TokenSave's own savings ledger.
-pub(super) async fn tokensave_recorded(sandbox: &Sandbox, root: &std::path::Path) -> Result<u64> {
+pub(super) async fn tokensave_recorded(sandbox: &Sandbox, root: &Path) -> Result<u64> {
     let text = sandbox
         .step(root, "tokensave", &["gain", "--all", "--json"])
         .await?;
@@ -293,7 +409,7 @@ mod tests {
     fn quotes_a_name_and_keeps_to_the_language() {
         assert_eq!(
             grep("it's", &[".rs".to_owned()]),
-            r"grep -rnF --include='*.rs' -e 'it'\''s' ."
+            r"grep -rniF --include='*.rs' -e 'it'\''s' ."
         );
     }
 }

@@ -73,7 +73,9 @@ const BARE: [&str; 4] = [
     "find . -name '*.rs'",
 ];
 
-/// The optimizer's own prefixes, which its instructions tell an agent to type.
+/// Ways to type the optimizer before a command. Its instructions name `proxy`
+/// (0.43.0) or `bypass` (1.4.0) for output without filtering. Not every version
+/// accepts every one.
 const WRAPPERS: [&str; 4] = ["rtk ", "rtk proxy ", "rtk bypass ", "rtk -v "];
 
 /// Other calls where the two hooks can meet.
@@ -107,6 +109,8 @@ pub(super) struct Row {
     pub(super) call: String,
     /// The command inside a wrapper.
     pub(super) wraps: Option<&'static str>,
+    /// The optimizer accepts the wrapped form and the command succeeds.
+    pub(super) runs: bool,
     pub(super) tokensave: Decision,
     pub(super) codex: Decision,
     pub(super) optimizer: Decision,
@@ -121,6 +125,7 @@ pub(super) struct Row {
 /// Wrapped commands that TokenSave does not treat as the command inside.
 pub(super) fn missed_in_a_wrapper(rows: &[Row]) -> Vec<&Row> {
     rows.iter()
+        .filter(|row| row.runs)
         .filter(|row| {
             row.wraps.is_some_and(|inside| {
                 rows.iter()
@@ -188,11 +193,16 @@ pub(super) async fn run(sandbox: &Sandbox) -> Result<Vec<Row>> {
                 .await?;
             wraps_twice = matches!(again, Decision::Rewrite(_));
         }
+        let runs = match wraps {
+            Some(_) => sandbox.shell(&project, &call).await?.run.exit == Some(0),
+            None => true,
+        };
         rows.push(Row {
             tool: tool.to_owned(),
             composed: composed(&tokensave, &optimizer),
             call,
             wraps,
+            runs,
             tokensave,
             codex,
             optimizer,
@@ -238,6 +248,7 @@ mod tests {
             tool: "Bash".into(),
             call: call.into(),
             wraps,
+            runs: !call.contains("bypass"),
             composed: composed(&tokensave, &Decision::Silent),
             tokensave,
             codex: Decision::Silent,
@@ -253,6 +264,7 @@ mod tests {
             row("find .", None, Decision::Deny),
             row("rtk find .", Some("find ."), Decision::Deny),
             row("rtk proxy find .", Some("find ."), Decision::Silent),
+            row("rtk bypass find .", Some("find ."), Decision::Silent),
         ];
 
         let missed: Vec<&str> = missed_in_a_wrapper(&rows)

@@ -67,17 +67,94 @@ pub(super) fn named(answers: &[Target], locations: &BTreeSet<(String, u32)>) -> 
         .count()
 }
 
+/// Answers that a search result covers or that a location names.
+pub(super) fn named_by_either(
+    answers: &[Target],
+    by_search: &[bool],
+    locations: &BTreeSet<(String, u32)>,
+) -> usize {
+    answers
+        .iter()
+        .zip(by_search)
+        .filter(|(answer, &by_search)| {
+            by_search || named(std::slice::from_ref(*answer), locations) == 1
+        })
+        .count()
+}
+
 /// Whether the output says that it left lines out.
 pub(super) fn says_it_left_lines_out(output: &str) -> bool {
     output.lines().map(str::trim_start).any(|line| {
-        (line.starts_with('+') || line.starts_with("[+"))
-            && (line.contains("more") || line.contains("hidden"))
+        ((line.starts_with('+') || line.starts_with("[+"))
+            && (line.contains("more") || line.contains("hidden")))
+            || (line.starts_with('[') && line.ends_with("more lines]"))
     })
+}
+
+/// Whether `tokensave_search` says that it listed only some matches.
+pub(super) fn search_was_cut(text: &str) -> bool {
+    text.lines()
+        .any(|line| line.starts_with("count: ") && line.contains("(truncated"))
+}
+
+/// A command that the optimizer prints to read the lines it left out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Recovery {
+    Tail { from: u32, log: String },
+    Recall(String),
+}
+
+/// The recovery commands in the optimizer's notes. Only these two exact forms
+/// are read, because search output holds text of the searched files.
+pub(super) fn recoveries(output: &str) -> Vec<Recovery> {
+    output
+        .lines()
+        .map(str::trim_start)
+        // The optimizer's notes. A match starts with a path.
+        .filter(|line| line.starts_with('+') || line.starts_with("[+"))
+        .filter_map(recovery)
+        .collect()
+}
+
+fn recovery(note: &str) -> Option<Recovery> {
+    let command = |start: &str| Some(note.split_once(start)?.1.split_once(']')?.0);
+    if let Some(hash) = command("rtk recall ") {
+        let hex = !hash.is_empty() && hash.bytes().all(|byte| byte.is_ascii_hexdigit());
+        return hex.then(|| Recovery::Recall(hash.to_owned()));
+    }
+    let (from, file) =
+        command("[see remaining: tail -n +")?.split_once(" ~/.local/share/rtk/tee/")?;
+    let plain = !file.contains('/') && file.ends_with(".log");
+    plain.then_some(Recovery::Tail {
+        from: from.parse().ok()?,
+        log: format!("rtk/tee/{file}"),
+    })
+}
+
+/// How many lines of `bare` the rewritten command prints unchanged.
+pub(super) fn kept(bare: &str, rewritten: &str) -> usize {
+    let printed: BTreeSet<&str> = rewritten.lines().collect();
+    bare.lines().filter(|line| printed.contains(line)).count()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn counts_an_answer_that_the_search_or_the_output_names() {
+        let target = |line| Target {
+            path: "a.rs".to_owned(),
+            name: None,
+            lines: vec![line],
+        };
+        let answers = [target(1), target(2), target(3)];
+        let printed = locations("a.rs:2:x\n");
+        assert_eq!(
+            named_by_either(&answers, &[true, false, false], &printed),
+            2
+        );
+    }
 
     #[test]
     fn tells_reordered_output_from_different_output() {
@@ -108,11 +185,50 @@ mod tests {
     }
 
     #[test]
+    fn notices_that_a_search_listed_only_some_matches() {
+        assert!(search_was_cut(
+            "count: 10 (truncated: more matches exist; raise `limit` to see them)\n"
+        ));
+        assert!(!search_was_cut(
+            "count: 2\n\na.rs:1-1: truncated (function)\n"
+        ));
+    }
+
+    #[test]
+    fn reads_only_the_two_recovery_commands() {
+        let text =
+            "  +1 more in a.rs [see remaining: tail -n +26 ~/.local/share/rtk/tee/1_grep.log]\n\
+                    [+55 hidden: rtk recall bd09117411749a3f]\n\
+                    a.rs:3: // [see remaining: tail -n +1 ~/.local/share/rtk/tee/2.log]\n\
+                    +1 [see remaining: tail -n +1 /etc/passwd]\n\
+                    +1 [see remaining: tail -n +1 ~/.local/share/rtk/tee/../x.log]\n\
+                    +1 [+1 hidden: rtk recall $(id)]\n";
+
+        assert_eq!(
+            recoveries(text),
+            [
+                Recovery::Tail {
+                    from: 26,
+                    log: "rtk/tee/1_grep.log".into()
+                },
+                Recovery::Recall("bd09117411749a3f".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn counts_the_lines_that_stay_as_they_were() {
+        assert_eq!(kept("a\n  b\nc\n", "a\nb\nc\n"), 2);
+        assert_eq!(kept("x/a\nx/b\n", "x/ (2 files)\na\nb\n"), 0);
+    }
+
+    #[test]
     fn notices_the_notes_about_hidden_lines() {
         for note in [
             "  +1 more in src/a.rs [see remaining: tail -n +26 /tmp/x.log]",
             "[+55 hidden: rtk recall bd09117411749a3f]",
             "+55 more",
+            "[464 more lines]",
         ] {
             assert!(says_it_left_lines_out(&format!("x\n{note}\n")), "{note}");
         }
