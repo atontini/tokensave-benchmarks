@@ -60,10 +60,10 @@
     {
       "task": "helix-home-path-callers",
       "model": "claude-sonnet-5-6",
-      "trials": 40,
-      "log_cost_deviation": 0.18309138168084302,
+      "trials": 60,
+      "log_cost_deviation": 0.16524011670589664,
       "pairs": 20,
-      "cost_ratio": 1.1852002852133332
+      "cost_ratio": 1.165727683892843
     },
     {
       "task": "helix-short-hex",
