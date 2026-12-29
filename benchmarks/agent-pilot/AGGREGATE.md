@@ -61,6 +61,7 @@ second result depends on single tasks, and neither shows a saving for coding wor
   rc.9 and 16 of 30 with native tools.
 - **A caller search in TypeScript favoured TokenSave.** In a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
   function drawn at random, TokenSave cost 63% less, and 20 of 20 answers were correct, against 9 of 20 with native tools.
+  All 11 wrong answers missed the same call.
 - **No saving is shown for a refactoring.** In a [refactoring in Helix](results/2026-12-28-helix-terminal-config-rc9), also planned as a
   separate test, the cost ratio is 1.01 (0.90 to 1.12), with 14 of 20 passes against 17 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.

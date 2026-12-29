@@ -24,6 +24,9 @@ criterion for a cost saving is met, and the difference in correct answers is cle
 The ratios are geometric means with a 95% t interval on their logarithms, over all 20 pairs.
 [`RESULTS.md`](../../RESULTS.md) counts only the pairs in which both answers passed for the times.
 
+**The saving does not come from the wrong native answers.** The cost ratio is 0.26 (0.19 to 0.35) in the 9 pairs in which both
+answers were correct, and 0.49 (0.30 to 0.79) in the other 11. This split was not planned.
+
 | | Native tools | TokenSave and rules |
 |---|---:|---:|
 | Passed | 9 of 20 | 20 of 20 |
@@ -57,24 +60,32 @@ hold no search text, but they hold the size of each result. After the run, searc
 | `cloneJSON` | 3,233 bytes | yes |
 
 - **10 of the 11 wrong trials** have a result with one of the four sizes that leave the line out.
-- **3 of the 9 correct trials** have one too. These agents found the line in another way.
-- A matching size does not prove that the search was the same, but four exact matches are unlikely to be chance.
+- **3 of the 9 correct trials** have one too.
+- **7 of the 9 correct trials read the whole file** `transform.ts` (25,543 bytes), and one has a result with the size of the plain
+  `cloneJSON` search. None of the wrong trials has either. So a more careful agent avoids the mistake without TokenSave.
+- A matching size does not prove that the search was the same, but four exact matches are unlikely to be chance. All of this was
+  looked at after the results were known.
 
-**The code graph resolves the call by its meaning, not by its text.** All 20 agents with TokenSave asked for the callers, and
+**The code graph recognises the call from the structure of the code,** so the type argument does not matter. All 20 agents with TokenSave asked for the callers, and
 `tokensave_callers` returns all six functions.
 
-## What was expected, and what was not
+## What was known and expected before the run
 
-- **Expected:** a lower cost, but a smaller saving than in earlier caller searches, because a text search finds the function at
-  once. The saving lies within the range of the earlier ones (cost ratios of 0.28 to 0.63).
-- **Wrong:** the plan expected nearly all answers to be correct in both setups, so that the run would say little about
-  correctness. That a text search for the calls misses one was not noticed before the run.
+- **Known, in favour of TokenSave:** `tokensave_callers` returns all six callers. So its half of the result was partly known.
+- **Known, against TokenSave:** the function was missing in three of six searches, and `tokensave_context` led to a similar function
+  first, `deepCopyElement`.
+- **The task was not changed because of this.** The function was drawn, and the task written, before TokenSave was tried on it.
+- **Expected, and right:** a lower cost with TokenSave.
+- **Expected, and wrong:** a smaller saving than in earlier caller searches. It lies in the middle of their range (cost ratios of
+  0.28 to 0.63).
+- **Expected, and wrong:** nearly all answers correct in both setups. That a text search for the calls misses one was not noticed
+  before the run.
 
 ## Limits
 
 - One question, one repository, one model and one agent.
 - **The difference in correct answers depends on one line.** Without that type argument, native tools would probably have found
-  all callers more often. Such calls are normal in TypeScript, but how common they are was not measured.
+  all callers more often. Such calls are not unusual in TypeScript, but how common they are was not measured.
 - The function was drawn at random from 65 candidates, but the criteria leave out indirect uses, where a code graph can fail.
 - A [caller search in Go](../2026-12-28-gh-clone-address-callers-core-15a4b6d) showed the opposite weakness: there, TokenSave's search led agents to
   a similar function. The two tasks are not pooled.
