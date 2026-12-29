@@ -55,8 +55,8 @@ second result depends on single tasks, and neither shows a saving for coding wor
   whatever the result was. A small earlier run and the calibration had already pointed to a lower cost.
 - **Real work has other shares.** Each task counts once here. A mix with more caller searches saves more, and one
   with none saves less.
-- **A later task gave mixed results.** In a [caller search in Go](results/2026-12-28-gh-clone-address-callers-rc9), planned as
-  a separate test, TokenSave cost 72% less, but only 6 of 20 answers were correct, against 13 of 20 with native tools.
+- **A later task gave mixed results.** With Haiku 4.5, in a [caller search in Go](results/2026-12-28-gh-clone-address-callers-rc9)
+  planned as a separate test, TokenSave cost 72% less, but only 6 of 20 answers were correct, against 13 of 20 with native tools.
   A [second run](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) does not confirm the difference: 14 of 30 with
   rc.9 and 16 of 30 with native tools.
 - **A caller search in TypeScript depended on the model.** With Haiku 4.5, in a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
@@ -66,10 +66,11 @@ second result depends on single tasks, and neither shows a saving for coding wor
 - **No saving is shown for a refactoring.** In a [refactoring in Helix](results/2026-12-28-helix-terminal-config-rc9), also planned as a
   separate test, the cost ratio is 1.01 (0.90 to 1.12), with 14 of 20 passes against 17 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
-- **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only four tasks with this comparison. The caller search in
+- **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only five tasks with this comparison. The caller search in
   Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
   [`worktree-config`](results/2026-12-28-worktree-config-sonnet-rc9), which gave a clear saving with Haiku, shows none
-  with Sonnet and rc.9 (0.93, 0.82 to 1.06). The caller search in TypeScript was dearer (see above).
+  with Sonnet and rc.9 (0.93, 0.82 to 1.06). The caller search in TypeScript was dearer (see above),
+  and so was the [one in Go](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) (1.13, 1.02 to 1.26). So no general saving is shown for Sonnet.
 - **Missing from #107:** writing tests and reviews, languages other than Rust, Go and TypeScript, and the other configurations, such as
   a connected but unused TokenSave. For that one see the
   [separate run](results/2026-12-27-connected-unused-rc9).

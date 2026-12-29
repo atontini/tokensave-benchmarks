@@ -10,6 +10,8 @@ An answer passes only if it names exactly these ten.
 
 > **Later run:** a [second run with 30 repetitions](../2026-12-28-gh-clone-address-callers-core-15a4b6d) confirms the lower
 > cost, but not the lower number of correct answers (14 of 30, against 16 of 30 with native tools).
+> With the stronger model [Sonnet 5.6](../2026-12-29-gh-clone-address-callers-sonnet-rc9), TokenSave cost 13% more, and all answers were correct in both
+> setups.
 
 ## Result
 

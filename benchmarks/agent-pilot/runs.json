@@ -441,5 +441,13 @@
   {
     "file": "results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9/trials.jsonl",
     "kind": "main"
+  },
+  {
+    "file": "results/2026-12-29-gh-clone-address-callers-sonnet-rc9/calibration.jsonl",
+    "kind": "calibration"
+  },
+  {
+    "file": "results/2026-12-29-gh-clone-address-callers-sonnet-rc9/trials.jsonl",
+    "kind": "main"
   }
 ]
