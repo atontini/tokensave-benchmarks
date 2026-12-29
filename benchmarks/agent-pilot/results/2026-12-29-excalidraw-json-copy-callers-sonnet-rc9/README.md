@@ -21,6 +21,9 @@ cost is met.
 
 The ratios are geometric means with a 95% t interval on their logarithms, over all 20 pairs.
 
+**Agents were faster with TokenSave:** 18% less time, or 7% less with the time for the index. The times are less reliable than the
+costs, because a review ran on the computer during the first minutes.
+
 | | Native tools | TokenSave and rules |
 |---|---:|---:|
 | Passed | 20 of 20 | 20 of 20 |
@@ -44,25 +47,31 @@ All of this was looked at after the results were known.
   plain name `cloneJSON`. That search lists the call with a type argument, which `cloneJSON(` leaves out.
 - **Sonnet needed little text.** Native trials received 8 KB of tool results on average. Native Haiku received 93 KB, because it read
   whole files.
-- **TokenSave returned more text than that.** Its results come to 19 KB for each trial on average, and `tokensave_callers` makes up
+- **TokenSave starts with more context.** At the first model call, before any search, it has 9,502 tokens, against 5,563 with native
+  tools. The tool descriptions and the rules are the likely source of these 3,939 tokens. They are sent again with every
+  call, partly from the cache, which is cheaper.
+- **TokenSave returned more text than native tools.** Its results come to 19 KB for each trial on average, and `tokensave_callers` makes up
   12 KB of them.
 
-**One answer of `tokensave_callers` has 14,040 bytes for 16 callers.** The same call on the same revision gives a text of this size
+**In 15 of 18 calls, the answer of `tokensave_callers` has 14,040 bytes for 16 callers.** The other three have 10,719 bytes. The same call on the same revision gives a text of this size
 outside the benchmark:
 
 | The same 16 callers | Size |
 |---|---:|
 | As returned: indented JSON with 15 fields for each caller | 14,040 bytes |
 | The same JSON without indentation | 7,911 bytes |
-| One line for each caller, with file, lines and name | 1,150 bytes |
+| One line for each caller, with file, call lines and name | 1,150 bytes |
 
 - Ten of the 16 callers are in test code, which the question excludes.
 - [`tokensave-mcp` #58](https://github.com/tokensave-dev/tokensave-mcp/issues/58) already proposes shorter answers.
-- Whether shorter answers would remove the higher cost was not tested. The tool descriptions and the rules also add tokens.
+- **This answer cannot be the only reason.** Two agents did not call `tokensave_callers`, and their trials still cost 8% and 37% more
+  than their native partners. Two trials show little more than that.
+- Whether shorter answers or fewer tool descriptions would remove the higher cost was not tested.
 
 ## What this means
 
-- **The saving with Haiku does not carry over to a stronger model on this task.** A model that searches precisely leaves little to save.
+- **The saving with Haiku does not carry over to a stronger model on this task.** This fits the idea that
+  a model that searches precisely leaves little to save.
 - **It fits the earlier runs with Sonnet only in part.** The [Helix caller search](../2026-12-27-helix-sonnet-isolated-rc8) cost 37% less with TokenSave,
   [`worktree-config`](../2026-12-28-worktree-config-sonnet-rc9) showed no difference, and [`helix-short-hex`](../2026-12-27-helix-short-hex-sonnet-isolated-rc8) cost 14% more.
 - **The expectation in the plan was wrong.** It expected a lower cost with TokenSave, only a smaller saving than with Haiku.

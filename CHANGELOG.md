@@ -195,8 +195,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 ### Added
 
 - **The TypeScript task with Sonnet 5.6 shows a higher cost.** In `excalidraw-json-copy-callers`, 20 pairs with 8.0.0-rc.9, TokenSave with its rules
-  cost 35% more (ratio 1.35, 95% interval 1.25 to 1.45), and all 40 answers were correct. One answer of
-  `tokensave_callers` has 14,040 bytes for 16 callers (Refs #107).
+  cost 35% more (ratio 1.35, 95% interval 1.25 to 1.45), and all 40 answers were correct. TokenSave
+  starts with 3,939 more tokens of context, and most answers of `tokensave_callers` have 14,040 bytes for 16 callers
+  (Refs #107).
 - **First agent run in TypeScript.** `excalidraw-json-copy-callers`, 20 pairs with Haiku 4.5 and 8.0.0-rc.9: TokenSave with its rules cost
   63% less (ratio 0.37, 95% interval 0.27 to 0.50), and 20 of 20 answers were correct, against 9 of 20 with native tools
   (p 0.001). All wrong answers missed one call with a type argument, which a text search for the name and a parenthesis

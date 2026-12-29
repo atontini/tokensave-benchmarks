@@ -7,6 +7,9 @@ The task is `excalidraw-json-copy-callers`, in the whiteboard application Excali
 copies a value through JSON. The agent has to find it and then the six functions that call it. An answer passes only if it
 names exactly these six. The [main README](../../../../README.md) describes the draw.
 
+> **Later run:** with the stronger model [Sonnet 5.6](../2026-12-29-excalidraw-json-copy-callers-sonnet-rc9), TokenSave cost 35% more in the
+> same task, and all answers were correct in both setups.
+
 ## Result
 
 **TokenSave with its rules cost 63% less, and all of its 20 answers were correct. With native tools, 9 of 20 were.** The planned

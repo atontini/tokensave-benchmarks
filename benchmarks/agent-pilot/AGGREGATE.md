@@ -59,7 +59,7 @@ second result depends on single tasks, and neither shows a saving for coding wor
   a separate test, TokenSave cost 72% less, but only 6 of 20 answers were correct, against 13 of 20 with native tools.
   A [second run](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) does not confirm the difference: 14 of 30 with
   rc.9 and 16 of 30 with native tools.
-- **A caller search in TypeScript favoured TokenSave.** In a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
+- **A caller search in TypeScript depended on the model.** With Haiku 4.5, in a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
   function drawn at random, TokenSave cost 63% less, and 20 of 20 answers were correct, against 9 of 20 with native tools.
   All 11 wrong answers missed the same call. **With Sonnet 5.6, the same task [cost 35% more](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9)
   with TokenSave** (1.35, 1.25 to 1.45), and all answers were correct in both setups.
