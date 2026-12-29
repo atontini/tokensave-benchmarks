@@ -59,7 +59,10 @@ pub(super) struct Cost {
     pub(super) unstable: usize,
     pub(super) latency_p50_ms: f64,
     pub(super) latency_p95_ms: f64,
+    /// Mean size of the responses, or of what the commands printed.
     pub(super) mean_bytes: f64,
+    /// For the native search, the lines that make its results only.
+    pub(super) mean_kept_bytes: f64,
     /// Bytes divided by four. Not measured with a tokenizer.
     pub(super) mean_estimated_tokens: f64,
 }
@@ -130,6 +133,7 @@ pub(super) fn summarize(measurements: &[Measurement]) -> Summary {
             latency_p50_ms: percentile(&latencies, 50.0),
             latency_p95_ms: percentile(&latencies, 95.0),
             mean_bytes,
+            mean_kept_bytes: mean(done.iter().map(|m| m.kept_bytes as f64)),
             mean_estimated_tokens: mean_bytes / BYTES_PER_TOKEN,
         });
         let unanswerable: Vec<&&Measurement> = done
@@ -187,13 +191,16 @@ pub(super) fn sha256(text: &str) -> String {
 
 pub(super) fn disclosures() -> Vec<String> {
     [
-        "Answers come from Universal Ctags definitions, a text scan and reading the pinned source, never from TokenSave.",
-        "Exact, partial, qualified and scoped queries have answers that a definition search finds by construction. They check that TokenSave does not lose what grep finds, and cannot show it finding more.",
-        "The native baseline greps the source files of the repository's language: definitions of the name, then names containing it, then any mention. It is told when a name is a fragment and which type a qualified name belongs to. For a description it ranks files by the words of the query in their text and path, weighting rare words more, and only the ten best are counted in its size.",
-        "The native baseline was made stronger in those three ways after a trial run on one repository and before the full run.",
+        "Answers come from Universal Ctags definitions, a text scan and reading the pinned source, never from TokenSave. After the first run an independent review found wrong and missing answers. They were corrected against the source, and the history of the query file shows each change.",
+        "Most exact, partial, qualified and scoped answers are definitions that a text search for definitions finds, so these categories mostly show what TokenSave loses against grep, not what it gains.",
+        "The native baseline greps the source files of the repository's language: definitions of the name, then names containing it, then any mention. It is told when a name is a fragment and which type a qualified name belongs to. For a description it ranks files by the words of the query in their text and path, weighting rare words more. It is made stronger than plain grep: the filtering and ranking happen outside the commands.",
+        "The native baseline was made stronger after a trial run on one repository and after the review.",
+        "Mean bytes is the size of each response, or of everything the native commands printed. Kept bytes is, for the native search, only the lines that make its results: what one command that filtered and ranked by itself would print. An agent's real cost for it is between the two.",
         "Native results are locations. The reading that an agent does afterwards is not counted for any tool.",
-        "File level counts each file once. Definition level needs the name and the line of the definition.",
-        "tokensave_context ranks its entry points only. Its related symbols are grouped by file in path order and leave out test files, so they count for coverage and not for rank.",
+        "File level counts each file once. tokensave_search returns ten symbols, which often name fewer than ten files, while the native search returns ten files. The native search looks only at files of the repository's language; TokenSave also returns documentation and configuration files.",
+        "Definition level needs the name and the line of the definition. Where a tool reports only a first line, the definition can be up to 20 lines below it.",
+        "tokensave_context ranks its entry points only, at most three with its defaults, so its recall at 5 and 10 cannot exceed what three results can hold. Its related symbols are grouped by file in path order and leave out test files, so they count for coverage and not for rank.",
+        "tokensave_search is ranked from its JSON form and sized in its default text form.",
         "Token counts are estimated as bytes divided by four. No tokenizer or model was used.",
         "Latency of TokenSave is one MCP call to a running server. Latency of the native search starts new git processes.",
     ]
@@ -270,12 +277,12 @@ pub(super) fn markdown(
     }
     out.push_str(
         "\n## Cost\n\n| Tool | Calls | Failed | Unstable | p50 ms | p95 ms | Mean bytes \
-         | Estimated tokens |\n|---|--:|--:|--:|--:|--:|--:|--:|\n",
+         | Estimated tokens | Kept bytes |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|\n",
     );
     for row in &summary.cost {
         let _ = writeln!(
             out,
-            "| {} | {} | {} | {} | {:.1} | {:.1} | {:.0} | {:.0} |",
+            "| {} | {} | {} | {} | {:.1} | {:.1} | {:.0} | {:.0} | {:.0} |",
             name(row.tool),
             row.queries,
             row.failed,
@@ -283,7 +290,8 @@ pub(super) fn markdown(
             row.latency_p50_ms,
             row.latency_p95_ms,
             row.mean_bytes,
-            row.mean_estimated_tokens
+            row.mean_estimated_tokens,
+            row.mean_kept_bytes
         );
     }
     let wrappers: Vec<&Ranking> = summary
@@ -357,6 +365,7 @@ mod tests {
             results: 3,
             top_results: Vec::new(),
             bytes: 40,
+            kept_bytes: 20,
             latency_ms: 2.0,
             unstable: false,
             error: None,
@@ -401,5 +410,6 @@ mod tests {
         assert_eq!((cost.queries, cost.failed), (5, 1));
         assert!((cost.latency_p50_ms - 2.0).abs() < 1e-9);
         assert!((cost.mean_estimated_tokens - 10.0).abs() < 1e-9);
+        assert!((cost.mean_kept_bytes - 20.0).abs() < 1e-9);
     }
 }

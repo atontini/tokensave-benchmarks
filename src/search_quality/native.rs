@@ -16,7 +16,11 @@ use crate::process;
 #[derive(Debug, Default)]
 pub(super) struct Native {
     pub(super) results: Vec<Found>,
+    /// Size of what the commands printed.
     pub(super) bytes: usize,
+    /// Size of the lines that make the results, which a single command that
+    /// filtered and ranked by itself would print.
+    pub(super) kept_bytes: usize,
 }
 
 /// Where to search.
@@ -44,6 +48,7 @@ pub(super) struct Lookup {
 pub(super) async fn identifier(checkout: &Checkout<'_>, lookup: &Lookup) -> Result<Native, String> {
     let name = lookup.name.as_str();
     let output = grep(checkout, &["-n"], name).await?;
+    let printed = output.len();
     let lines: Vec<(Found, &str)> = output
         .lines()
         .filter_map(|row| mention(checkout, row))
@@ -70,37 +75,47 @@ pub(super) async fn identifier(checkout: &Checkout<'_>, lookup: &Lookup) -> Resu
     if chosen.is_empty() {
         chosen = lines.iter().collect();
     }
-    let mut bytes: usize = chosen.iter().map(|line| line.1.len() + 1).sum();
+    let mut bytes = printed;
+    let mut kept_bytes = chosen.iter().map(|line| line.1.len() + 1).sum();
     if let Some(owner) = &lookup.owner {
-        let (files, size) = defining_files(checkout, owner).await?;
-        chosen.sort_by_key(|line| !files.contains(&line.0.path));
-        bytes += size;
+        let owners = defining_files(checkout, owner).await?;
+        chosen.sort_by_key(|line| !owners.files.contains(&line.0.path));
+        bytes += owners.bytes;
+        kept_bytes += owners.kept_bytes;
     }
     Ok(Native {
         bytes,
+        kept_bytes,
         results: chosen.iter().map(|line| line.0.clone()).collect(),
     })
 }
 
-/// The files that define a type or class, and the size of the lines that say so.
-async fn defining_files(
-    checkout: &Checkout<'_>,
-    owner: &str,
-) -> Result<(BTreeSet<String>, usize), String> {
-    let mut files = BTreeSet::new();
-    let mut bytes = 0;
-    for row in grep(checkout, &["-n"], owner).await?.lines() {
+/// The files that define a type or class.
+#[derive(Default)]
+struct Owners {
+    files: BTreeSet<String>,
+    bytes: usize,
+    kept_bytes: usize,
+}
+
+async fn defining_files(checkout: &Checkout<'_>, owner: &str) -> Result<Owners, String> {
+    let output = grep(checkout, &["-n"], owner).await?;
+    let mut owners = Owners {
+        bytes: output.len(),
+        ..Owners::default()
+    };
+    for row in output.lines() {
         let Some((found, _)) = mention(checkout, row) else {
             continue;
         };
         let text = row.splitn(3, ':').nth(2).unwrap_or_default().trim_start();
         let implements = text.starts_with("impl") && text.contains(owner);
         if found.name.as_deref() == Some(owner) || implements {
-            bytes += row.len() + 1;
-            files.insert(found.path);
+            owners.kept_bytes += row.len() + 1;
+            owners.files.insert(found.path);
         }
     }
-    Ok((files, bytes))
+    Ok(owners)
 }
 
 /// One `path:line:text` row, with the name that the line defines.
@@ -140,6 +155,7 @@ pub(super) async fn words(checkout: &Checkout<'_>, query: &str) -> Result<Native
         .map(|path| (path, path.to_lowercase().replace(['_', '-'], "")))
         .collect();
     let mut files: BTreeMap<String, FileMatch> = BTreeMap::new();
+    let mut bytes = 0;
     for word in keywords(query) {
         let rows = grep(checkout, &["-c"], &word).await?;
         let in_text: Vec<(&str, u64)> = rows
@@ -153,6 +169,7 @@ pub(super) async fn words(checkout: &Checkout<'_>, query: &str) -> Result<Native
             .filter(|(_, plain)| plain.contains(word.as_str()))
             .map(|(path, _)| *path)
             .collect();
+        bytes += rows.len() + in_path.iter().map(|path| path.len() + 1).sum::<usize>();
         let containing: BTreeSet<&str> = in_text
             .iter()
             .map(|(path, _)| *path)
@@ -180,7 +197,8 @@ pub(super) async fn words(checkout: &Checkout<'_>, query: &str) -> Result<Native
     });
     ranked.truncate(CUT);
     Ok(Native {
-        bytes: ranked
+        bytes,
+        kept_bytes: ranked
             .iter()
             .map(|(path, file)| format!("{path}:{}\n", file.lines).len())
             .sum(),
@@ -305,13 +323,17 @@ fn defined_name<'a>(extension: &str, line: &'a str) -> Option<&'a str> {
                 ".go",
                 r"^(?:func\s+(?:\([^)]*\)\s*)?|type\s+|(?:const|var)\s+)([A-Za-z_]\w*)",
             ),
+            // A method of an interface: a result type follows the parameters.
+            (".go", r"^\t([A-Za-z_]\w*)\([^()]*\)\s+[\w*\[(]"),
         ]
         .into_iter()
         .filter_map(|(extension, pattern)| Some((extension, Regex::new(pattern).ok()?)))
         .collect()
     });
-    let (_, pattern) = PATTERNS.iter().find(|(known, _)| *known == extension)?;
-    Some(pattern.captures(line)?.get(1)?.as_str())
+    PATTERNS
+        .iter()
+        .filter(|(known, _)| *known == extension)
+        .find_map(|(_, pattern)| Some(pattern.captures(line)?.get(1)?.as_str()))
 }
 
 #[cfg(test)]
@@ -385,10 +407,23 @@ mod tests {
                 "Clone",
             ),
             (".go", "type Options struct {", "Options"),
+            (
+                ".go",
+                "\tGitProtocol(hostname string) ConfigEntry",
+                "GitProtocol",
+            ),
+            (
+                ".go",
+                "\tListRepos(context.Context) ([]*Repo, error)",
+                "ListRepos",
+            ),
         ] {
             assert_eq!(defined_name(extension, line), Some(name), "{line}");
         }
         assert_eq!(defined_name(".rs", "    run(1);"), None);
+        assert_eq!(defined_name(".go", "\tfmt.Println(name)"), None);
+        assert_eq!(defined_name(".go", "\trun(name) // done"), None);
+        assert_eq!(defined_name(".go", "\tif ready(name) {"), None);
         assert_eq!(defined_name(".ts", "  type Error,"), None);
     }
 
@@ -420,7 +455,13 @@ mod tests {
             .await
             .expect("search");
         assert_eq!(places(&exact), [place("src/a.rs", 2, "trim")]);
-        assert_eq!(exact.bytes, "src/a.rs:2:pub(crate) fn trim() {}\n".len());
+        let kept = "src/a.rs:2:pub(crate) fn trim() {}\n";
+        assert_eq!(exact.kept_bytes, kept.len());
+        // The command printed every line that mentions the name.
+        let printed = "src/a.rs:1:fn caller() { trim(); }\n\
+                       src/a.rs:2:pub(crate) fn trim() {}\n\
+                       src/b.rs:1:pub fn trim_prefix() {}\n";
+        assert_eq!(exact.bytes, printed.len());
 
         let partial = identifier(&checkout, &lookup("trim_pre"))
             .await
@@ -538,6 +579,7 @@ mod tests {
         };
 
         let ranked = words(&checkout, "line buffer trim").await.expect("search");
+        assert!(ranked.bytes > ranked.kept_bytes && ranked.kept_bytes > 0);
         let paths: Vec<&str> = ranked
             .results
             .iter()

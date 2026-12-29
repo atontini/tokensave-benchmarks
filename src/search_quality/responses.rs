@@ -81,7 +81,9 @@ pub(super) fn context(blocks: &[String]) -> Result<Context, String> {
             continue;
         };
         match section {
-            "### Entry Points" => context.entry_points.extend(entry_point(item)),
+            "### Entry Points" => context
+                .entry_points
+                .push(entry_point(item).ok_or_else(|| format!("unreadable entry point: {item}"))?),
             "### Related Symbols" => related(item, &mut context.related),
             _ => {}
         }
@@ -212,5 +214,7 @@ mod tests {
 
         assert_eq!(context(&[text.to_owned()]), Ok(Context::default()));
         assert!(context(&["index not found".to_owned()]).is_err());
+        let changed = "### Entry Points\n- alpha in src/a.rs\n";
+        assert!(context(&[changed.to_owned()]).is_err());
     }
 }

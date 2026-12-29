@@ -179,7 +179,10 @@ struct Measurement {
     /// All results, before any cut.
     results: usize,
     top_results: Vec<String>,
+    /// Size of the response, or of what the commands printed.
     bytes: usize,
+    /// For the native search, the size of the lines that make its results.
+    kept_bytes: usize,
     latency_ms: f64,
     /// Results differed between repetitions.
     unstable: bool,
@@ -194,16 +197,18 @@ struct Response {
     /// Further results without a rank.
     unranked: Vec<Found>,
     bytes: usize,
+    kept_bytes: usize,
 }
 
 fn measurement(tool: Tool, query: &Query, response: &Response) -> Result<Measurement> {
     let answers = query.answers()?;
-    let all: Vec<Found> = response
-        .ranked
-        .iter()
-        .chain(&response.unranked)
-        .cloned()
-        .collect();
+    // `tokensave_context` lists its entry points again as related symbols.
+    let mut all: Vec<Found> = Vec::new();
+    for result in response.ranked.iter().chain(&response.unranked) {
+        if !all.contains(result) {
+            all.push(result.clone());
+        }
+    }
     let has_names = !answers.relevant.iter().any(|target| target.name.is_none());
     let names_definitions = tool != Tool::Native || query.identifier().is_some();
     let scored = |level: Level| {
@@ -229,6 +234,7 @@ fn measurement(tool: Tool, query: &Query, response: &Response) -> Result<Measure
         results: all.len(),
         top_results: all.iter().take(REPORTED_RESULTS).map(describe).collect(),
         bytes: response.bytes,
+        kept_bytes: response.kept_bytes,
         latency_ms: 0.0,
         unstable: false,
         error: None,
@@ -241,6 +247,13 @@ fn describe(found: &Found) -> String {
         (Some(line), None) => format!("{}:{line}", found.path),
         _ => found.path.clone(),
     }
+}
+
+fn failure(tool: Tool, query: &Query, error: String) -> Result<Measurement> {
+    // It found nothing, and counts as that.
+    let mut failed = measurement(tool, query, &Response::default())?;
+    failed.error = Some(error);
+    Ok(failed)
 }
 
 /// Where one repository is indexed.
@@ -271,7 +284,8 @@ async fn call(
             Ok(Response {
                 ranked: responses::search(&blocks)?,
                 unranked: Vec::new(),
-                bytes: blocks.iter().map(String::len).sum(),
+                bytes: 0,
+                kept_bytes: 0,
             })
         }
         Tool::Context => {
@@ -279,10 +293,12 @@ async fn call(
             let response = server.call("tokensave_context", &arguments).await?;
             let blocks = responses::text_blocks(&response)?;
             let context = responses::context(&blocks)?;
+            let bytes = blocks.iter().map(String::len).sum();
             Ok(Response {
                 ranked: context.entry_points,
                 unranked: context.related,
-                bytes: blocks.iter().map(String::len).sum(),
+                bytes,
+                kept_bytes: bytes,
             })
         }
         Tool::Native => {
@@ -300,9 +316,22 @@ async fn call(
                 ranked: found.results,
                 unranked: Vec::new(),
                 bytes: found.bytes,
+                kept_bytes: found.kept_bytes,
             })
         }
     }
+}
+
+/// The size of what `tokensave_search` returns by default, which is text. The
+/// ranking is read from its JSON form.
+async fn search_bytes(server: &mut StdioMcp, query: &Query) -> std::result::Result<usize, String> {
+    let mut arguments = json!({"query": query.query, "limit": score::CUT});
+    if !query.path_include.is_empty() {
+        arguments["path_include"] = json!(query.path_include);
+    }
+    let response = server.call("tokensave_search", &arguments).await?;
+    let blocks = responses::text_blocks(&response)?;
+    Ok(blocks.iter().map(String::len).sum())
 }
 
 /// Runs the warm-up and measured calls of one query with one tool.
@@ -322,15 +351,7 @@ async fn measure(
         let elapsed = started.elapsed();
         let response = match response {
             Ok(response) => response,
-            Err(error) => {
-                let mut failed = measurement(tool, query, &Response::default())?;
-                failed.symbol = None;
-                failed.file = None;
-                failed.symbol_coverage = None;
-                failed.file_coverage = None;
-                failed.error = Some(error);
-                return Ok(failed);
-            }
+            Err(error) => return failure(tool, query, error),
         };
         if attempt >= args.warmup {
             times.push(elapsed.as_secs_f64() * 1000.0);
@@ -344,6 +365,15 @@ async fn measure(
     times.sort_by(f64::total_cmp);
     measured.latency_ms = crate::stats::percentile(&times, 50.0);
     measured.unstable = unstable;
+    if tool == Tool::Search {
+        match search_bytes(server, query).await {
+            Ok(bytes) => {
+                measured.bytes = bytes;
+                measured.kept_bytes = bytes;
+            }
+            Err(error) => return failure(tool, query, error),
+        }
+    }
     Ok(measured)
 }
 
@@ -504,7 +534,7 @@ mod tests {
         assert!(suite
             .query
             .iter()
-            .any(|query| query.id == "gh-cli-wrapper-clone-protocol"));
+            .any(|query| query.id == "gh-cli-words-clone-protocol"));
     }
 
     #[test]
@@ -531,11 +561,36 @@ mod tests {
     }
 
     #[test]
+    fn counts_a_repeated_result_once() {
+        let response = Response {
+            ranked: vec![found("a.rs", Some("run"))],
+            unranked: vec![found("a.rs", Some("run")), found("b.rs", Some("run"))],
+            bytes: 10,
+            kept_bytes: 10,
+        };
+
+        let measured = measurement(Tool::Context, &query("zz", None, &[]), &response);
+
+        assert_eq!(measured.map(|m| m.results).ok(), Some(2));
+    }
+
+    #[test]
+    fn scores_a_failed_call_as_no_results() {
+        let lookup = query("run", None, &["a.rs:1:run"]);
+
+        let failed = failure(Tool::Search, &lookup, "timeout".into()).expect("measurement");
+
+        assert_eq!(failed.symbol.map(|score| score.recall_at_10), Some(0.0));
+        assert_eq!(failed.error.as_deref(), Some("timeout"));
+    }
+
+    #[test]
     fn scores_definitions_only_where_both_sides_name_them() {
         let response = Response {
             ranked: vec![found("a.rs", Some("run"))],
             unranked: vec![found("b.rs", Some("run"))],
             bytes: 10,
+            kept_bytes: 10,
         };
         let lookup = query("run", None, &["a.rs:1:run", "b.rs:1:run"]);
 

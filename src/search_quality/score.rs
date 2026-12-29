@@ -86,14 +86,13 @@ impl Target {
     }
 }
 
-/// The closest target that the result names.
-fn closest(targets: &[Target], found: &Found, level: Level) -> Option<usize> {
+/// The closest target that the result names, and how far it is.
+fn closest(targets: &[Target], found: &Found, level: Level) -> Option<(u32, usize)> {
     targets
         .iter()
         .enumerate()
         .filter_map(|(index, target)| Some((target.distance(found, level)?, index)))
         .min()
-        .map(|(_, index)| index)
 }
 
 /// The known answers of one query.
@@ -146,10 +145,19 @@ pub(crate) fn score(found: &[Found], answers: &Answers, level: Level) -> Score {
         if score.returned == CUT {
             break;
         }
-        if level == Level::File && !seen_files.insert(result.path.as_str()) {
+        if level == Level::File && seen_files.contains(result.path.as_str()) {
             continue;
         }
-        if let Some(index) = closest(&relevant, result, level) {
+        let answer = closest(&relevant, result, level);
+        // A neutral entry is one definition, also when files are counted.
+        let neutral = closest(&answers.neutral, result, Level::Symbol);
+        if neutral.is_some_and(|(far, _)| answer.is_none_or(|(near, _)| far < near)) {
+            continue;
+        }
+        if level == Level::File {
+            seen_files.insert(result.path.as_str());
+        }
+        if let Some((_, index)) = answer {
             if hit[index] {
                 continue;
             }
@@ -162,7 +170,7 @@ pub(crate) fn score(found: &[Found], answers: &Answers, level: Level) -> Score {
         } else if closest(&answers.wrapper, result, level).is_some() {
             score.wrapper_above |= score.hits == 0;
             score.returned += 1;
-        } else if closest(&answers.neutral, result, level).is_none() {
+        } else {
             score.returned += 1;
         }
         let recall = ratio(score.hits, score.relevant);
@@ -193,6 +201,7 @@ pub(crate) fn coverage(found: &[Found], answers: &Answers, level: Level) -> f64 
     let hits: HashSet<usize> = found
         .iter()
         .filter_map(|result| closest(&relevant, result, level))
+        .map(|(_, index)| index)
         .collect();
     ratio(hits.len(), relevant.len())
 }
@@ -358,6 +367,34 @@ mod tests {
         assert!(close(coverage(&found, &answers, Level::Symbol), 0.5));
         assert!(close(coverage(&found, &answers, Level::File), 0.5));
         assert!(close(coverage(&[], &answers, Level::File), 0.0));
+    }
+
+    #[test]
+    fn ignores_a_neutral_definition_but_not_its_file() {
+        let mut answers = answers(&["a.ts:5:pick"]);
+        answers.neutral = targets(&["b.ts:1:pick"]);
+        let neutral = symbol("b.ts", "pick", 1, 1);
+        let other = symbol("b.ts", "unrelated", 30, 40);
+        let answer = symbol("a.ts", "pick", 5, 9);
+
+        let found = [neutral.clone(), other, answer.clone()];
+        let at_file_level = score(&found, &answers, Level::File);
+        assert_eq!((at_file_level.returned, at_file_level.hits), (2, 1));
+
+        let at_file_level = score(&[neutral, answer], &answers, Level::File);
+        assert_eq!((at_file_level.returned, at_file_level.hits), (1, 1));
+    }
+
+    #[test]
+    fn prefers_the_definition_on_the_reported_line() {
+        let mut answers = answers(&["a.py:20:view"]);
+        answers.neutral = targets(&["a.py:4:view"]);
+        let mut found = symbol("a.py", "view", 4, 0);
+        found.end = None;
+
+        let score = score(&[found], &answers, Level::Symbol);
+
+        assert_eq!((score.returned, score.hits), (0, 0));
     }
 
     #[test]
