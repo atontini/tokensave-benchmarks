@@ -9,6 +9,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 No benchmark release has been tagged yet. The changes below are on `main`.
 
+### Added
+
+- **Search quality.** `tokensave-bench search-quality` runs 159 queries with answers taken
+  from the source of five pinned repositories through `tokensave_search`,
+  `tokensave_context` and a `git grep` baseline. It reports precision, recall, F1,
+  reciprocal rank, top-result accuracy, coverage, response size and latency.
+
 ### Fixed
 
 - **Source benchmark provenance.** Weekly artifacts keep the previous runner's effective

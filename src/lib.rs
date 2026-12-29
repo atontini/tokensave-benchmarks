@@ -29,6 +29,7 @@ pub mod resolution_bench;
 pub mod resolver_precision;
 pub mod retrieval;
 pub mod retrieval_repos;
+pub mod search_quality;
 mod shared_mcp;
 pub mod shutdown;
 pub mod stats;

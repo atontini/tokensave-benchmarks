@@ -15,26 +15,31 @@
 name = "ripgrep"
 url = "https://github.com/BurntSushi/ripgrep"
 commit = "669cb4c755db20b26c3af3d923c042ae224c7496"
+extensions = [".rs"]
 
 [[repo]]
 name = "fastapi"
 url = "https://github.com/fastapi/fastapi"
 commit = "0124309edd2a59c8413716739e267c4f4e6e2d14"
+extensions = [".py"]
 
 [[repo]]
 name = "vue-core"
 url = "https://github.com/vuejs/core"
 commit = "4d464dc86a2861b6bc2aff36c3a5850ccb2d3f7c"
+extensions = [".ts"]
 
 [[repo]]
 name = "gh-cli"
 url = "https://github.com/cli/cli"
 commit = "2f28d66fec4786d7e0fe6e549407932b73435b81"
+extensions = [".go"]
 
 [[repo]]
 name = "django"
 url = "https://github.com/django/django"
 commit = "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd"
+extensions = [".py"]
 
 [[query]]
 repo = "ripgrep"
