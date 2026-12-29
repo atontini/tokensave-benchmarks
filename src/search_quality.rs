@@ -6,8 +6,8 @@
 
 mod native;
 mod report;
-mod responses;
-mod score;
+pub(crate) mod responses;
+pub(crate) mod score;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -26,7 +26,7 @@ use crate::stdio_mcp::StdioMcp;
 use score::{Answers, Found, Level, Score, Target};
 
 /// Embedded query set.
-const QUERIES: &str = include_str!("../benchmarks/search-quality/queries.toml");
+pub(crate) const QUERIES: &str = include_str!("../benchmarks/search-quality/queries.toml");
 
 /// Longest wait for the server to start.
 const START_DEADLINE: Duration = Duration::from_secs(120);
@@ -65,26 +65,26 @@ pub struct SearchQualityArgs {
 }
 
 #[derive(Debug, Deserialize)]
-struct Suite {
-    repo: Vec<Repo>,
-    query: Vec<Query>,
+pub(crate) struct Suite {
+    pub(crate) repo: Vec<Repo>,
+    pub(crate) query: Vec<Query>,
 }
 
 #[derive(Debug, Deserialize)]
-struct Repo {
-    name: String,
-    url: String,
-    commit: String,
-    extensions: Vec<String>,
+pub(crate) struct Repo {
+    pub(crate) name: String,
+    pub(crate) url: String,
+    pub(crate) commit: String,
+    pub(crate) extensions: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Query {
-    repo: String,
-    id: String,
-    category: String,
-    query: String,
+pub(crate) struct Query {
+    pub(crate) repo: String,
+    pub(crate) id: String,
+    pub(crate) category: String,
+    pub(crate) query: String,
     #[serde(default)]
     path_include: Vec<String>,
     /// The identifier to look up, when it differs from the query.
@@ -98,7 +98,7 @@ struct Query {
 
 impl Query {
     /// The name an agent would grep for. A description has none.
-    fn identifier(&self) -> Option<&str> {
+    pub(crate) fn identifier(&self) -> Option<&str> {
         self.name
             .as_deref()
             .or_else(|| (!self.query.contains(char::is_whitespace)).then_some(&self.query))
@@ -119,7 +119,7 @@ impl Query {
         })
     }
 
-    fn answers(&self) -> std::result::Result<Answers, String> {
+    pub(crate) fn answers(&self) -> std::result::Result<Answers, String> {
         let targets = |texts: &[String]| {
             texts
                 .iter()
@@ -134,7 +134,7 @@ impl Query {
     }
 }
 
-fn load(text: &str) -> Result<Suite> {
+pub(crate) fn load(text: &str) -> Result<Suite> {
     let suite: Suite = toml::from_str(text)?;
     let mut ids = BTreeSet::new();
     for query in &suite.query {

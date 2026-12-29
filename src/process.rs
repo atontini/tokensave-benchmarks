@@ -53,10 +53,19 @@ pub(crate) fn spawn(mut command: Command) -> Result<(Child, ProcessGroup), Strin
 }
 
 /// Runs a command without input and captures its output, whatever its status.
-pub(crate) async fn output(mut command: Command, deadline: Duration) -> Result<Output, String> {
+pub(crate) async fn output(command: Command, deadline: Duration) -> Result<Output, String> {
+    output_reading(command, Stdio::null(), deadline).await
+}
+
+/// As [`output`], with `input` as standard input.
+pub(crate) async fn output_reading(
+    mut command: Command,
+    input: Stdio,
+    deadline: Duration,
+) -> Result<Output, String> {
     let program = command.get_program().to_string_lossy().into_owned();
     command
-        .stdin(Stdio::null())
+        .stdin(input)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     let (child, _group) = spawn(command)?;

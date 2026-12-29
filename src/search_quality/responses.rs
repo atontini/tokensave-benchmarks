@@ -14,7 +14,7 @@ pub(super) struct Context {
 }
 
 /// The text blocks of a tool response. A failed call is an error.
-pub(super) fn text_blocks(response: &Value) -> Result<Vec<String>, String> {
+pub(crate) fn text_blocks(response: &Value) -> Result<Vec<String>, String> {
     if let Some(error) = response.get("error") {
         return Err(format!("tool call failed: {error}"));
     }
@@ -31,7 +31,7 @@ pub(super) fn text_blocks(response: &Value) -> Result<Vec<String>, String> {
 }
 
 /// The results of `tokensave_search` with `format` set to `json`.
-pub(super) fn search(blocks: &[String]) -> Result<Vec<Found>, String> {
+pub(crate) fn search(blocks: &[String]) -> Result<Vec<Found>, String> {
     // The list is inside `results` when the response also carries a hint.
     let items = blocks
         .iter()

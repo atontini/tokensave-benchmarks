@@ -11,6 +11,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- `interop` command: checks TokenSave next to a command-output optimizer such
+  as RTK, without agent runs: hook decisions, install and removal in either
+  order, rewritten command output, name lookups and savings records.
 - **Search quality.** `tokensave-bench search-quality` runs 159 queries with answers taken
   from the source of five pinned repositories through `tokensave_search`,
   `tokensave_context` and a `git grep` baseline. It reports precision, recall, F1,
