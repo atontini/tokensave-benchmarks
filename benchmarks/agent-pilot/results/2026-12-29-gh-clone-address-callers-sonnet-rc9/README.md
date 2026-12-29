@@ -5,7 +5,7 @@ With Sonnet 5.6, two caller searches disagreed: TokenSave cost [37% less in Rust
 The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/107#issuecomment-8172860460) was posted before the first trial with Sonnet.
 
 > **Later run:** the caller search in Rust was [repeated with rc.9](../2026-12-29-helix-home-path-callers-sonnet-rc9). TokenSave cost 42% less there, so the
-> direction depends on the task and not on the version.
+> version does not explain the different directions.
 
 ## Result
 

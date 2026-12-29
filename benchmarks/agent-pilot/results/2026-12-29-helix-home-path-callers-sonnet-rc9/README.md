@@ -44,7 +44,7 @@ runs are not pooled. rc.8 did not run again here, so this is no test of rc.9 aga
 | [`gh-clone-address-callers`](../2026-12-29-gh-clone-address-callers-sonnet-rc9) | Go | 1.13 (1.02 to 1.26) | 16 KB | 17 KB |
 | [`excalidraw-json-copy-callers`](../2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | TypeScript | 1.35 (1.25 to 1.45) | 8 KB | 19 KB |
 
-- **The direction depends on the task, not on the version.** All three now ran with rc.9.
+- **The version does not explain the different directions.** All three now ran with rc.9.
 - **TokenSave was cheaper where native tools needed more text than it did.** This order was noticed after the results. Three tasks
   are too few to show a rule. They also differ in language, repository and number of callers.
 - **No general saving in caller searches is shown for Sonnet.** One of three was cheaper, two were dearer.
@@ -53,7 +53,7 @@ runs are not pooled. rc.8 did not run again here, so this is no test of rc.9 aga
 
 Both were looked at after the results were known.
 
-- **No agent checked the callers again with `Grep`.** The last lines of a `tokensave_search` answer list the types of files that were not searched.
+- **No agent checked the callers again with `Grep`,** but all 20 made one exact search with `tokensave_search` (1,597 bytes). The last lines of a `tokensave_search` answer list the types of files that were not searched.
 
   | Task | Code files of the language in this list | TokenSave trials with a `Grep` |
   |---|---|---:|
@@ -61,10 +61,13 @@ Both were looked at after the results were known.
   | TypeScript | none | 2 of 20 |
   | Go | 74, all in `.github` | 20 of 20 |
 
-  This fits the idea that the warning causes the second check in Go. It is still not tested.
+  The warning as such is not enough: agents see it in all three tasks. The idea is that they react when the list names files of the
+  language they search. It is still not tested. In TypeScript, one hidden JavaScript file is also missing in the index, but the
+  list shows only the eight most frequent types.
 - **The answer of `tokensave_callers` was three times as large in 6 of 20 trials:** 14,066 instead of 4,678 bytes. Asked by name, it also lists a test with
   the same name, `tests::expand_tilde`. All eight calls under this test are marked `other`, because they belong to the real function,
-  and then follow again under that one. Asked by node ID, the first list is missing.
+  and then follow again under that one. Asked by node ID, the first list is missing. The rc.8 run
+  had the same size, also in 6 of 20 trials.
 
 ## Limits
 
