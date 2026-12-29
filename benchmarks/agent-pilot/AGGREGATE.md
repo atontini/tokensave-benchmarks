@@ -59,6 +59,8 @@ second result depends on single tasks, and neither shows a saving for coding wor
   a separate test, TokenSave cost 72% less, but only 6 of 20 answers were correct, against 13 of 20 with native tools.
   A [second run](results/2026-12-28-gh-clone-address-callers-core-15a4b6d) does not confirm the difference: 14 of 30 with
   rc.9 and 16 of 30 with native tools.
+- **A caller search in TypeScript favoured TokenSave.** In a [separate test](results/2026-12-29-excalidraw-json-copy-callers-rc9) with a
+  function drawn at random, TokenSave cost 63% less, and 20 of 20 answers were correct, against 9 of 20 with native tools.
 - **No saving is shown for a refactoring.** In a [refactoring in Helix](results/2026-12-28-helix-terminal-config-rc9), also planned as a
   separate test, the cost ratio is 1.01 (0.90 to 1.12), with 14 of 20 passes against 17 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
@@ -66,7 +68,7 @@ second result depends on single tasks, and neither shows a saving for coding wor
   Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
   [`worktree-config`](results/2026-12-28-worktree-config-sonnet-rc9), which gave a clear saving with Haiku, shows none
   with Sonnet and rc.9 (0.93, 0.82 to 1.06).
-- **Missing from #107:** writing tests and reviews, languages other than Rust and Go, and the other configurations, such as
+- **Missing from #107:** writing tests and reviews, languages other than Rust, Go and TypeScript, and the other configurations, such as
   a connected but unused TokenSave. For that one see the
   [separate run](results/2026-12-27-connected-unused-rc9).
 

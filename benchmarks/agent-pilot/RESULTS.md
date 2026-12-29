@@ -82,6 +82,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9) | Guided vs Baseline | 20 | 14 vs 17 | 0.451 | 0.508 | 1.01 (0.90 to 1.12) | no difference shown | 1.05 (0.92 to 1.19) | 0.96 (0.83 to 1.12) | 0.99 (0.85 to 1.15) |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided vs Baseline | 40 | 25 vs 34 | 0.041 | 0.064 | 1.13 (1.01 to 1.26) | higher | 1.35 (1.13 to 1.61) | 1.01 (0.87 to 1.17) | 1.03 (0.89 to 1.19) |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules vs Guided | 40 | 23 vs 32 | 0.053 | 0.093 | 0.94 (0.85 to 1.03) | no difference shown | 0.94 (0.79 to 1.11) | 0.95 (0.85 to 1.06) | 0.95 (0.85 to 1.06) |
+| `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided vs Baseline | 20 | 20 vs 9 | <0.001 | <0.001 | 0.37 (0.27 to 0.50) | lower | 0.30 (0.20 to 0.45) | 0.40 (0.33 to 0.49) | 0.44 (0.36 to 0.53) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -157,6 +158,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | Guided | 25 of 40 | 25 `pass`, 15 `wrong_answer` | 40 of 40 | $6.211 | $0.248 | 563,274 | 25.0 | 14.0 | 83.1 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Guided | 32 of 40 | 32 `pass`, 8 `wrong_answer` | 40 of 40 | $6.406 | $0.200 | 635,850 | 27.0 | 12.0 | 80.9 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | Candidate rules | 23 of 40 | 23 `pass`, 17 `wrong_answer` | 40 of 40 | $5.976 | $0.260 | 523,170 | 24.0 | 9.0 | 73.5 |
+| `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Baseline | 9 of 20 | 9 `pass`, 11 `wrong_answer` | n/a | $2.744 | $0.305 | 435,672 | 17.0 | 16.0 | 47.7 |
+| `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.977 | $0.049 | 81,813 | 6.0 | 0.0 | 19.4 |
 
 ## Pilots
 
@@ -354,6 +357,8 @@ These check a task and its limits. They do not compare the arms.
 | `helix-terminal-config` | Haiku 4.5 | [2026-12-28-helix-terminal-config-rc9](results/2026-12-28-helix-terminal-config-rc9), `calibration-3` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.317 | $0.317 | 1,371,286 | 40.0 | 18.0 | 148.4 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.114 | $0.114 | 388,960 | 20.0 | 3.0 | 67.9 |
 | `ripgrep-loop-error-impact` | Haiku 4.5 | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | Candidate rules | 1 of 1 | 1 `pass` | 1 of 1 | $0.158 | $0.158 | 495,887 | 22.0 | 18.0 | 105.5 |
+| `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.136 | $0.136 | 301,366 | 23.0 | 22.0 | 52.1 |
+| `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.032 | $0.032 | 51,111 | 5.0 | 1.0 | 14.7 |
 
 ## Notes on single runs
 
@@ -500,6 +505,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rc9](results/2026-12-28-ripgrep-impact-rc9) | no | no | no | no | n/a | no known leak |
 | `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9), `calibration` | no | no | no | no | n/a | no known leak |
 | `ripgrep-loop-error-impact` | [2026-12-28-ripgrep-impact-rules-rc9](results/2026-12-28-ripgrep-impact-rules-rc9) | no | no | no | no | n/a | no known leak |
+| `excalidraw-json-copy-callers` | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `excalidraw-json-copy-callers` | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 
