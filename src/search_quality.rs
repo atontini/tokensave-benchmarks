@@ -350,10 +350,12 @@ async fn measure(
 async fn run_repo(
     args: &SearchQualityArgs,
     binary: &Path,
-    iso: &IsolatedEnv,
     repo: &Repo,
     queries: &[&Query],
 ) -> Result<(String, Vec<Measurement>)> {
+    // A home per repository: an index beside another one is mentioned in
+    // responses, which would change their size.
+    let iso = &IsolatedEnv::new("balanced")?;
     let root = iso.root().join(&repo.name);
     let source = args.sources.as_ref().map(|path| path.join(&repo.name));
     check_out(iso, &root, source.as_deref(), &repo.url, &repo.commit).await?;
@@ -416,7 +418,7 @@ async fn execute(args: SearchQualityArgs) -> Result<bool> {
             .filter(|query| query.repo == repo.name)
             .collect();
         eprintln!("{}: {} queries", repo.name, queries.len());
-        let (indexed, measured) = run_repo(&args, &binary, &iso, repo, &queries).await?;
+        let (indexed, measured) = run_repo(&args, &binary, repo, &queries).await?;
         repositories.push(json!({"name": repo.name, "indexed": indexed}));
         datasets.push(manifest::DatasetRevision {
             name: repo.name.clone(),

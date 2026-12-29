@@ -32,9 +32,17 @@ pub(super) fn text_blocks(response: &Value) -> Result<Vec<String>, String> {
 
 /// The results of `tokensave_search` with `format` set to `json`.
 pub(super) fn search(blocks: &[String]) -> Result<Vec<Found>, String> {
+    // The list is inside `results` when the response also carries a hint.
     let items = blocks
         .iter()
-        .find_map(|block| serde_json::from_str::<Vec<Value>>(block).ok())
+        .find_map(|block| match serde_json::from_str(block) {
+            Ok(Value::Array(items)) => Some(items),
+            Ok(Value::Object(mut object)) => match object.remove("results") {
+                Some(Value::Array(items)) => Some(items),
+                _ => None,
+            },
+            _ => None,
+        })
         .ok_or_else(|| format!("search response without a list: {}", blocks.join(" ")))?;
     items.iter().map(search_item).collect()
 }
@@ -164,6 +172,8 @@ mod tests {
             Ok(vec![found("lib.rs", "alpha", 3, Some(5))])
         );
         assert_eq!(search(&["[]".to_owned()]), Ok(vec![]));
+        let hinted = r#"{"results": [], "hint": "Other projects sit beside this one."}"#;
+        assert_eq!(search(&[hinted.to_owned()]), Ok(vec![]));
         assert!(search(&["Unknown argument".to_owned()]).is_err());
     }
 
