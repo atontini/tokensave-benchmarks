@@ -21,8 +21,7 @@ cost is met.
 
 The ratios are geometric means with a 95% t interval on their logarithms, over all 20 pairs.
 
-**Agents were faster with TokenSave:** 18% less time, or 7% less with the time for the index. The times are less reliable than the
-costs, because a review ran on the computer during the first minutes.
+**Agents were faster with TokenSave:** 18% less time, or 7% less with the time for the index.
 
 | | Native tools | TokenSave and rules |
 |---|---:|---:|
@@ -81,8 +80,8 @@ outside the benchmark:
 - One question, one repository, one model and one agent. The runs with Haiku and Sonnet are not pooled.
 - The task is easy for a text search, as the [main README](../../../../README.md) says.
 - All answers were correct, so the run says nothing about differences in correctness.
-- Costs are Claude Code's estimates. No other benchmarks, builds or tests were started during the trials. The review of the
-  Haiku report ran at the same time as the first minutes.
+- Costs are Claude Code's estimates. No other benchmarks, builds or tests were started during the trials. A review of
+  another report ran only during the calibration. Small edits and checks of records ran during the main run.
 - This run is not part of the [mix of eight tasks](../../AGGREGATE.md).
 
 ## Setup

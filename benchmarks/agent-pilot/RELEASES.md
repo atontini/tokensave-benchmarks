@@ -53,6 +53,7 @@ thresholds.
 | `excalidraw-json-copy-callers` | Haiku 4.5 | 20 | 0.33 | 1.36 |
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | 20 | 0.04 | 1.04 |
 | `gh-clone-address-callers` | Haiku 4.5 | 20 | 0.41 | 1.47 |
+| `gh-clone-address-callers` | Sonnet 5.6 | 20 | 0.16 | 1.15 |
 | `helix-field-impact` | Haiku 4.5 | 40 | 0.31 | 1.34 |
 | `helix-home-path-callers` | Haiku 4.5 | 60 | 0.30 | 1.32 |
 | `helix-home-path-callers` | Sonnet 5.6 | 40 | 0.18 | 1.19 |

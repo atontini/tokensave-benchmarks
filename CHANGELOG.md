@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **The Go task with Sonnet 5.6 shows a higher cost too.** In `gh-clone-address-callers`, 20 pairs with 8.0.0-rc.9, TokenSave with its rules cost
+  13% more (ratio 1.13, 95% interval 1.02 to 1.26), and all 40 answers were correct. Of three caller searches with Sonnet,
+  one was cheaper with TokenSave and two were dearer (Refs #107).
 - **The TypeScript task with Sonnet 5.6 shows a higher cost.** In `excalidraw-json-copy-callers`, 20 pairs with 8.0.0-rc.9, TokenSave with its rules
   cost 35% more (ratio 1.35, 95% interval 1.25 to 1.45), and all 40 answers were correct. TokenSave
   starts with 3,939 more tokens of context, and most answers of `tokensave_callers` have 14,040 bytes for 16 callers

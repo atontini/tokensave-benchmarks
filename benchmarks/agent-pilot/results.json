@@ -8054,6 +8054,142 @@
           }
         }
       ]
+    },
+    {
+      "file": "results/2026-12-29-gh-clone-address-callers-sonnet-rc9/calibration.jsonl",
+      "kind": "calibration",
+      "task": "gh-clone-address-callers",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 1,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 0.0517909,
+          "estimated_cost_per_pass_usd": 0.0517909,
+          "median_input_tokens": 33448.0,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 3.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 12.387
+        },
+        "tokensave_guided": {
+          "trials": 1,
+          "passed": 1,
+          "outcomes": {
+            "pass": 1
+          },
+          "harness_errors": 0,
+          "tokensave_used": 1,
+          "estimated_cost_usd": 0.0506086,
+          "estimated_cost_per_pass_usd": 0.0506086,
+          "median_input_tokens": 53675.0,
+          "median_turns": 5.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 11.112
+        }
+      },
+      "comparisons": []
+    },
+    {
+      "file": "results/2026-12-29-gh-clone-address-callers-sonnet-rc9/trials.jsonl",
+      "kind": "main",
+      "task": "gh-clone-address-callers",
+      "model": "claude-sonnet-5-6",
+      "planned_repetitions": 20,
+      "exposure": {
+        "held_out_tests": false,
+        "other_files": false,
+        "other_projects": false,
+        "graded_code": false,
+        "held_out_sized_reads": null
+      },
+      "arms": {
+        "baseline": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 0,
+          "estimated_cost_usd": 1.0280439,
+          "estimated_cost_per_pass_usd": 0.051402195,
+          "median_input_tokens": 33059.5,
+          "median_turns": 4.0,
+          "median_native_retrieval_calls": 3.0,
+          "median_tokensave_calls": 0.0,
+          "median_passed_wall_seconds": 12.295
+        },
+        "tokensave_guided": {
+          "trials": 20,
+          "passed": 20,
+          "outcomes": {
+            "pass": 20
+          },
+          "harness_errors": 0,
+          "tokensave_used": 20,
+          "estimated_cost_usd": 1.165046,
+          "estimated_cost_per_pass_usd": 0.0582523,
+          "median_input_tokens": 61059.5,
+          "median_turns": 5.0,
+          "median_native_retrieval_calls": 1.0,
+          "median_tokensave_calls": 3.0,
+          "median_passed_wall_seconds": 13.241499999999998
+        }
+      },
+      "comparisons": [
+        {
+          "reference": "baseline",
+          "treatment": "tokensave_guided",
+          "pairs": 20,
+          "left_out": {
+            "unpaired": 0,
+            "harness_error": 0,
+            "treatment_mismatch": 0,
+            "model_mismatch": 0
+          },
+          "reference_passed": 20,
+          "treatment_passed": 20,
+          "only_reference_passed": 0,
+          "only_treatment_passed": 0,
+          "fisher_p": 1.0,
+          "mcnemar_p": 1.0,
+          "cost": {
+            "mean": 1.1327869786925429,
+            "low": 1.01744910106999,
+            "high": 1.2611995408378747
+          },
+          "input_tokens": {
+            "mean": 1.7998075948720973,
+            "low": 1.622764078668916,
+            "high": 1.9961665538075928
+          },
+          "wall": {
+            "mean": 1.1150820375893644,
+            "low": 1.0320122709178474,
+            "high": 1.2048383392269078
+          },
+          "wall_with_index": {
+            "mean": 1.6743132580565039,
+            "low": 1.5755351835103903,
+            "high": 1.7792842174795505
+          }
+        }
+      ]
     }
   ]
 }
