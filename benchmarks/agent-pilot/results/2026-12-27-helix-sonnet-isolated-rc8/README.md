@@ -6,6 +6,8 @@ not verified (Refs #104, #52). The
 [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/104#issuecomment-8113623614) was
 posted before any paid call for this repeat.
 
+> **Later run:** a [run with rc.9](../2026-12-29-helix-home-path-callers-sonnet-rc9) also shows a lower cost with TokenSave (ratio 0.58).
+
 ## Result
 
 **The saving holds.** rc.8 with its rules cost 0.63 times as much as native tools (95% interval 0.58 to

@@ -4,6 +4,9 @@ With Sonnet 5.6, two caller searches disagreed: TokenSave cost [37% less in Rust
 [35% more in TypeScript](../2026-12-29-excalidraw-json-copy-callers-sonnet-rc9). This run adds a third one, `gh-clone-address-callers` in the GitHub command line tool (Refs #107).
 The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/107#issuecomment-8172860460) was posted before the first trial with Sonnet.
 
+> **Later run:** the caller search in Rust was [repeated with rc.9](../2026-12-29-helix-home-path-callers-sonnet-rc9). TokenSave cost 42% less there, so the
+> direction depends on the task and not on the version.
+
 ## Result
 
 **TokenSave and its rules cost 13% more, and all 40 answers were correct.** The planned criterion for a higher cost is met.

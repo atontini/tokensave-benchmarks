@@ -67,7 +67,8 @@ second result depends on single tasks, and neither shows a saving for coding wor
   separate test, the cost ratio is 1.01 (0.90 to 1.12), with 14 of 20 passes against 17 of 20 with native tools.
 - Four of the eight tasks use TokenSave's own repositories, all eight are in Rust, and two ran with rc.8.
 - **One model, Haiku 4.5.** For Sonnet 5.6, the sandbox has only five tasks with this comparison. The caller search in
-  Helix was cheaper with TokenSave (0.63, 0.58 to 0.69) and the feature dearer (1.14, 1.01 to 1.28), both with rc.8.
+  Helix was cheaper with TokenSave, with rc.8 (0.63, 0.58 to 0.69) and [with rc.9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) (0.58, 0.55 to 0.61). The feature was
+  dearer, with rc.8 (1.14, 1.01 to 1.28).
   [`worktree-config`](results/2026-12-28-worktree-config-sonnet-rc9), which gave a clear saving with Haiku, shows none
   with Sonnet and rc.9 (0.93, 0.82 to 1.06). The caller search in TypeScript was dearer (see above),
   and so was the [one in Go](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) (1.13, 1.02 to 1.26). So no general saving is shown for Sonnet.

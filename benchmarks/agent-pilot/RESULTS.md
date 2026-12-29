@@ -85,6 +85,7 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided vs Baseline | 20 | 20 vs 9 | <0.001 | <0.001 | 0.37 (0.27 to 0.50) | lower | 0.30 (0.20 to 0.45) | 0.40 (0.33 to 0.49) | 0.44 (0.36 to 0.53) |
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.35 (1.25 to 1.45) | higher | 1.28 (1.15 to 1.43) | 0.82 (0.77 to 0.87) | 0.93 (0.88 to 0.99) |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 1.13 (1.02 to 1.26) | higher | 1.80 (1.62 to 2.00) | 1.12 (1.03 to 1.20) | 1.67 (1.58 to 1.78) |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Guided vs Baseline | 20 | 20 vs 20 | 1.000 | 1.000 | 0.58 (0.55 to 0.61) | lower | 1.02 (0.95 to 1.09) | 0.73 (0.70 to 0.77) | 0.96 (0.92 to 1.00) |
 
 ### Main runs: outcomes and metrics per arm
 
@@ -166,6 +167,8 @@ Ratios are the first arm divided by the second: geometric means of the paired ra
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $1.108 | $0.055 | 38,526 | 4.0 | 0.0 | 12.0 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.028 | $0.051 | 33,060 | 4.0 | 3.0 | 12.3 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $1.165 | $0.058 | 61,060 | 5.0 | 1.0 | 13.2 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Baseline | 20 of 20 | 20 `pass` | n/a | $1.353 | $0.068 | 33,982 | 7.0 | 6.0 | 14.5 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Guided | 20 of 20 | 20 `pass` | 20 of 20 | $0.782 | $0.039 | 34,543 | 4.0 | 0.0 | 10.6 |
 
 ## Pilots
 
@@ -369,6 +372,8 @@ These check a task and its limits. They do not compare the arms.
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.092 | $0.092 | 51,630 | 4.0 | 0.0 | 13.4 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.052 | $0.052 | 33,448 | 4.0 | 3.0 | 12.4 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.051 | $0.051 | 53,675 | 5.0 | 1.0 | 11.1 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9), `calibration` | Baseline | 1 of 1 | 1 `pass` | n/a | $0.071 | $0.071 | 36,125 | 7.0 | 6.0 | 14.3 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9), `calibration` | Guided | 1 of 1 | 1 `pass` | 1 of 1 | $0.048 | $0.048 | 36,070 | 4.0 | 0.0 | 11.2 |
 
 ## Notes on single runs
 
@@ -521,6 +526,8 @@ leak was possible. No record shows that one was used, and the records cannot rul
 | `excalidraw-json-copy-callers` | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9), `calibration` | no | no | no | no | n/a | no known leak |
 | `gh-clone-address-callers` | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9), `calibration` | no | no | no | no | n/a | no known leak |
+| `helix-home-path-callers` | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | no | no | no | no | n/a | no known leak |
 
 ## What the records do not hold
 

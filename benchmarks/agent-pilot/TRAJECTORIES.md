@@ -66,6 +66,7 @@ columns do not show its effect.
 | `excalidraw-json-copy-callers` | Haiku 4.5 | [2026-12-29-excalidraw-json-copy-callers-rc9](results/2026-12-29-excalidraw-json-copy-callers-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Guided | 20 | 20 | 0 | 0 | 20 of 20 | 0 of 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 3 | 0 | 3 | 0 | 1 of 1 | 2 of 2 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 3 | 1 | 2 | 0 | 2 of 2 | 1 of 1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-2` | TokenSave | 2 | 0 | 2 | 0 | 0 of 0 | 2 of 2 |
@@ -175,6 +176,8 @@ Medians are per trial. The other columns are totals for the arm.
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 3.0 | 0.0 | 3 | 0 | 3 | 0 | 0 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Baseline | n/a | 3.0 | 64 | 0 | n/a | 0 | n/a |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Guided | 3.0 | 1.0 | 32 | 0 | 32 | 0 | 0 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Baseline | n/a | 6.0 | 115 | 0 | n/a | 0 | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Guided | 3.0 | 0.0 | 0 | 0 | 0 | 0 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | n/a | 13.0 | 36 | 0 | n/a | 1 | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 0.0 | 14.0 | 39 | 0 | 12 | 4 | 0 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 1.0 | 19.0 | 43 | 0 | 23 | 3 | 0 |
@@ -311,6 +314,8 @@ time from the final result to the exit, but not the time to build the index befo
 | `excalidraw-json-copy-callers` | Sonnet 5.6 | [2026-12-29-excalidraw-json-copy-callers-sonnet-rc9](results/2026-12-29-excalidraw-json-copy-callers-sonnet-rc9) | Guided | 12.0 | 0.6 | 11.2 | 0.14 | 0.13 | 1.1 | 1.5 |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Baseline | 12.3 | 0.6 | 11.3 | 0.10 | n/a | n/a | n/a |
 | `gh-clone-address-callers` | Sonnet 5.6 | [2026-12-29-gh-clone-address-callers-sonnet-rc9](results/2026-12-29-gh-clone-address-callers-sonnet-rc9) | Guided | 13.2 | 0.6 | 12.4 | 0.25 | 0.20 | 1.6 | 1.9 |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Baseline | 14.5 | 0.6 | 13.7 | 0.16 | n/a | n/a | n/a |
+| `helix-home-path-callers` | Sonnet 5.6 | [2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9) | Guided | 10.6 | 0.7 | 9.4 | 0.13 | 0.13 | 1.1 | 1.9 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Baseline | 47.0 | 0.2 | 46.0 | 0.61 | n/a | n/a | n/a |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | TokenSave | 71.6 | 0.3 | 70.7 | 0.45 | 0.00 | 0.0 | 0.1 |
 | `worktree-config` | Haiku 4.5 | [2026-12-20-bug-tasks](results/2026-12-20-bug-tasks), `worktree-config-1` | Guided | 56.0 | 0.3 | 54.7 | 0.72 | 0.03 | 0.0 | 1.4 |
@@ -1082,3 +1087,12 @@ Repetition 18: median cost ratio.
 
 - Baseline, `pass`, $0.051, 34,317 input tokens: Grep ×3
 - Guided, `pass`, $0.060, 69,591 input tokens: **context** → **callers** → **search** → Grep ×3
+
+### `helix-home-path-callers`, Sonnet 5.6
+
+[2026-12-29-helix-home-path-callers-sonnet-rc9](results/2026-12-29-helix-home-path-callers-sonnet-rc9)
+
+Repetition 14: median cost ratio.
+
+- Baseline, `pass`, $0.079, 46,234 input tokens: Grep ×2 → Read → Grep ×2 → Read
+- Guided, `pass`, $0.045, 36,047 input tokens: **context** → **callers** → **search**

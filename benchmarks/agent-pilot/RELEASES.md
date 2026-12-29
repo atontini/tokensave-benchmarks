@@ -56,7 +56,7 @@ thresholds.
 | `gh-clone-address-callers` | Sonnet 5.6 | 20 | 0.16 | 1.15 |
 | `helix-field-impact` | Haiku 4.5 | 40 | 0.31 | 1.34 |
 | `helix-home-path-callers` | Haiku 4.5 | 60 | 0.30 | 1.32 |
-| `helix-home-path-callers` | Sonnet 5.6 | 40 | 0.18 | 1.19 |
+| `helix-home-path-callers` | Sonnet 5.6 | 60 | 0.17 | 1.17 |
 | `helix-short-hex` | Haiku 4.5 | 40 | 0.28 | 1.30 |
 | `helix-short-hex` | Sonnet 5.6 | 40 | 0.14 | 1.13 |
 | `helix-terminal-config` | Haiku 4.5 | 20 | 0.21 | 1.22 |

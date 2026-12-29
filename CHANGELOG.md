@@ -194,6 +194,9 @@ No benchmark release has been tagged yet. The changes below are on `main`.
 
 ### Added
 
+- **The Rust caller search with Sonnet 5.6 stays cheaper with rc.9.** In `helix-home-path-callers`, 20 pairs, TokenSave with its rules cost 42% less
+  (ratio 0.58, 95% interval 0.55 to 0.61), and all 40 answers were correct. So the direction of the three caller searches
+  with Sonnet depends on the task (Refs #107).
 - **The Go task with Sonnet 5.6 shows a higher cost too.** In `gh-clone-address-callers`, 20 pairs with 8.0.0-rc.9, TokenSave with its rules cost
   13% more (ratio 1.13, 95% interval 1.02 to 1.26), and all 40 answers were correct. Of three caller searches with Sonnet,
   one was cheaper with TokenSave and two were dearer (Refs #107).
