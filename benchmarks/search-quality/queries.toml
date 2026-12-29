@@ -592,15 +592,15 @@ query = "AsyncComponent"
 name = "AsyncComponent"
 relevant = [
     "packages/runtime-core/__tests__/components/Suspense.spec.ts:67:defineAsyncComponent",
+    "packages/runtime-core/src/apiAsyncComponent.ts:21:AsyncComponentResolveResult",
+    "packages/runtime-core/src/apiAsyncComponent.ts:23:AsyncComponentLoader",
     "packages/runtime-core/src/apiAsyncComponent.ts:27:AsyncComponentOptions",
     "packages/runtime-core/src/apiAsyncComponent.ts:47:defineAsyncComponent",
+    "packages/runtime-core/src/compat/componentAsync.ts:16:LegacyAsyncComponent",
     "packages/runtime-core/src/compat/componentAsync.ts:26:convertLegacyAsyncComponent",
     "packages/runtime-core/src/renderer.ts:2694:resolveAsyncComponentPlaceholder",
 ]
 neutral = [
-    "packages/runtime-core/src/apiAsyncComponent.ts:21:AsyncComponentResolveResult",
-    "packages/runtime-core/src/apiAsyncComponent.ts:23:AsyncComponentLoader",
-    "packages/runtime-core/src/compat/componentAsync.ts:16:LegacyAsyncComponent",
     "packages/runtime-core/src/compat/componentAsync.ts:21:normalizedAsyncComponentMap",
     "packages/server-renderer/__tests__/ssrTeleport.spec.ts:132:asyncComponent",
     "packages/server-renderer/__tests__/ssrTeleport.spec.ts:151:asyncComponent",
@@ -638,14 +638,10 @@ relevant = [
     "packages/compiler-ssr/__tests__/ssrVModel.spec.ts:492:isCustomElement",
     "packages/runtime-core/src/component.ts:1284:ComponentCustomElementInterface",
     "packages/runtime-dom/__tests__/patchEvents.spec.ts:245:TestCustomElement",
-    "packages/runtime-dom/src/apiCustomElement.ts:157:defineCustomElement",
-    "packages/runtime-dom/src/apiCustomElement.ts:168:defineCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:157|168|65|72|81:defineCustomElement",
     "packages/runtime-dom/src/apiCustomElement.ts:178:VueCustomElement",
     "packages/runtime-dom/src/apiCustomElement.ts:189:defineSSRCustomElement",
     "packages/runtime-dom/src/apiCustomElement.ts:53:CustomElementOptions",
-    "packages/runtime-dom/src/apiCustomElement.ts:65:defineCustomElement",
-    "packages/runtime-dom/src/apiCustomElement.ts:72:defineCustomElement",
-    "packages/runtime-dom/src/apiCustomElement.ts:81:defineCustomElement",
 ]
 neutral = [
     "packages/compiler-core/src/options.ts:247:isCustomElement",
@@ -678,11 +674,7 @@ category = "scoped-dir"
 query = "watch"
 path_include = ["packages/runtime-core/src/"]
 relevant = [
-    "packages/runtime-core/src/apiWatch.ts:102:watch",
-    "packages/runtime-core/src/apiWatch.ts:114:watch",
-    "packages/runtime-core/src/apiWatch.ts:124:watch",
-    "packages/runtime-core/src/apiWatch.ts:134:watch",
-    "packages/runtime-core/src/apiWatch.ts:95:watch",
+    "packages/runtime-core/src/apiWatch.ts:102|114|124|134|95:watch",
 ]
 neutral = [
     "packages/runtime-core/src/componentOptions.ts:1031:watch",
@@ -697,9 +689,7 @@ category = "scoped-dir"
 query = "computed"
 path_include = ["packages/reactivity/src/"]
 relevant = [
-    "packages/reactivity/src/computed.ts:189:computed",
-    "packages/reactivity/src/computed.ts:193:computed",
-    "packages/reactivity/src/computed.ts:198:computed",
+    "packages/reactivity/src/computed.ts:189|193|198:computed",
 ]
 neutral = [
     "packages/reactivity/src/dep.ts:210:computed",
@@ -1152,6 +1142,9 @@ query = "decide how many threads to use when the user does not say"
 relevant = [
     "crates/core/flags/hiargs.rs:1367:default_thread_count",
 ]
+neutral = [
+    "crates/ignore/src/walk.rs:1581:threads",
+]
 
 [[query]]
 repo = "ripgrep"
@@ -1160,6 +1153,7 @@ category = "natural-language"
 query = "recommend switching to PCRE2 when a pattern fails to compile"
 relevant = [
     "crates/core/flags/hiargs.rs:1600:suggest_other_engine",
+    "crates/core/flags/hiargs.rs:1612:suggest_pcre2",
 ]
 
 [[query]]
@@ -1187,6 +1181,7 @@ category = "natural-language"
 query = "check whether a regex pattern contains a capital letter"
 relevant = [
     "crates/regex/src/ast.rs:39:any_uppercase",
+    "crates/pcre2/src/matcher.rs:422:has_uppercase_literal",
 ]
 
 [[query]]
@@ -1449,9 +1444,10 @@ id = "vue-core-natural-language-after-flush"
 category = "natural-language"
 query = "run a callback after the next DOM update has been applied"
 relevant = [
-    "packages/runtime-core/src/scheduler.ts:67:nextTick",
-    "packages/runtime-core/src/scheduler.ts:68:nextTick",
-    "packages/runtime-core/src/scheduler.ts:72:nextTick",
+    "packages/runtime-core/src/scheduler.ts:67|68|72:nextTick",
+]
+neutral = [
+    "packages/runtime-core/src/scheduler.ts:136:queuePostFlushCb",
 ]
 
 [[query]]
@@ -1544,6 +1540,11 @@ query = "v-model directive for form inputs"
 relevant = [
     "packages/runtime-dom/src/directives/vModel.ts",
 ]
+neutral = [
+    "packages/compiler-core/src/transforms/vModel.ts",
+    "packages/compiler-dom/src/transforms/vModel.ts",
+    "packages/compiler-ssr/src/transforms/ssrVModel.ts",
+]
 
 [[query]]
 repo = "vue-core"
@@ -1572,11 +1573,7 @@ relevant = [
     "packages/reactivity/src/watch.ts:131:watch",
 ]
 wrapper = [
-    "packages/runtime-core/src/apiWatch.ts:95:watch",
-    "packages/runtime-core/src/apiWatch.ts:102:watch",
-    "packages/runtime-core/src/apiWatch.ts:114:watch",
-    "packages/runtime-core/src/apiWatch.ts:124:watch",
-    "packages/runtime-core/src/apiWatch.ts:134:watch",
+    "packages/runtime-core/src/apiWatch.ts:95|102|114|124|134:watch",
     "packages/runtime-core/src/apiWatch.ts:149:doWatch",
 ]
 
@@ -1590,6 +1587,8 @@ relevant = [
 ]
 wrapper = [
     "packages/compiler-dom/src/index.ts:42:compile",
+    "packages/vue/src/index.ts:30:compileToFunction",
+    "packages/vue-compat/src/index.ts:31:compileToFunction",
 ]
 
 [[query]]
@@ -1598,9 +1597,7 @@ id = "vue-core-wrapper-computed"
 category = "wrapper"
 query = "create a computed ref from a getter"
 relevant = [
-    "packages/reactivity/src/computed.ts:189:computed",
-    "packages/reactivity/src/computed.ts:193:computed",
-    "packages/reactivity/src/computed.ts:198:computed",
+    "packages/reactivity/src/computed.ts:189|193|198:computed",
 ]
 wrapper = [
     "packages/runtime-core/src/apiComputed.ts:4:computed",
@@ -1658,6 +1655,7 @@ category = "words"
 query = "owner repo full name parse"
 relevant = [
     "internal/ghrepo/repo.go:46:FromFullName",
+    "internal/ghrepo/repo.go:52:FromFullNameWithHost",
 ]
 
 [[query]]
@@ -1676,6 +1674,7 @@ category = "words"
 query = "start progress spinner"
 relevant = [
     "pkg/iostreams/iostreams.go:300:StartProgressIndicator",
+    "pkg/iostreams/iostreams.go:304:StartProgressIndicatorWithLabel",
 ]
 
 [[query]]
@@ -1722,16 +1721,17 @@ query = "oauth login flow"
 relevant = [
     "internal/authflow/flow.go",
 ]
+neutral = [
+    "pkg/cmd/auth/shared/login_flow.go",
+]
 
 [[query]]
 repo = "gh-cli"
-id = "gh-cli-wrapper-clone-protocol"
-category = "wrapper"
+id = "gh-cli-words-clone-protocol"
+category = "words"
 query = "clone protocol ssh"
 relevant = [
     "internal/ghrepo/repo.go:95:FormatRemoteURL",
-]
-wrapper = [
     "pkg/cmd/repo/clone/clone.go:245:remoteURL",
 ]
 
