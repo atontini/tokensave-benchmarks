@@ -2,12 +2,16 @@
 #
 # Every answer was taken from the source at the pinned commit (Universal Ctags
 # definitions cross-checked against a text scan, and reading the code), never
-# from TokenSave output, and this file was committed before the first run.
+# from TokenSave output. The file was committed before the first run. An
+# independent review of that run then found wrong and missing answers, which
+# were corrected against the source in a later commit.
 #
 # relevant  definitions that answer the query, as "path:line:name", or a file
-#           path for queries in the `path` category.
+#           path for queries in the `path` category. "67|68" are the
+#           declarations of one overloaded function.
 # neutral   other definitions with the same name (fields, re-exports, impl
-#           blocks). Returning one counts neither for nor against a tool.
+#           blocks) and debatable answers. Returning one counts neither for nor
+#           against a tool.
 # wrapper   functions that only forward to the answer. They count as wrong
 #           results, and the report says how often one outranks the answer.
 
