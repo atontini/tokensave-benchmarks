@@ -1,0 +1,1744 @@
+# Search quality queries with known answers.
+#
+# Every answer was taken from the source at the pinned commit (Universal Ctags
+# definitions cross-checked against a text scan, and reading the code), never
+# from TokenSave output, and this file was committed before the first run.
+#
+# relevant  definitions that answer the query, as "path:line:name", or a file
+#           path for queries in the `path` category.
+# neutral   other definitions with the same name (fields, re-exports, impl
+#           blocks). Returning one counts neither for nor against a tool.
+# wrapper   functions that only forward to the answer. They count as wrong
+#           results, and the report says how often one outranks the answer.
+
+[[repo]]
+name = "ripgrep"
+url = "https://github.com/BurntSushi/ripgrep"
+commit = "669cb4c755db20b26c3af3d923c042ae224c7496"
+
+[[repo]]
+name = "fastapi"
+url = "https://github.com/fastapi/fastapi"
+commit = "0124309edd2a59c8413716739e267c4f4e6e2d14"
+
+[[repo]]
+name = "vue-core"
+url = "https://github.com/vuejs/core"
+commit = "4d464dc86a2861b6bc2aff36c3a5850ccb2d3f7c"
+
+[[repo]]
+name = "gh-cli"
+url = "https://github.com/cli/cli"
+commit = "2f28d66fec4786d7e0fe6e549407932b73435b81"
+
+[[repo]]
+name = "django"
+url = "https://github.com/django/django"
+commit = "56b3b1bf02099ec86c6a4ef7ed17dd674689cedd"
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-sinkcontextkind"
+category = "exact"
+query = "SinkContextKind"
+relevant = [
+    "crates/searcher/src/sink.rs:430:SinkContextKind",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-files-parallel"
+category = "exact"
+query = "files_parallel"
+relevant = [
+    "crates/core/main.rs:283:files_parallel",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-try-associate"
+category = "exact"
+query = "try_associate"
+relevant = [
+    "crates/cli/src/decompress.rs:127:try_associate",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-jsonbuilder"
+category = "exact"
+query = "JSONBuilder"
+relevant = [
+    "crates/printer/src/json.rs:54:JSONBuilder",
+]
+neutral = [
+    "crates/printer/src/json.rs:58:JSONBuilder",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-binary-detection"
+category = "exact"
+query = "binary_detection"
+relevant = [
+    "crates/printer/src/json.rs:963:binary_detection",
+    "crates/searcher/src/line_buffer.rs:196:binary_detection",
+    "crates/searcher/src/searcher/mod.rs:513:binary_detection",
+    "crates/searcher/src/searcher/mod.rs:896:binary_detection",
+    "crates/searcher/src/testutil.rs:400:binary_detection",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-is-stdin"
+category = "exact"
+query = "is_stdin"
+relevant = [
+    "crates/core/flags/lowargs.rs:656:is_stdin",
+    "crates/core/haystack.rs:117:is_stdin",
+    "crates/ignore/src/walk.rs:165:is_stdin",
+    "crates/ignore/src/walk.rs:56:is_stdin",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-exact-trim-ascii-prefix"
+category = "exact"
+query = "trim_ascii_prefix"
+relevant = [
+    "crates/printer/src/standard.rs:1594:trim_ascii_prefix",
+    "crates/printer/src/util.rs:489:trim_ascii_prefix",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-look-alike-linebuffer"
+category = "look-alike"
+query = "LineBuffer"
+relevant = [
+    "crates/searcher/src/line_buffer.rs:294:LineBuffer",
+]
+neutral = [
+    "crates/searcher/src/line_buffer.rs:325:LineBuffer",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-look-alike-size-limit"
+category = "look-alike"
+query = "size_limit"
+relevant = [
+    "crates/regex/src/matcher.rs:209:size_limit",
+]
+neutral = [
+    "crates/regex/src/config.rs:34:size_limit",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-partial-trim-ascii"
+category = "partial"
+query = "trim_ascii"
+name = "trim_ascii"
+relevant = [
+    "crates/printer/src/standard.rs:1594:trim_ascii_prefix",
+    "crates/printer/src/standard.rs:2260:trim_ascii",
+    "crates/printer/src/standard.rs:2283:trim_ascii_multi_line",
+    "crates/printer/src/standard.rs:2308:trim_ascii_with_line_term",
+    "crates/printer/src/standard.rs:358:trim_ascii",
+    "crates/printer/src/util.rs:489:trim_ascii_prefix",
+]
+neutral = [
+    "crates/printer/src/standard.rs:50:trim_ascii",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-partial-binary-detect"
+category = "partial"
+query = "binary_detect"
+name = "binary_detect"
+relevant = [
+    "crates/core/search.rs:139:binary_detection_implicit",
+    "crates/core/search.rs:155:binary_detection_explicit",
+    "crates/printer/src/json.rs:963:binary_detection",
+    "crates/searcher/src/line_buffer.rs:196:binary_detection",
+    "crates/searcher/src/line_buffer.rs:330:set_binary_detection",
+    "crates/searcher/src/searcher/mod.rs:513:binary_detection",
+    "crates/searcher/src/searcher/mod.rs:852:set_binary_detection",
+    "crates/searcher/src/searcher/mod.rs:896:binary_detection",
+    "crates/searcher/src/testutil.rs:400:binary_detection",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-partial-pathprinter"
+category = "partial"
+query = "PathPrinter"
+name = "PathPrinter"
+relevant = [
+    "crates/printer/src/path.rs:150:PathPrinter",
+    "crates/printer/src/path.rs:35:PathPrinterBuilder",
+]
+neutral = [
+    "crates/printer/src/path.rs:156:PathPrinter",
+    "crates/printer/src/path.rs:39:PathPrinterBuilder",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-qualified-linebuffer-fill"
+category = "qualified"
+query = "LineBuffer::fill"
+name = "fill"
+relevant = [
+    "crates/searcher/src/line_buffer.rs:406:fill",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-qualified-searcher-search-reader"
+category = "qualified"
+query = "Searcher::search_reader"
+name = "search_reader"
+relevant = [
+    "crates/searcher/src/searcher/mod.rs:756:search_reader",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-scoped-dir-is-stdin-crates-ignore"
+category = "scoped-dir"
+query = "is_stdin"
+path_include = ["crates/ignore/"]
+relevant = [
+    "crates/ignore/src/walk.rs:165:is_stdin",
+    "crates/ignore/src/walk.rs:56:is_stdin",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-scoped-dir-binary-byte-offset-crates-searcher"
+category = "scoped-dir"
+query = "binary_byte_offset"
+path_include = ["crates/searcher/"]
+relevant = [
+    "crates/searcher/src/line_buffer.rs:239:binary_byte_offset",
+    "crates/searcher/src/line_buffer.rs:356:binary_byte_offset",
+    "crates/searcher/src/searcher/core.rs:91:binary_byte_offset",
+    "crates/searcher/src/sink.rs:359:binary_byte_offset",
+]
+neutral = [
+    "crates/searcher/src/line_buffer.rs:322:binary_byte_offset",
+    "crates/searcher/src/searcher/core.rs:29:binary_byte_offset",
+    "crates/searcher/src/sink.rs:342:binary_byte_offset",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-scoped-file-binary-detection-crates-searcher-src-searcher-mod-rs"
+category = "scoped-file"
+query = "binary_detection"
+path_include = ["crates/searcher/src/searcher/mod.rs"]
+relevant = [
+    "crates/searcher/src/searcher/mod.rs:513:binary_detection",
+    "crates/searcher/src/searcher/mod.rs:896:binary_detection",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-scoped-file-is-stdin-crates-core-haystack-rs"
+category = "scoped-file"
+query = "is_stdin"
+path_include = ["crates/core/haystack.rs"]
+relevant = [
+    "crates/core/haystack.rs:117:is_stdin",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-no-answer-zqx-frobnicate-widget"
+category = "no-answer"
+query = "zqx_frobnicate_widget"
+relevant = []
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-no-answer-paymentgatewayclient"
+category = "no-answer"
+query = "PaymentGatewayClient"
+relevant = []
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-no-answer-kubernetes-pod-scheduler"
+category = "no-answer"
+query = "kubernetes pod scheduler"
+relevant = []
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-run-sync-endpoint"
+category = "exact"
+query = "_run_sync_endpoint"
+relevant = [
+    "fastapi/telemetry/_api.py:247:_run_sync_endpoint",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-get-typed-annotation"
+category = "exact"
+query = "get_typed_annotation"
+relevant = [
+    "fastapi/dependencies/utils.py:261:get_typed_annotation",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-wrap-app-with-body-limit"
+category = "exact"
+query = "wrap_app_with_body_limit"
+relevant = [
+    "fastapi/_body_limit.py:53:wrap_app_with_body_limit",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-oauthflowpassword"
+category = "exact"
+query = "OAuthFlowPassword"
+relevant = [
+    "fastapi/openapi/models.py:362:OAuthFlowPassword",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-add-api-route"
+category = "exact"
+query = "add_api_route"
+relevant = [
+    "fastapi/applications.py:1237:add_api_route",
+    "fastapi/routing.py:3116:add_api_route",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-exact-make-not-authenticated-error"
+category = "exact"
+query = "make_not_authenticated_error"
+relevant = [
+    "docs_src/authentication_error_status_code/tutorial001.py:10:make_not_authenticated_error",
+    "fastapi/security/api_key.py:31:make_not_authenticated_error",
+    "fastapi/security/http.py:87:make_not_authenticated_error",
+    "fastapi/security/oauth2.py:401:make_not_authenticated_error",
+    "fastapi/security/open_id_connect_url.py:80:make_not_authenticated_error",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-look-alike-get-openapi"
+category = "look-alike"
+query = "get_openapi"
+relevant = [
+    "fastapi/openapi/utils.py:577:get_openapi",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-look-alike-exception-handler"
+category = "look-alike"
+query = "exception_handler"
+relevant = [
+    "fastapi/applications.py:5087:exception_handler",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-partial-typed-annotation"
+category = "partial"
+query = "typed_annotation"
+name = "typed_annotation"
+relevant = [
+    "fastapi/dependencies/utils.py:261:get_typed_annotation",
+    "tests/test_dependencies_utils.py:4:test_get_typed_annotation",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-partial-oauthflow"
+category = "partial"
+query = "OAuthFlow"
+name = "OAuthFlow"
+relevant = [
+    "fastapi/openapi/models.py:353:OAuthFlow",
+    "fastapi/openapi/models.py:358:OAuthFlowImplicit",
+    "fastapi/openapi/models.py:362:OAuthFlowPassword",
+    "fastapi/openapi/models.py:366:OAuthFlowClientCredentials",
+    "fastapi/openapi/models.py:370:OAuthFlowAuthorizationCode",
+    "fastapi/openapi/models.py:375:OAuthFlows",
+]
+neutral = [
+    "fastapi/security/oauth2.py:6:OAuthFlowsModel",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-partial-not-authenticated"
+category = "partial"
+query = "not_authenticated"
+name = "not_authenticated"
+relevant = [
+    "docs_src/authentication_error_status_code/tutorial001.py:10:make_not_authenticated_error",
+    "fastapi/security/api_key.py:31:make_not_authenticated_error",
+    "fastapi/security/http.py:87:make_not_authenticated_error",
+    "fastapi/security/oauth2.py:401:make_not_authenticated_error",
+    "fastapi/security/open_id_connect_url.py:80:make_not_authenticated_error",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-qualified-apirouter-add-api-route"
+category = "qualified"
+query = "APIRouter.add_api_route"
+name = "add_api_route"
+relevant = [
+    "fastapi/routing.py:3116:add_api_route",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-qualified-fastapi-openapi"
+category = "qualified"
+query = "FastAPI.openapi"
+name = "openapi"
+relevant = [
+    "fastapi/applications.py:1115:openapi",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-scoped-dir-read-main-docs-src-behind-a-proxy"
+category = "scoped-dir"
+query = "read_main"
+path_include = ["docs_src/behind_a_proxy/"]
+relevant = [
+    "docs_src/behind_a_proxy/tutorial001.py:7:read_main",
+    "docs_src/behind_a_proxy/tutorial002.py:7:read_main",
+    "docs_src/behind_a_proxy/tutorial003.py:12:read_main",
+    "docs_src/behind_a_proxy/tutorial004.py:13:read_main",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-scoped-dir-websocket-endpoint-docs-src-websockets"
+category = "scoped-dir"
+query = "websocket_endpoint"
+path_include = ["docs_src/websockets_/"]
+relevant = [
+    "docs_src/websockets_/tutorial001.py:47:websocket_endpoint",
+    "docs_src/websockets_/tutorial002.py:77:websocket_endpoint",
+    "docs_src/websockets_/tutorial002_non_an.py:75:websocket_endpoint",
+    "docs_src/websockets_/tutorial003.py:72:websocket_endpoint",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-scoped-file-add-api-route-fastapi-applications-py"
+category = "scoped-file"
+query = "add_api_route"
+path_include = ["fastapi/applications.py"]
+relevant = [
+    "fastapi/applications.py:1237:add_api_route",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-scoped-file-create-file-docs-src-request-files-tutorial001-03-py"
+category = "scoped-file"
+query = "create_file"
+path_include = ["docs_src/request_files/tutorial001_03.py"]
+relevant = [
+    "docs_src/request_files/tutorial001_03.py:9:create_file",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-no-answer-zqx-frobnicate-widget"
+category = "no-answer"
+query = "zqx_frobnicate_widget"
+relevant = []
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-no-answer-paymentgatewayclient"
+category = "no-answer"
+query = "PaymentGatewayClient"
+relevant = []
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-no-answer-bluetooth-pairing-handshake"
+category = "no-answer"
+query = "bluetooth pairing handshake"
+relevant = []
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-defineasynccomponent"
+category = "exact"
+query = "defineAsyncComponent"
+relevant = [
+    "packages/runtime-core/__tests__/components/Suspense.spec.ts:67:defineAsyncComponent",
+    "packages/runtime-core/src/apiAsyncComponent.ts:47:defineAsyncComponent",
+]
+neutral = [
+    "packages/vue/__tests__/e2e/Transition.spec.ts:2233:defineAsyncComponent",
+    "packages/vue/__tests__/e2e/Transition.spec.ts:2306:defineAsyncComponent",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:28:defineAsyncComponent",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-normalizechildren"
+category = "exact"
+query = "normalizeChildren"
+relevant = [
+    "packages/runtime-core/src/vnode.ts:841:normalizeChildren",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-settlebuffer"
+category = "exact"
+query = "settleBuffer"
+relevant = [
+    "packages/server-renderer/src/renderToString.ts:130:settleBuffer",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-createassignmentexpression"
+category = "exact"
+query = "createAssignmentExpression"
+relevant = [
+    "packages/compiler-core/src/ast.ts:841:createAssignmentExpression",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-getinnerchild"
+category = "exact"
+query = "getInnerChild"
+relevant = [
+    "packages/runtime-core/src/components/BaseTransition.ts:535:getInnerChild",
+    "packages/runtime-core/src/components/KeepAlive.ts:511:getInnerChild",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-exact-warndeprecation"
+category = "exact"
+query = "warnDeprecation"
+relevant = [
+    "packages/compiler-core/src/compat/compatConfig.ts:130:warnDeprecation",
+    "packages/runtime-core/src/compat/compatConfig.ts:438:warnDeprecation",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-look-alike-validateprop"
+category = "look-alike"
+query = "validateProp"
+relevant = [
+    "packages/runtime-core/src/componentProps.ts:682:validateProp",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-look-alike-compilererror"
+category = "look-alike"
+query = "CompilerError"
+relevant = [
+    "packages/compiler-core/src/errors.ts:3:CompilerError",
+]
+neutral = [
+    "packages-private/template-explorer/src/index.ts:3:CompilerError",
+    "packages/compiler-core/src/index.ts:36:CompilerError",
+    "packages/compiler-dom/__tests__/transforms/ignoreSideEffectTags.spec.ts:1:CompilerError",
+    "packages/compiler-dom/__tests__/transforms/validateHtmlNesting.spec.ts:1:CompilerError",
+    "packages/compiler-dom/src/errors.ts:2:CompilerError",
+    "packages/compiler-dom/src/transforms/validateHtmlNesting.ts:2:CompilerError",
+    "packages/compiler-sfc/__tests__/compileScript.spec.ts:4:CompilerError",
+    "packages/compiler-sfc/__tests__/compileTemplate.spec.ts:4:CompilerError",
+    "packages/compiler-sfc/src/parse.ts:4:CompilerError",
+    "packages/compiler-sfc/src/template/resolveTemplateAST.ts:2:CompilerError",
+    "packages/compiler-ssr/src/errors.ts:2:CompilerError",
+    "packages/compiler-ssr/src/ssrCodegenTransform.ts:4:CompilerError",
+    "packages/vue-compat/src/index.ts:5:CompilerError",
+    "packages/vue/src/index.ts:5:CompilerError",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-partial-asynccomponent"
+category = "partial"
+query = "AsyncComponent"
+name = "AsyncComponent"
+relevant = [
+    "packages/runtime-core/__tests__/components/Suspense.spec.ts:67:defineAsyncComponent",
+    "packages/runtime-core/src/apiAsyncComponent.ts:27:AsyncComponentOptions",
+    "packages/runtime-core/src/apiAsyncComponent.ts:47:defineAsyncComponent",
+    "packages/runtime-core/src/compat/componentAsync.ts:26:convertLegacyAsyncComponent",
+    "packages/runtime-core/src/renderer.ts:2694:resolveAsyncComponentPlaceholder",
+]
+neutral = [
+    "packages/runtime-core/src/apiAsyncComponent.ts:21:AsyncComponentResolveResult",
+    "packages/runtime-core/src/apiAsyncComponent.ts:23:AsyncComponentLoader",
+    "packages/runtime-core/src/compat/componentAsync.ts:16:LegacyAsyncComponent",
+    "packages/runtime-core/src/compat/componentAsync.ts:21:normalizedAsyncComponentMap",
+    "packages/server-renderer/__tests__/ssrTeleport.spec.ts:132:asyncComponent",
+    "packages/server-renderer/__tests__/ssrTeleport.spec.ts:151:asyncComponent",
+    "packages/vue/__tests__/e2e/Transition.spec.ts:2233:defineAsyncComponent",
+    "packages/vue/__tests__/e2e/Transition.spec.ts:2306:defineAsyncComponent",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:28:defineAsyncComponent",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-partial-innerchild"
+category = "partial"
+query = "InnerChild"
+name = "InnerChild"
+relevant = [
+    "packages/runtime-core/src/components/BaseTransition.ts:535:getInnerChild",
+    "packages/runtime-core/src/components/KeepAlive.ts:266:cacheInnerChild",
+    "packages/runtime-core/src/components/KeepAlive.ts:511:getInnerChild",
+]
+neutral = [
+    "packages/runtime-core/__tests__/components/KeepAlive.spec.ts:978:innerChild",
+    "packages/runtime-core/src/components/BaseTransition.ts:188:innerChild",
+    "packages/runtime-core/src/components/BaseTransition.ts:204:oldInnerChild",
+    "packages/runtime-dom/__tests__/customElement.spec.ts:1049:innerChildValues",
+    "packages/runtime-dom/__tests__/customElement.spec.ts:1096:InnerChild",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-partial-customelement"
+category = "partial"
+query = "CustomElement"
+name = "CustomElement"
+relevant = [
+    "packages/compiler-ssr/__tests__/ssrVModel.spec.ts:492:isCustomElement",
+    "packages/runtime-core/src/component.ts:1284:ComponentCustomElementInterface",
+    "packages/runtime-dom/__tests__/patchEvents.spec.ts:245:TestCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:157:defineCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:168:defineCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:178:VueCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:189:defineSSRCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:53:CustomElementOptions",
+    "packages/runtime-dom/src/apiCustomElement.ts:65:defineCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:72:defineCustomElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:81:defineCustomElement",
+]
+neutral = [
+    "packages/compiler-core/src/options.ts:247:isCustomElement",
+    "packages/compiler-core/src/options.ts:66:isCustomElement",
+    "packages/compiler-dom/src/transforms/vModel.ts:49:isCustomElement",
+    "packages/compiler-sfc/src/compileScript.ts:141:customElement",
+    "packages/compiler-sfc/src/script/context.ts:94:customElement",
+    "packages/runtime-core/src/apiCreateApp.ts:150:isCustomElement",
+    "packages/runtime-core/src/component.ts:1036:isCustomElement",
+    "packages/runtime-core/src/componentOptions.ts:235:isCustomElement",
+    "packages/runtime-core/src/hydration.ts:519:isCustomElement",
+    "packages/runtime-dom/__tests__/customElement.spec.ts:1440:customElements",
+    "packages/runtime-dom/__tests__/customElement.spec.ts:1940:customElements",
+    "packages/runtime-dom/__tests__/customElement.spec.ts:2696:defineCustomElement",
+    "packages/runtime-dom/__tests__/patchEvents.spec.ts:255:customElement",
+    "packages/runtime-dom/src/apiCustomElement.ts:4:ComponentCustomElementInterface",
+    "packages/runtime-dom/src/index.ts:199:isCustomElement",
+    "packages/runtime-dom/src/index.ts:267:CustomElementOptions",
+    "packages/server-renderer/src/helpers/ssrCompile.ts:37:isCustomElement",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:136:defineSSRCustomElement",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:27:defineSSRCustomElement",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:43:customElements",
+    "packages/vue/__tests__/e2e/ssr-custom-element.spec.ts:87:defineSSRCustomElement",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-scoped-dir-watch-packages-runtime-core-src"
+category = "scoped-dir"
+query = "watch"
+path_include = ["packages/runtime-core/src/"]
+relevant = [
+    "packages/runtime-core/src/apiWatch.ts:102:watch",
+    "packages/runtime-core/src/apiWatch.ts:114:watch",
+    "packages/runtime-core/src/apiWatch.ts:124:watch",
+    "packages/runtime-core/src/apiWatch.ts:134:watch",
+    "packages/runtime-core/src/apiWatch.ts:95:watch",
+]
+neutral = [
+    "packages/runtime-core/src/componentOptions.ts:1031:watch",
+    "packages/runtime-core/src/componentOptions.ts:409:watch",
+    "packages/runtime-core/src/componentOptions.ts:539:watch",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-scoped-dir-computed-packages-reactivity-src"
+category = "scoped-dir"
+query = "computed"
+path_include = ["packages/reactivity/src/"]
+relevant = [
+    "packages/reactivity/src/computed.ts:189:computed",
+    "packages/reactivity/src/computed.ts:193:computed",
+    "packages/reactivity/src/computed.ts:198:computed",
+]
+neutral = [
+    "packages/reactivity/src/dep.ts:210:computed",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-scoped-file-watch-packages-reactivity-src-watch-ts"
+category = "scoped-file"
+query = "watch"
+path_include = ["packages/reactivity/src/watch.ts"]
+relevant = [
+    "packages/reactivity/src/watch.ts:131:watch",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-scoped-file-compile-packages-compiler-dom-src-index-ts"
+category = "scoped-file"
+query = "compile"
+path_include = ["packages/compiler-dom/src/index.ts"]
+relevant = [
+    "packages/compiler-dom/src/index.ts:42:compile",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-no-answer-zqx-frobnicate-widget"
+category = "no-answer"
+query = "zqx_frobnicate_widget"
+relevant = []
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-no-answer-paymentgatewayclient"
+category = "no-answer"
+query = "PaymentGatewayClient"
+relevant = []
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-no-answer-gpu-shader-compilation"
+category = "no-answer"
+query = "gpu shader compilation"
+relevant = []
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-colorfromstring"
+category = "exact"
+query = "ColorFromString"
+relevant = [
+    "pkg/iostreams/color.go:236:ColorFromString",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-describejson"
+category = "exact"
+query = "describeJSON"
+relevant = [
+    "script/ghmock/checker.go:241:describeJSON",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-renderresults"
+category = "exact"
+query = "renderResults"
+relevant = [
+    "pkg/cmd/skills/search/search.go:441:renderResults",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-formatremoteurl"
+category = "exact"
+query = "FormatRemoteURL"
+relevant = [
+    "internal/ghrepo/repo.go:95:FormatRemoteURL",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-httpclientfunc"
+category = "exact"
+query = "HttpClientFunc"
+relevant = [
+    "pkg/cmd/factory/default.go:199:HttpClientFunc",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-exact-authflow"
+category = "exact"
+query = "AuthFlow"
+relevant = [
+    "internal/authflow/flow.go:42:AuthFlow",
+]
+neutral = [
+    "pkg/cmd/auth/login/login.go:50:AuthFlow",
+    "pkg/cmd/auth/refresh/refresh.go:36:AuthFlow",
+    "pkg/cmd/auth/shared/login_flow.go:57:AuthFlow",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-look-alike-repometadata"
+category = "look-alike"
+query = "RepoMetadata"
+relevant = [
+    "api/queries_repo.go:986:RepoMetadata",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-look-alike-assignableuser"
+category = "look-alike"
+query = "AssignableUser"
+relevant = [
+    "api/queries_repo.go:1173:AssignableUser",
+]
+neutral = [
+    "api/queries_pr_review.go:196:AssignableUser",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-partial-formatremote"
+category = "partial"
+query = "FormatRemote"
+name = "FormatRemote"
+relevant = [
+    "internal/ghrepo/repo.go:95:FormatRemoteURL",
+    "internal/ghrepo/repo_test.go:224:TestFormatRemoteURL",
+    "pkg/cmd/gist/clone/clone.go:96:formatRemoteURL",
+    "pkg/cmd/gist/clone/clone_test.go:123:Test_formatRemoteURL",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-partial-repooverride"
+category = "partial"
+query = "RepoOverride"
+name = "RepoOverride"
+relevant = [
+    "pkg/cmd/pr/status/status_test.go:405:TestPRStatus_blankSlateRepoOverride",
+    "pkg/cmdutil/repo_override.go:36:EnableRepoOverride",
+    "pkg/cmdutil/repo_override_test.go:20:Test_EnableRepoOverride_authCheckIntegration",
+]
+neutral = [
+    "pkg/cmd/browse/browse.go:49:HasRepoOverride",
+    "pkg/cmd/issue/create/create.go:39:HasRepoOverride",
+    "pkg/cmd/pr/create/create.go:56:RepoOverride",
+    "pkg/cmd/pr/status/status.go:35:HasRepoOverride",
+    "pkg/cmd/release/create/create.go:56:RepoOverride",
+    "pkg/cmd/release/delete/delete.go:27:RepoOverride",
+    "pkg/cmd/repo/rename/rename.go:34:HasRepoOverride",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-partial-colorfrom"
+category = "partial"
+query = "ColorFrom"
+name = "ColorFrom"
+relevant = [
+    "pkg/iostreams/color.go:236:ColorFromString",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-scoped-dir-gitprotocol-internal-gh"
+category = "scoped-dir"
+query = "GitProtocol"
+path_include = ["internal/gh/"]
+relevant = [
+    "internal/gh/gh.go:57:GitProtocol",
+    "internal/gh/mock/config.go:595:GitProtocol",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-scoped-dir-listcodespaces-pkg-cmd-codespace"
+category = "scoped-dir"
+query = "ListCodespaces"
+path_include = ["pkg/cmd/codespace/"]
+relevant = [
+    "pkg/cmd/codespace/common.go:73:ListCodespaces",
+    "pkg/cmd/codespace/mock_api.go:816:ListCodespaces",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-scoped-file-configuredhelper-pkg-cmd-auth-shared-gitcredentials-helper-config-go"
+category = "scoped-file"
+query = "ConfiguredHelper"
+path_include = ["pkg/cmd/auth/shared/gitcredentials/helper_config.go"]
+relevant = [
+    "pkg/cmd/auth/shared/gitcredentials/helper_config.go:92:ConfiguredHelper",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-scoped-file-deleteoptions-pkg-cmd-label-delete-go"
+category = "scoped-file"
+query = "deleteOptions"
+path_include = ["pkg/cmd/label/delete.go"]
+relevant = [
+    "pkg/cmd/label/delete.go:19:deleteOptions",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-no-answer-zqx-frobnicate-widget"
+category = "no-answer"
+query = "zqx_frobnicate_widget"
+relevant = []
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-no-answer-paymentgatewayclient"
+category = "no-answer"
+query = "PaymentGatewayClient"
+relevant = []
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-no-answer-audio-waveform-resampling"
+category = "no-answer"
+query = "audio waveform resampling"
+relevant = []
+
+[[query]]
+repo = "django"
+id = "django-exact-find-command"
+category = "exact"
+query = "find_command"
+relevant = [
+    "django/core/management/utils.py:56:find_command",
+]
+
+[[query]]
+repo = "django"
+id = "django-exact-no-translations"
+category = "exact"
+query = "no_translations"
+relevant = [
+    "django/core/management/base.py:104:no_translations",
+]
+
+[[query]]
+repo = "django"
+id = "django-exact-formset-factory"
+category = "exact"
+query = "formset_factory"
+relevant = [
+    "django/forms/formsets.py:535:formset_factory",
+]
+
+[[query]]
+repo = "django"
+id = "django-exact-user-change-password"
+category = "exact"
+query = "user_change_password"
+relevant = [
+    "django/contrib/auth/admin.py:150:user_change_password",
+]
+
+[[query]]
+repo = "django"
+id = "django-exact-execute-sql"
+category = "exact"
+query = "execute_sql"
+relevant = [
+    "django/db/models/sql/compiler.py:1595:execute_sql",
+    "django/db/models/sql/compiler.py:1925:execute_sql",
+    "django/db/models/sql/compiler.py:2114:execute_sql",
+]
+
+[[query]]
+repo = "django"
+id = "django-exact-handle-label"
+category = "exact"
+query = "handle_label"
+relevant = [
+    "django/contrib/staticfiles/management/commands/findstatic.py:20:handle_label",
+    "django/core/management/base.py:711:handle_label",
+    "tests/admin_scripts/management/commands/label_command.py:8:handle_label",
+]
+
+[[query]]
+repo = "django"
+id = "django-look-alike-fileuploadhandler"
+category = "look-alike"
+query = "FileUploadHandler"
+relevant = [
+    "django/core/files/uploadhandler.py:70:FileUploadHandler",
+]
+
+[[query]]
+repo = "django"
+id = "django-look-alike-test-database-tblspace"
+category = "look-alike"
+query = "_test_database_tblspace"
+relevant = [
+    "django/db/backends/oracle/creation.py:417:_test_database_tblspace",
+]
+
+[[query]]
+repo = "django"
+id = "django-partial-no-translat"
+category = "partial"
+query = "no_translat"
+name = "no_translat"
+relevant = [
+    "django/core/management/base.py:104:no_translations",
+    "tests/user_commands/tests.py:107:test_no_translations_deactivate_translations",
+]
+
+[[query]]
+repo = "django"
+id = "django-partial-change-password"
+category = "partial"
+query = "change_password"
+name = "change_password"
+relevant = [
+    "django/contrib/auth/admin.py:150:user_change_password",
+    "tests/admin_views/test_password_form.py:58:test_change_password_for_existing_user",
+    "tests/admin_views/tests.py:1475:test_hide_change_password",
+    "tests/admin_views/tests.py:1966:test_change_password_template",
+    "tests/admin_views/tests.py:1995:test_change_password_template_helptext_no_id",
+    "tests/async/test_async_auth.py:88:test_change_password",
+    "tests/auth_tests/test_views.py:1529:test_user_with_usable_password_change_password",
+    "tests/auth_tests/test_views.py:1629:test_user_with_unusable_password_change_password",
+    "tests/auth_tests/test_views.py:1700:test_user_change_password_passes_user_to_has_change_permission",
+]
+neutral = [
+    "django/contrib/auth/admin.py:72:change_password_form",
+    "tests/admin_views/tests.py:2008:change_password_form",
+]
+
+[[query]]
+repo = "django"
+id = "django-partial-tblspace"
+category = "partial"
+query = "tblspace"
+name = "tblspace"
+relevant = [
+    "django/db/backends/oracle/creation.py:417:_test_database_tblspace",
+    "django/db/backends/oracle/creation.py:420:_test_database_tblspace_tmp",
+    "django/db/backends/oracle/creation.py:426:_test_database_tblspace_datafile",
+    "django/db/backends/oracle/creation.py:430:_test_database_tblspace_tmp_datafile",
+    "django/db/backends/oracle/creation.py:434:_test_database_tblspace_maxsize",
+    "django/db/backends/oracle/creation.py:437:_test_database_tblspace_tmp_maxsize",
+    "django/db/backends/oracle/creation.py:440:_test_database_tblspace_size",
+    "django/db/backends/oracle/creation.py:443:_test_database_tblspace_tmp_size",
+    "django/db/backends/oracle/creation.py:446:_test_database_tblspace_extsize",
+    "django/db/backends/oracle/creation.py:449:_test_database_tblspace_tmp_extsize",
+]
+
+[[query]]
+repo = "django"
+id = "django-qualified-queryset-bulk-create"
+category = "qualified"
+query = "QuerySet.bulk_create"
+name = "bulk_create"
+relevant = [
+    "django/db/models/query.py:874:bulk_create",
+]
+
+[[query]]
+repo = "django"
+id = "django-qualified-basecommand-handle"
+category = "qualified"
+query = "BaseCommand.handle"
+name = "handle"
+relevant = [
+    "django/core/management/base.py:623:handle",
+]
+
+[[query]]
+repo = "django"
+id = "django-scoped-dir-add-prefix-django-forms"
+category = "scoped-dir"
+query = "add_prefix"
+path_include = ["django/forms/"]
+relevant = [
+    "django/forms/forms.py:208:add_prefix",
+    "django/forms/formsets.py:505:add_prefix",
+]
+
+[[query]]
+repo = "django"
+id = "django-scoped-dir-create-model-django-contrib-gis"
+category = "scoped-dir"
+query = "create_model"
+path_include = ["django/contrib/gis/"]
+relevant = [
+    "django/contrib/gis/db/backends/oracle/schema.py:66:create_model",
+    "django/contrib/gis/db/backends/spatialite/schema.py:84:create_model",
+]
+
+[[query]]
+repo = "django"
+id = "django-scoped-file-add-prefix-django-forms-formsets-py"
+category = "scoped-file"
+query = "add_prefix"
+path_include = ["django/forms/formsets.py"]
+relevant = [
+    "django/forms/formsets.py:505:add_prefix",
+]
+
+[[query]]
+repo = "django"
+id = "django-scoped-file-register-django-contrib-admin-sites-py"
+category = "scoped-file"
+query = "register"
+path_include = ["django/contrib/admin/sites.py"]
+relevant = [
+    "django/contrib/admin/sites.py:95:register",
+]
+
+[[query]]
+repo = "django"
+id = "django-no-answer-zqx-frobnicate-widget"
+category = "no-answer"
+query = "zqx_frobnicate_widget"
+relevant = []
+
+[[query]]
+repo = "django"
+id = "django-no-answer-paymentgatewayclient"
+category = "no-answer"
+query = "PaymentGatewayClient"
+relevant = []
+
+[[query]]
+repo = "django"
+id = "django-no-answer-video-codec-transcoding"
+category = "no-answer"
+query = "video codec transcoding"
+relevant = []
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-natural-language-threads"
+category = "natural-language"
+query = "decide how many threads to use when the user does not say"
+relevant = [
+    "crates/core/flags/hiargs.rs:1367:default_thread_count",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-natural-language-other-engine"
+category = "natural-language"
+query = "recommend switching to PCRE2 when a pattern fails to compile"
+relevant = [
+    "crates/core/flags/hiargs.rs:1600:suggest_other_engine",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-natural-language-nothing-searched"
+category = "natural-language"
+query = "warn the user that no files were searched"
+relevant = [
+    "crates/core/main.rs:427:eprint_nothing_searched",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-natural-language-magic"
+category = "natural-language"
+query = "pick a decompression program by looking at the first bytes of a file"
+relevant = [
+    "crates/cli/src/decompress.rs:208:command_by_magic",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-natural-language-smart-case"
+category = "natural-language"
+query = "check whether a regex pattern contains a capital letter"
+relevant = [
+    "crates/regex/src/ast.rs:39:any_uppercase",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-words-size"
+category = "words"
+query = "human readable size suffix bytes"
+relevant = [
+    "crates/cli/src/human.rs:79:parse_human_readable_size",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-words-excludes"
+category = "words"
+query = "git config core excludesfile path"
+relevant = [
+    "crates/ignore/src/gitignore.rs:720:parse_excludes_file",
+    "crates/ignore/src/gitignore.rs:639:gitconfig_excludes_path",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-words-hyperlink"
+category = "words"
+query = "hyperlink format scheme validation"
+relevant = [
+    "crates/printer/src/hyperlink/mod.rs:481:validate_scheme",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-words-posix"
+category = "words"
+query = "glob posix character class parsing"
+relevant = [
+    "crates/globset/src/glob.rs:1130:try_parse_posix_class",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-path-line-buffer"
+category = "path"
+query = "line buffer implementation"
+relevant = [
+    "crates/searcher/src/line_buffer.rs",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-path-default-types"
+category = "path"
+query = "default file type definitions"
+relevant = [
+    "crates/ignore/src/default_types.rs",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-path-man-page"
+category = "path"
+query = "man page generation"
+relevant = [
+    "crates/core/flags/doc/man.rs",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-path-fish"
+category = "path"
+query = "fish shell completion"
+relevant = [
+    "crates/core/flags/complete/fish.rs",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-wrapper-interpolate"
+category = "wrapper"
+query = "expand capture group references in a replacement string"
+relevant = [
+    "crates/matcher/src/interpolate.rs:14:interpolate",
+]
+wrapper = [
+    "crates/matcher/src/lib.rs:441:interpolate",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-wrapper-binary"
+category = "wrapper"
+query = "find an executable by searching the PATH environment variable"
+relevant = [
+    "crates/cli/src/decompress.rs:554:try_resolve_binary",
+]
+wrapper = [
+    "crates/cli/src/decompress.rs:526:resolve_binary",
+]
+
+[[query]]
+repo = "ripgrep"
+id = "ripgrep-wrapper-search-file"
+category = "wrapper"
+query = "search the contents of an open file, using a memory map when possible"
+relevant = [
+    "crates/searcher/src/searcher/mod.rs:693:search_file_maybe_path",
+]
+wrapper = [
+    "crates/searcher/src/searcher/mod.rs:680:search_file",
+    "crates/searcher/src/searcher/mod.rs:658:search_path",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-natural-language-dependencies"
+category = "natural-language"
+query = "resolve the dependencies an endpoint declares for an incoming request"
+relevant = [
+    "fastapi/dependencies/utils.py:668:solve_dependencies",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-natural-language-to-json"
+category = "natural-language"
+query = "convert any python object into something that can be written as JSON"
+relevant = [
+    "fastapi/encoders.py:129:jsonable_encoder",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-natural-language-auth-header"
+category = "natural-language"
+query = "split the Authorization header into scheme and credentials"
+relevant = [
+    "fastapi/security/utils.py:1:get_authorization_scheme_param",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-natural-language-threadpool"
+category = "natural-language"
+query = "use a blocking context manager from async code"
+relevant = [
+    "fastapi/concurrency.py:25:contextmanager_in_threadpool",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-natural-language-after-response"
+category = "natural-language"
+query = "schedule work to run after the response has been sent"
+relevant = [
+    "fastapi/background.py:41:add_task",
+    "fastapi/background.py:12:BackgroundTasks",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-words-swagger"
+category = "words"
+query = "swagger ui html page"
+relevant = [
+    "fastapi/openapi/docs.py:40:get_swagger_ui_html",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-words-websocket-errors"
+category = "words"
+query = "websocket request validation exception handler"
+relevant = [
+    "fastapi/exception_handlers.py:29:websocket_request_validation_exception_handler",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-words-password-form"
+category = "words"
+query = "oauth2 password request form"
+relevant = [
+    "fastapi/security/oauth2.py:14:OAuth2PasswordRequestForm",
+    "fastapi/security/oauth2.py:162:OAuth2PasswordRequestFormStrict",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-words-sse"
+category = "words"
+query = "server sent event wire format"
+relevant = [
+    "fastapi/sse.py:165:format_sse_event",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-words-merge-dict"
+category = "words"
+query = "merge nested dictionaries"
+relevant = [
+    "fastapi/utils.py:103:deep_dict_update",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-path-api-key"
+category = "path"
+query = "api key security"
+relevant = [
+    "fastapi/security/api_key.py",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-path-exception-handlers"
+category = "path"
+query = "exception handlers"
+relevant = [
+    "fastapi/exception_handlers.py",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-path-openapi-docs"
+category = "path"
+query = "openapi docs pages"
+relevant = [
+    "fastapi/openapi/docs.py",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-wrapper-openapi"
+category = "wrapper"
+query = "generate the OpenAPI schema from a list of routes"
+relevant = [
+    "fastapi/openapi/utils.py:577:get_openapi",
+]
+wrapper = [
+    "fastapi/applications.py:1115:openapi",
+]
+
+[[query]]
+repo = "fastapi"
+id = "fastapi-wrapper-add-route"
+category = "wrapper"
+query = "register a new path operation on a router"
+relevant = [
+    "fastapi/routing.py:3116:add_api_route",
+]
+wrapper = [
+    "fastapi/applications.py:1237:add_api_route",
+    "fastapi/routing.py:3230:api_route",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-natural-language-after-flush"
+category = "natural-language"
+query = "run a callback after the next DOM update has been applied"
+relevant = [
+    "packages/runtime-core/src/scheduler.ts:67:nextTick",
+    "packages/runtime-core/src/scheduler.ts:68:nextTick",
+    "packages/runtime-core/src/scheduler.ts:72:nextTick",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-natural-language-dedupe-job"
+category = "natural-language"
+query = "add a job to the update queue without adding it twice"
+relevant = [
+    "packages/runtime-core/src/scheduler.ts:110:queueJob",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-natural-language-html-escape"
+category = "natural-language"
+query = "make text safe to insert into HTML"
+relevant = [
+    "packages/shared/src/escapeHtml.ts:3:escapeHtml",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-natural-language-lis"
+category = "natural-language"
+query = "work out which children can stay in place so fewer DOM nodes are moved"
+relevant = [
+    "packages/runtime-core/src/renderer.ts:2633:getSequence",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-natural-language-stop-tracking"
+category = "natural-language"
+query = "temporarily stop collecting reactive dependencies"
+relevant = [
+    "packages/reactivity/src/effect.ts:525:pauseTracking",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-words-class-binding"
+category = "words"
+query = "class binding string array object"
+relevant = [
+    "packages/shared/src/normalizeProp.ts:72:normalizeClass",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-words-teleport"
+category = "words"
+query = "teleport target resolve"
+relevant = [
+    "packages/runtime-core/src/components/Teleport.ts:45:resolveTarget",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-words-transition-class"
+category = "words"
+query = "transition class add remove"
+relevant = [
+    "packages/runtime-dom/src/components/Transition.ts:345:addTransitionClass",
+    "packages/runtime-dom/src/components/Transition.ts:353:removeTransitionClass",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-words-reactive-refs"
+category = "words"
+query = "convert reactive object properties to refs"
+relevant = [
+    "packages/reactivity/src/ref.ts:361:toRefs",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-path-scheduler"
+category = "path"
+query = "scheduler queue"
+relevant = [
+    "packages/runtime-core/src/scheduler.ts",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-path-v-model"
+category = "path"
+query = "v-model directive for form inputs"
+relevant = [
+    "packages/runtime-dom/src/directives/vModel.ts",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-path-events"
+category = "path"
+query = "event patching"
+relevant = [
+    "packages/runtime-dom/src/modules/events.ts",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-path-tokenizer"
+category = "path"
+query = "template tokenizer"
+relevant = [
+    "packages/compiler-core/src/tokenizer.ts",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-wrapper-watch"
+category = "wrapper"
+query = "watch a reactive source and run a callback when it changes"
+relevant = [
+    "packages/reactivity/src/watch.ts:131:watch",
+]
+wrapper = [
+    "packages/runtime-core/src/apiWatch.ts:95:watch",
+    "packages/runtime-core/src/apiWatch.ts:102:watch",
+    "packages/runtime-core/src/apiWatch.ts:114:watch",
+    "packages/runtime-core/src/apiWatch.ts:124:watch",
+    "packages/runtime-core/src/apiWatch.ts:134:watch",
+    "packages/runtime-core/src/apiWatch.ts:149:doWatch",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-wrapper-compile"
+category = "wrapper"
+query = "compile a template into render function code"
+relevant = [
+    "packages/compiler-core/src/compile.ts:67:baseCompile",
+]
+wrapper = [
+    "packages/compiler-dom/src/index.ts:42:compile",
+]
+
+[[query]]
+repo = "vue-core"
+id = "vue-core-wrapper-computed"
+category = "wrapper"
+query = "create a computed ref from a getter"
+relevant = [
+    "packages/reactivity/src/computed.ts:189:computed",
+    "packages/reactivity/src/computed.ts:193:computed",
+    "packages/reactivity/src/computed.ts:198:computed",
+]
+wrapper = [
+    "packages/runtime-core/src/apiComputed.ts:4:computed",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-natural-language-remote-url"
+category = "natural-language"
+query = "turn a git remote address written in any form into a normal URL"
+relevant = [
+    "git/url.go:29:ParseURL",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-natural-language-time-ago"
+category = "natural-language"
+query = "describe in words how long ago something happened"
+relevant = [
+    "internal/text/text.go:46:FuzzyAgo",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-natural-language-logged-in"
+category = "natural-language"
+query = "check that the user is logged in before running a command"
+relevant = [
+    "pkg/cmdutil/auth_check.go:29:CheckAuth",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-natural-language-pager"
+category = "natural-language"
+query = "send long output through a program that shows one screen at a time"
+relevant = [
+    "pkg/iostreams/iostreams.go:217:StartPager",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-natural-language-json-output"
+category = "natural-language"
+query = "let a command print selected result fields as JSON"
+relevant = [
+    "pkg/cmdutil/json_flags.go:26:AddJSONFlags",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-words-full-name"
+category = "words"
+query = "owner repo full name parse"
+relevant = [
+    "internal/ghrepo/repo.go:46:FromFullName",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-words-graphql"
+category = "words"
+query = "graphql api endpoint hostname"
+relevant = [
+    "internal/ghinstance/host.go:46:GraphQLEndpoint",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-words-spinner"
+category = "words"
+query = "start progress spinner"
+relevant = [
+    "pkg/iostreams/iostreams.go:300:StartProgressIndicator",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-words-credential"
+category = "words"
+query = "credential pattern from git remote url"
+relevant = [
+    "git/client.go:117:CredentialPatternFromGitURL",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-path-browser"
+category = "path"
+query = "web browser opening"
+relevant = [
+    "internal/browser/browser.go",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-path-table"
+category = "path"
+query = "table printer"
+relevant = [
+    "internal/tableprinter/table_printer.go",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-path-repo-override"
+category = "path"
+query = "repository override flag"
+relevant = [
+    "pkg/cmdutil/repo_override.go",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-path-authflow"
+category = "path"
+query = "oauth login flow"
+relevant = [
+    "internal/authflow/flow.go",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-wrapper-clone-protocol"
+category = "wrapper"
+query = "clone protocol ssh"
+relevant = [
+    "internal/ghrepo/repo.go:95:FormatRemoteURL",
+]
+wrapper = [
+    "pkg/cmd/repo/clone/clone.go:245:remoteURL",
+]
+
+[[query]]
+repo = "gh-cli"
+id = "gh-cli-wrapper-git-clone"
+category = "wrapper"
+query = "run git clone for a repository URL"
+relevant = [
+    "git/client.go:920:Clone",
+]
+wrapper = [
+    "pkg/cmd/extension/git.go:11:Clone",
+    "pkg/cmd/extension/git.go:28:Clone",
+]
