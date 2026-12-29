@@ -19,7 +19,8 @@ The [plan](https://github.com/tokensave-dev/tokensave-benchmarks/issues/107#issu
 | Ratio of turns | 1.35 (1.24 to 1.46) |
 
 The ratios are geometric means with a 95% t interval on their logarithms, over all 20 pairs. The interval of the cost ends close
-to 1, so the difference may be small.
+to 1, so the difference may be small. No single pair decides it: without any one of them, the interval stays above 1, at the
+lowest from 1.002. This was checked after the results were known. 16 of the 20 pairs were dearer with TokenSave.
 
 | | Native tools | TokenSave and rules |
 |---|---:|---:|
@@ -28,6 +29,8 @@ to 1, so the difference may be small.
 | Estimated cost, all trials | $1.03 | $1.17 |
 | Cost per pass | $0.051 | $0.058 |
 | Median input tokens | 33,060 | 61,060 |
+| Tokens read from the cache, mean | 25,593 | 52,563 |
+| Tokens written to the cache, mean | 9,134 | 9,767 |
 | Tokens of context at the first model call, mean | 5,525 | 9,464 |
 | Tool results per trial, mean | 16 KB | 17 KB |
 | Median agent time | 12.3 s | 13.2 s |
@@ -42,19 +45,29 @@ All of this was looked at after the results were known.
 
 - **Sonnet was not misled.** With Haiku, many TokenSave trials asked for the callers of a similar function, `remoteURL`. No answer
   of `tokensave_callers` in this run has the size of that list. All 20 agents got the callers of the right one, `FormatRemoteURL`.
-- **All 20 TokenSave agents checked the callers again with a text search.** Each has a later `Grep` result of 1,371 bytes. A search for
-  `FormatRemoteURL` on the same revision gives exactly this size.
-- **That text search alone holds the whole answer.** It lists every call, and `tokensave_callers` gives the same callers in 8,995 bytes:
+- **The likely main source of the higher cost is one more model call with a larger context.** TokenSave starts with 3,939 more tokens
+  before the first search, as in the TypeScript run, and sends them again with every call. So it reads twice as many tokens from the
+  cache. These are cheap, which fits 80% more input but only 13% more cost. Tool results are about equal in size.
+- **All 20 TokenSave agents checked the callers twice.** After `tokensave_callers`, each has a `tokensave_search` result of 1,998 bytes and then a
+  `Grep` result of 1,371 bytes. Exact searches for `FormatRemoteURL` with both tools give these sizes, and both list every call.
 
-| The callers of `FormatRemoteURL` | Size |
-|---|---:|
-| `tokensave_callers`: indented JSON for 11 callers, one of them in test code | 8,995 bytes |
-| The same JSON without indentation | 5,099 bytes |
-| One line for each caller, with file, call lines and name | 535 bytes |
-| Text search for the name, with the text of each line | 1,371 bytes |
+**A possible reason for the second check:** the answer of `tokensave_search` ends with a warning that 456 files were not searched, 74 of them
+Go files, and that "this result may be incomplete".
 
-- **More context from the start:** 3,939 more tokens before the first search, as in the TypeScript run.
-- Whether shorter answers or a rule against the second search would lower the cost was not tested.
+- All 74 are in the hidden folder `.github` and have nothing to do with the question. The warning does not say where they are.
+- In the TypeScript run, the same warning names no `.ts` or `.tsx` files among the most frequent types, and only 2 of 20 agents used
+  `Grep` at all.
+- This is an idea and not a finding. Whether a clearer warning would save the second check was not tested.
+
+| The callers of `FormatRemoteURL` | Size | Names the calling functions |
+|---|---:|---|
+| `tokensave_callers` by name, in 14 of 20 trials: 11 callers, one of them in test code | 8,995 bytes | yes |
+| `tokensave_callers` by node ID, in the other 6 trials | 6,714 bytes | yes |
+| Text search for the name and all function headers in the seven files, in all 20 native trials | 11,725 bytes | yes |
+| Text search for the name only | 1,371 bytes | no |
+
+So for this question, the answer of `tokensave_callers` is smaller than what native agents needed. One TokenSave trial (repetition 19) first got an
+answer of 14,333 bytes, which could not be reproduced.
 
 ## The three caller searches with Sonnet
 
@@ -74,7 +87,7 @@ All of this was looked at after the results were known.
 - One question, one repository, one model and one agent for this run.
 - All answers were correct, so the run says nothing about differences in correctness.
 - Costs are Claude Code's estimates. No other benchmarks, builds or tests were started during the trials. A review of
-  another report ran only during the calibration. Small edits and checks of records ran during the main run.
+  another report ran during the calibration and ended before the main run. Small edits and checks of records ran during the main run.
 - The search arguments are not recorded. A matching size does not prove that a search was the same.
 - This run is not part of the [mix of eight tasks](../../AGGREGATE.md).
 

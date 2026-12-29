@@ -81,7 +81,7 @@ outside the benchmark:
 - The task is easy for a text search, as the [main README](../../../../README.md) says.
 - All answers were correct, so the run says nothing about differences in correctness.
 - Costs are Claude Code's estimates. No other benchmarks, builds or tests were started during the trials. A review of
-  another report ran only during the calibration. Small edits and checks of records ran during the main run.
+  another report ran during the calibration and ended before the main run. Small edits and checks of records ran during the main run.
 - This run is not part of the [mix of eight tasks](../../AGGREGATE.md).
 
 ## Setup
