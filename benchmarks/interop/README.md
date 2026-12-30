@@ -15,7 +15,8 @@ cargo source-bench -- interop \
 the hook commands. `--sources` takes the same local clones as
 [search quality](../search-quality/), and `--only` limits the repositories.
 Everything runs in isolated homes. The run fails if a command of either tool
-fails, or if an install or removal breaks what the user or the other tool had.
+fails, an install or removal breaks user or foreign configuration, the optimizer
+rewrites its own rewrite, or a rewritten command changes the exit code.
 It runs on Unix. The run also executes the recovery commands that the optimizer
 prints, `tail` on its own log or `rtk recall`, and no other text from an output.
 

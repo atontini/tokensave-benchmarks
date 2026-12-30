@@ -36,9 +36,14 @@ pub(super) struct Measured {
 }
 
 impl Measured {
-    /// Neither installer broke what the other or the user had.
+    /// Installation preserves configuration, hooks rewrite once, and exit codes agree.
     pub(super) fn passed(&self) -> bool {
         self.install.iter().all(|row| row.violations.is_empty())
+            && self.hooks.iter().all(|row| !row.wraps_twice)
+            && self
+                .commands
+                .iter()
+                .all(|row| row.exit == row.rewritten_exit)
     }
 }
 
@@ -326,6 +331,54 @@ pub(super) fn markdown(run: &RunManifest, measured: &Measured) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fails_on_repeated_rewrites_and_changed_exits() {
+        let silent = Decision::Silent;
+        let rewrite = Decision::Rewrite("rtk grep x".to_owned());
+        let mut measured = Measured {
+            versions: Value::Null,
+            hooks: vec![hooks::Row {
+                tool: "Bash".to_owned(),
+                call: "grep x".to_owned(),
+                wraps: None,
+                runs: true,
+                composed: hooks::composed(&silent, &rewrite),
+                tokensave: silent.clone(),
+                codex: silent.clone(),
+                optimizer: rewrite,
+                tokensave_after_rewrite: Some(silent),
+                wraps_twice: false,
+            }],
+            install: Vec::new(),
+            commands: vec![Comparison {
+                command: "grep x".to_owned(),
+                rewritten: Some("rtk grep x".to_owned()),
+                change: Change::Different,
+                exit: Some(1),
+                rewritten_exit: Some(1),
+                lines: 2,
+                rewritten_lines: 1,
+                bytes: 32,
+                rewritten_bytes: 16,
+                says_left_out: true,
+                kept: 1,
+                value: None,
+                matches: None,
+                error_lost: false,
+            }],
+            answers: Vec::new(),
+            accounting: Vec::new(),
+        };
+        assert!(measured.passed(), "shorter output alone is allowed");
+
+        measured.hooks[0].wraps_twice = true;
+        assert!(!measured.passed(), "a second rewrite must fail the run");
+
+        measured.hooks[0].wraps_twice = false;
+        measured.commands[0].rewritten_exit = Some(0);
+        assert!(!measured.passed(), "a changed exit code must fail the run");
+    }
 
     #[test]
     fn says_that_a_form_the_optimizer_lacks_does_not_run() {
